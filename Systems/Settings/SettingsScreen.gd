@@ -1,14 +1,23 @@
 extends Control
 class_name SettingsScreen
 
-## The settings of the player. For now, the colors of the theme
+## The settings of the player. For now, the theme and its colors
 
+const THEME_ROW = preload("res://Systems/Settings/ThemeRow.tscn")
 const COLOR_ROW = preload("res://Systems/Settings/ColorRow.tscn")
 
 var _group: String # the one the picker is changing
 var _rows: Dictionary[String, ColorRow] = {}
+var _theme_rows: Dictionary[String, ThemeRow] = {}
 
 func _ready() -> void:
+	var theme_buttons := ButtonGroup.new()
+	for theme_name in Defines.Visuals.THEMES:
+		var row: ThemeRow = THEME_ROW.instantiate()
+		%Themes.add_child(row)
+		row.setup(theme_name, theme_buttons)
+		row.selected.connect(_pick_theme)
+		_theme_rows[theme_name] = row
 	var buttons := ButtonGroup.new()
 	for group in Defines.Visuals.THEME_COLORS:
 		var row: ColorRow = COLOR_ROW.instantiate()
@@ -36,6 +45,10 @@ func _select(group: String) -> void:
 	_group = group
 	_update()
 
+func _pick_theme(theme_name: String) -> void:
+	ThemeColors.pick(theme_name)
+	%SaveTimer.start()
+
 func _on_color_picked(color: Color) -> void:
 	ThemeColors.pick_group(_group, color)
 	%SaveTimer.start()
@@ -45,10 +58,12 @@ func _reset(group: String) -> void:
 	%SaveTimer.start()
 
 func _reset_all() -> void:
-	ThemeColors.pick({})
+	ThemeColors.pick(ThemeColors.get_theme())
 	%SaveTimer.start()
 
 func _update() -> void:
+	for theme_name in _theme_rows:
+		_theme_rows[theme_name].update()
 	for group in _rows:
 		_rows[group].update()
 	%ResetAllButton.disabled = ThemeColors.get_picked().is_empty()

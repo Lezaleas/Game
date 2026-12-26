@@ -61,6 +61,28 @@ const THEME_COLORS = {
 	"Frames": [&"PANEL_FRAME", &"PANEL_FRAME_SHINE"],
 	"Text": [&"TEXT", &"TEXT_BRIGHT", &"TEXT_DISABLED", &"TEXT_HINT", &"TEXT_DETAIL", &"BUILDINGS_DESCRIPTION"],
 	"Titles": [&"TEXT_TITLE", &"SKILL_NAME"]}
+# the themes that the player can pick in the settings, with the color of each group. The groups that a
+# theme doesn't have stay like above. The game starts with the first theme
+const THEMES = {
+	"Classic Blue": {},
+	"Red Gold": {"Background": Color("160407"), "Panels": Color("6e0f1c"), "Borders": Color("ffb52e"),
+		"Frames": Color("b8975a"), "Text": Color("fff3e0"), "Titles": Color("ffd75e")},
+	"Blue White": {"Background": Color("0a1020"), "Panels": Color("1f4fa8"), "Borders": Color("ffffff"),
+		"Frames": Color("c3cede"), "Text": Color("ffffff"), "Titles": Color("d6e6ff")},
+	"Light Blue Green": {"Background": Color("05181c"), "Panels": Color("1a6a8a"), "Borders": Color("6dffa0"),
+		"Frames": Color("8fb5b0"), "Text": Color("f0fffb"), "Titles": Color("b4ffc4")},
+	"Yellow Magenta": {"Background": Color("1a0414"), "Panels": Color("7d1166"), "Borders": Color("ffe02e"),
+		"Frames": Color("c9a94e"), "Text": Color("fff6fd"), "Titles": Color("ffe95c")},
+	"Green Gold": {"Background": Color("05140a"), "Panels": Color("135231"), "Borders": Color("e8b93c"),
+		"Frames": Color("a8925a"), "Text": Color("f3fbee"), "Titles": Color("ffdf7a")},
+	"Purple Cyan": {"Background": Color("0e0620"), "Panels": Color("45208a"), "Borders": Color("3df0ff"),
+		"Frames": Color("8a7fb5"), "Text": Color("f2eeff"), "Titles": Color("8df6ff")},
+	"Black Orange": {"Background": Color("080808"), "Panels": Color("2b2b30"), "Borders": Color("ff8a1f"),
+		"Frames": Color("77777f"), "Text": Color("f4f0ec"), "Titles": Color("ffb066")},
+	"Brown Cream": {"Background": Color("140c06"), "Panels": Color("5c3a20"), "Borders": Color("e9cfa0"),
+		"Frames": Color("a68a64"), "Text": Color("fff5e6"), "Titles": Color("ffe3b0")},
+	"Gray White": {"Background": Color("0e0f12"), "Panels": Color("4d525c"), "Borders": Color("f0f3f8"),
+		"Frames": Color("a3a9b5"), "Text": Color("f5f7fa"), "Titles": Color("ffffff")}}
 const SETTINGS_FILE = "user://settings.cfg" # here because the theme loads before Defines
 const SETTINGS_SAVE_DELAY = 0.5 # seconds after the last change
 

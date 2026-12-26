@@ -341,7 +341,8 @@ TimelineTests checks when and where the screen shows each thing, without drawing
 after changing BattleAnimator or BattleTimeline.
 
 ScreenTests opens the real battle screen, uses its controls and checks that every moment looks
-the same coming from anywhere. It also checks that the colors of the settings change the theme.
+the same coming from anywhere. It also checks that the themes and colors of the
+settings change the game, and that the text of every theme can be read.
 
 CodeTests reads the code to check that the rules and the screen stay apart: the rules can't
 use anything of the screen or of the run, and the screen can't use the state of the battle.
@@ -456,10 +457,11 @@ THEME (Assets/Themes/)
   not use Defines.Visuals.TEXT. ThemeColors.events.changed says when they change.
 
 SETTINGS (Systems/Settings/)
-  The Settings tab. For now it only changes the colors of the theme. The player picks one
-  color for each group of Defines.Visuals.THEME_COLORS and the rest of the group follows
-  it. They are saved in Defines.Visuals.SETTINGS_FILE, apart from the run. To let the
-  player change another color, add its name to a group, or add a group.
+  The Settings tab. For now it only changes the colors of the game. The player picks one of
+  Defines.Visuals.THEMES and can change its colors, one for each group of
+  Defines.Visuals.THEME_COLORS that the rest of the group follows. They are saved in
+  Defines.Visuals.SETTINGS_FILE, apart from the run. To add a theme, write it in THEMES. To
+  let the player change another color, add its name to a group, or add a group.
 
 RUN (Systems/Run/)
   Manages the roguelike run loop: tracks run progress, applies rewards, and

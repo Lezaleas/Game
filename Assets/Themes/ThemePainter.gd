@@ -15,7 +15,7 @@ const INSET = "res://Scenes/PanelInside.tscn"
 const SHADER = "res://Assets/Shaders/DefaultBorder2.gdshader"
 const PADDING = 8 # space around each panel, for its shadow
 
-static var _shown: Dictionary[String, Color] = {} # what the player had picked when they were painted
+static var _shown: Dictionary[StringName, Color] = {} # the colors that were different when they were painted
 
 var _is_painting := false
 
@@ -32,24 +32,25 @@ func _ready() -> void:
 func _update() -> void:
 	if _is_painting: return # it will see the new colors when it finishes
 	_is_painting = true
-	while _shown != ThemeColors.get_picked():
-		var picked := ThemeColors.get_picked()
+	while _shown != ThemeColors.get_differences():
+		var colors := ThemeColors.get_differences()
 		await _paint_all()
-		_shown = picked
+		_shown = colors
 	_is_painting = false
 
 ## saves the textures in the project if they aren't up to date. They always have the original colors
 func _update_project() -> void:
 	var code := _get_code()
 	if code == FileAccess.get_file_as_string(PAINTED_FROM): return
+	var theme := ThemeColors.get_theme()
 	var picked := ThemeColors.get_picked()
-	ThemeColors.pick({})
+	ThemeColors.pick(Defines.Visuals.THEMES.keys()[0]) # it has the original colors
 	var images := await _paint_all()
 	for texture_name in images:
 		images[texture_name].save_png(FOLDER + texture_name + ".png")
 	FileAccess.open(PAINTED_FROM, FileAccess.WRITE).store_string(code)
 	_shown = {}
-	ThemeColors.pick(picked)
+	ThemeColors.pick(theme, picked)
 
 ## returns a code that changes when the textures of the project have to be painted again
 func _get_code() -> String:

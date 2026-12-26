@@ -6,13 +6,14 @@ extends TestScene
 const BATTLES = [0, 7, 33, 57, 120, 165, 210, 301]
 const MOMENTS = 25 # of each battle
 const FRAME = 1.0 / 60.0
+const MIN_CONTRAST = 4.5 # what is recommended for text
 
 func run() -> void:
 	check("Any moment looks the same, coming from the start or from anywhere else", _compare_moments())
 	check("What it shows at the end is how the battle ended", _compare_ends())
 	check("The controls go where they say", _use_controls())
 	check("The information of each skill is about that skill", _compare_skills())
-	check("The colors of the settings change the theme, and can go back", _change_colors())
+	check("The themes and colors of the settings change the game, and can go back", _change_colors())
 
 func _open(index: int) -> BattleInstance:
 	var instance: BattleInstance = load(Defines.BATTLE_SCENE).instantiate()
@@ -129,6 +130,9 @@ func _use_controls() -> PackedStringArray:
 func _change_colors() -> PackedStringArray:
 	var problems := PackedStringArray()
 	var before := ThemeColors.get_picked()
+	var theme_before := ThemeColors.get_theme()
+	var themes := Defines.Visuals.THEMES
+	var original: String = themes.keys()[0]
 	var groups := Defines.Visuals.THEME_COLORS
 	var boxes: Dictionary[StringName, ThemeBox] = {}
 	for color_name in ThemeColors.get_color_names():
@@ -136,23 +140,41 @@ func _change_colors() -> PackedStringArray:
 		boxes[color_name].background = color_name
 	for group in groups:
 		var color := Color(0.8, 0.3, 0.1)
-		ThemeColors.pick({group: color} as Dictionary[String, Color])
+		ThemeColors.pick(original, {group: color} as Dictionary[String, Color])
 		if not boxes[groups[group][0]].bg_color.is_equal_approx(Color(color, boxes[groups[group][0]].bg_color.a)):
 			problems.append("%s doesn't take the color" % group)
 		for color_name in boxes:
 			if (boxes[color_name].bg_color != ThemeColors.get_original(color_name)) != (color_name in groups[group]):
 				problems.append("%s and %s" % [group, color_name])
-	ThemeColors.pick({"Text": Color.RED} as Dictionary[String, Color])
+	ThemeColors.pick(original, {"Text": Color.RED} as Dictionary[String, Color])
 	var label := Label.new()
 	add_child(label)
 	if not label.get_theme_color("font_color").is_equal_approx(Color.RED):
 		problems.append("the text is still %s" % label.get_theme_color("font_color"))
-	ThemeColors.pick({})
+	ThemeColors.pick(original)
 	if label.get_theme_color("font_color") != Defines.Visuals.TEXT:
 		problems.append("the text doesn't go back")
 	label.free()
-	ThemeColors.pick(before)
+	if not ThemeColors.get_differences().is_empty():
+		problems.append("%s, the first theme, doesn't have the original colors" % original)
+	for theme in themes:
+		for group in themes[theme]:
+			if not group in groups:
+				problems.append("%s has a color for %s, which isn't a group" % [theme, group])
+		ThemeColors.pick(theme)
+		for back in ["PANEL_BACKGROUND", "INSET_BACKGROUND", "SCREEN_BACKGROUND"]:
+			for text in ["TEXT", "TEXT_TITLE"]:
+				var contrast := _get_contrast(ThemeColors.get_color(text), ThemeColors.get_color(back))
+				if contrast < MIN_CONTRAST:
+					problems.append("%s: %s is hard to read over %s (%.1f)" % [theme, text, back, contrast])
+	ThemeColors.pick(theme_before, before)
 	return problems
+
+## how easy it is to read a color over another one, from 1 to 21
+func _get_contrast(a: Color, b: Color) -> float:
+	var light := a.srgb_to_linear().get_luminance() + 0.05
+	var dark := b.srgb_to_linear().get_luminance() + 0.05
+	return maxf(light, dark) / minf(light, dark)
 
 func _press(instance: BattleInstance, action: String) -> void:
 	var event := InputEventAction.new()
