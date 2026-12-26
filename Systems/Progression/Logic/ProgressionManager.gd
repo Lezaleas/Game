@@ -84,7 +84,7 @@ func generate_item_via_pipeline(building: Building, global_modifiers: Array[Modi
 	@warning_ignore("unused_variable")
 	var _wild = context.tags.get(Defines.PROG_TAG.Wildcraft, 0.0)
 
-	var item = EquipmentGenerator.generate_item(context.quality, chosen_type, context.tags)
+	var item = EquipmentGenerator.generate_item(context.quality, chosen_type, false)
 	context.generated_item = item
 
 	# 8. Roll perks
@@ -175,7 +175,7 @@ func produce_items() -> Array[String]:
 		for tag_id in range(8):
 			tags_str += str(last_calculated_tags.get(tag_id, 0.0)) + ","
 		var skill_name = item.skill.skill_name if item.skill else "None"
-		var result = "%s produced: %s (Weight: %s, Perks: %s, Skill: %s) [%s]" % [building.building_name, item.display_name, str(item.weight), str(item.perk_points), skill_name, tags_str]
+		var result = "%s produced: %s (Weight: %s, Skill: %s) [%s]" % [building.building_name, item.display_name, str(item.weight), skill_name, tags_str]
 		results.append(result)
 	
 	if RunManager.buildings.is_empty():

@@ -47,7 +47,15 @@ func _start_new_run() -> void:
 	for x in range(Defines.TEAM_SIZE):
 		var hero = HeroState.new()
 		hero.id = x
-		hero.setup()
+		hero.critter = _find_critter(Defines.STARTING_CRITTERS[x])
+		hero.picks[x] = 0 # start with the first skill of its own creature
 		RunManager.heroes.append(hero)
 	RunManager.load_mode = RunManager.RunLoadMode.RESUME_RUN
 	EventBus.emit("run_started")
+
+func _find_critter(critter_id: String) -> Critter:
+	for critter in RunManager.critters:
+		if critter.id == critter_id:
+			return critter
+	push_error("The player has no critter called " + critter_id)
+	return null

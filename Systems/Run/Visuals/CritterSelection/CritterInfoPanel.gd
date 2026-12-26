@@ -12,25 +12,22 @@ func display_critter(critter: Critter) -> void:
 	name_label.text = "Critter: " + str(critter.id)
 	attributes_label.text = "Attributes: " + str(critter.attributes)
 	mana_label.text = ManaPairing.describe(critter.id)
-	
-	var skills_text = "Skills:\n"
-	if critter.perk_tree:
-		for tier in critter.perk_tree.tiers:
-			for perk in tier.perks:
-				skills_text += "- " + perk.display_name + "\n"
-	skills_label.text = skills_text
+	skills_label.text = _list_skills(critter.skills)
 
 func display_fighter(fighter: HeroState) -> void:
 	if not fighter:
 		return
 	name_label.text = "Fighter: " + str(fighter.id)
-	attributes_label.text = "Base Attributes: " + str(fighter.attributes_base)
+	attributes_label.text = "Base Attributes: " + str(fighter.get_base_attributes())
 	mana_label.text = ManaPairing.describe(fighter.critter.id)
-	
-	var skills_text = "Skills:\n"
-	for skill in fighter.skills:
-		skills_text += "- " + skill.skill_name + "\n"
-	skills_label.text = skills_text
+	skills_label.text = _list_skills(SkillGrid.get_skills(fighter))
+
+func _list_skills(skills: Array[Skill]) -> String:
+	var text = "Skills:\n"
+	for skill in skills:
+		if skill:
+			text += "- " + skill.skill_name + "\n"
+	return text
 
 func clear() -> void:
 	name_label.text = "Hover an item to see details"

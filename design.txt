@@ -14,9 +14,9 @@ GAME OVERVIEW
 --------------------------------------------------------------------------------
 
 An RPG roguelike autobattler. The player manages a team of fighters across a
-series of auto-battles. Between battles, the player gains access to equipment,
-skills, and perk trees through a shrine system. The run ends when the player
-loses a battle.
+series of auto-battles. Each fighter is a creature, and more creatures can be
+caught by winning battles. Between battles, the player chooses creatures,
+equipment and skills. The run ends when the player loses a battle.
 
 
 --------------------------------------------------------------------------------
@@ -26,6 +26,11 @@ CORE GAME CONCEPTS (GLOSSARY)
 FIGHTER
   A combatant unit. Each team has up to 4 fighters. Fighters have a position_x
   on a horizontal battlefield and move toward the enemy.
+
+CREATURE
+  What a fighter is. It sets the fighter's stats, looks and mana pair, and has up
+  to 4 skills, each in its own numbered slot. The player gets new ones by catching
+  an enemy after winning a battle. Called Critter in the code.
 
 TEAM
   A group of up to 4 fighters on the same side (blue team = index 0,
@@ -68,26 +73,33 @@ SKILL
   command events (e.g. CmdClashStart, CmdClashLink) and modify or react to them.
   Skills are stored as data in SkillLibrary.tres.
 
+SKILL GRID
+  The skills of the team's creatures: a column per creature, a row per slot. Each
+  fighter picks its skills from the whole grid: one per column, one per row, and
+  never the same skill twice. If a fighter wears an item with a skill, that skill
+  replaces the ones of its own creature, but only for that fighter.
+
 PERK TREE
   A progression tree obtained from a shrine and grafted onto a fighter. Perks
   provide passive bonuses and unlock skills. Stored in PerkTreeLibrary.tres.
+  On hold: kept for later, no screen uses them for now.
 
 SHRINE
   A game world event that grants the player access to a perk tree. Shrines
   belong to gods and progressively unlock stronger equipment and abilities.
+  On hold, like perk trees.
 
 
 --------------------------------------------------------------------------------
 RUN LOOP (HIGH LEVEL)
 --------------------------------------------------------------------------------
 
-1. INTERMISSION — Player prepares: selects equipment, skills, party composition.
-   If a shrine was encountered, perk trees can be grafted or advanced here.
+1. INTERMISSION — Player prepares: selects creatures, equipment and skills.
 
 2. BATTLE — An auto-battle plays out. Fighters move and clash automatically.
 
-3. RESOLUTION — If the player loses, the run ends. If they win, rewards are
-   handed out and the loop repeats from step 1.
+3. RESOLUTION — If the player loses, the run ends. If they win, they can catch one
+   of the enemies, rewards are handed out and the loop repeats from step 1.
 
 (Specific timing of shrines and other events is intentionally left open.)
 
@@ -122,12 +134,12 @@ Every script must belong to exactly one of these four pillars. Never mix pillars
   STATE     — Runtime values. What the game currently IS right now during
 			  play. Mutable resources instantiated at runtime.
 			  Examples: FighterState, TeamState, BattleState, ManaState,
-						RelayState, AttributeState, SkillsState.
+						RelayState, AttributeState, SkillsState, HeroState, Critter.
 
   LOGIC     — Scripts that operate on state to DO things. Pure logic, no
 			  display or input handling.
 			  Examples: ClashHandler, AttackHandler, BattleSimulator,
-						WinHandler, FighterLogic.
+						WinHandler, FighterLogic, SkillGrid.
 
   VISUALS/UI — Scripts that render, animate, or receive input. Must NOT
 			  contain game rules.
@@ -143,7 +155,8 @@ DIRECTORY STRUCTURE
   Systems/Battle/     — Battle system, split into Logic/, State/, UI/, Visuals/
   Systems/Mana/       — Mana relay, split into Data/, Logic/, State/, UI/
   Systems/Perks/      — Perk tree system, split into Data/, Logic/
-  Systems/Run/        — Run management, split into Logic/, State/, UI/
+  Systems/Run/        — Run management, split into Data/, Logic/, State/, Visuals/.
+						The creatures are in Data/Critters/.
   Systems/Skills/     — Skill system, split into Data/, Logic/, State/
   State/Intermission/ — State for the between-battle intermission scene
   Scenes/             — Godot scenes (.tscn). Scene scripts follow the Visuals
@@ -170,7 +183,8 @@ AUTOLOADS
 				 This is the single source of truth for ruleset values.
 
   RunManager   — Stores and manages the state of the current roguelike run
-				 (which fighters the player owns, what perks they have, etc.).
+				 (the team and its skill picks, the creatures and items the
+				 player owns, etc.).
 
   Situation    — Stores all runtime state for the current battle. This is the
 				 single source of truth for anything happening in a battle right
@@ -211,8 +225,11 @@ Godot's ResourceSaver and ResourceLoader.
   CORRECT  — extends Resource  (can be saved to disk, duplicated cleanly)
   WRONG    — extends Node       (scene-tree lifecycle, not serializable)
 
-This applies to: fighter run data, PerkController, equipment loadouts, and
-any other object that represents the player's persistent run progress.
+This applies to: fighter run data, creatures, PerkController, equipment loadouts,
+and any other object that represents the player's persistent run progress.
+
+Raise RunState.VERSION when a change makes older saves unusable. load_run() refuses
+saves from another version instead of loading them half broken.
 
 Transient/computed data (e.g. PerkTree.build() results, battle simulation
 objects) does NOT need to be serializable and can live on Nodes or as
@@ -234,6 +251,16 @@ SKILLS (Systems/Skills/)
   (e.g. CmdClashStart), SkillsState.resolve(event) is called; each skill can
   read/modify the command before it executes. Data is in SkillLibrary.tres.
 
+  Between battles, SkillGrid (Logic/) has all the rules for picking skills.
+  HeroState only stores which slot the fighter picked on each column, and SkillGrid
+  works out the skills from that, so there are no copies to keep in sync:
+	- get_options, get_pick, is_picked and get_skills to show or use skills
+	- toggle_pick to pick a skill, give_critter to change a fighter's creature
+	- check_pick after anything else changes the skills of a column (e.g. items)
+  Don't change HeroState.picks or HeroState.critter from anywhere else during a
+  run. The screen is in Systems/Run/Visuals/SkillSelection/. Enemies don't use the
+  grid, they bring all the skills in their data.
+
 MANA (Systems/Mana/)
   Generators extend GeneratorSkill and call generate() from any skill event.
   Ultimates extend UltimateSkill: override _on_cast() for instant effects, or
@@ -246,9 +273,14 @@ MANA (Systems/Mana/)
 PERKS (Systems/Perks/)
   Perk trees are obtained from shrines and grafted onto fighters. They provide
   passive stat bonuses and may unlock skills. Data is in PerkTreeLibrary.tres.
+  On hold: the data and the logic are kept for later but they have no screen.
+  PerkController still answers "request_perk_unlock" and "request_perk_remove".
+  Skills from perks go to HeroState.granted_skills, apart from the skill grid.
 
 RUN (Systems/Run/)
   Manages the roguelike run loop: tracks run progress, applies rewards, and
   orchestrates scene transitions between intermission and battle.
+  HeroState is a fighter of the player between battles and Critter is a creature.
+  Utils.HeroToFighter turns a HeroState into the FighterState used in battle.
 
 Currently done:

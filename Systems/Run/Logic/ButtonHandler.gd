@@ -29,20 +29,22 @@ func on_item_activated(item_id: ITEM_IDS) -> void:
 		ITEM_IDS.shrines_menu_button:
 			run_visuals.open_level_selection_screen()
 		ITEM_IDS.fighter_0:
-			run_visuals.open_perk_tree(0)
+			run_visuals.open_skill_screen(0)
 		ITEM_IDS.fighter_1:
-			run_visuals.open_perk_tree(1)
+			run_visuals.open_skill_screen(1)
 		ITEM_IDS.fighter_2:
-			run_visuals.open_perk_tree(2)
+			run_visuals.open_skill_screen(2)
 		ITEM_IDS.fighter_3:
-			run_visuals.open_perk_tree(3)
+			run_visuals.open_skill_screen(3)
 		ITEM_IDS.events:
 			run_visuals.open_events_screen()
 		ITEM_IDS.save_button:
 			RunState.save_run()
 		ITEM_IDS.load_button:
-			RunManager.loaded_run = RunState.load_run()
-			RunManager.load_mode = RunManager.RunLoadMode.LOAD_SAVE
-			get_tree().reload_current_scene()
+			var saved_run := RunState.load_run()
+			if saved_run:
+				RunManager.loaded_run = saved_run
+				RunManager.load_mode = RunManager.RunLoadMode.LOAD_SAVE
+				get_tree().reload_current_scene()
 		ITEM_IDS.progression_menu_button:
 			run_visuals.open_progression_screen()

@@ -2,8 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://ca5gfo26ni6ly" path="res://Scenes/ReusableButton.tscn" id="1_gsqkf"]
 [ext_resource type="Script" uid="uid://b7y2ojtvkfodh" path="res://Systems/Run/Visuals/RunVisuals.gd" id="1_hvrjw"]
-[ext_resource type="PackedScene" uid="uid://df2gmv4afb7jo" path="res://Systems/Run/Visuals/PerkTreeScene/PerkTree.tscn" id="2_twi4f"]
-[ext_resource type="PackedScene" path="res://Visuals/Intermission/SkillInfoPanel.tscn" id="3_2d4cy"]
+[ext_resource type="PackedScene" uid="uid://crgm613q5md6g" path="res://Systems/Run/Visuals/SkillSelection/SkillSelection.tscn" id="2_skills"]
 [ext_resource type="PackedScene" uid="uid://dlu1hpkw80bl8" path="res://Systems/Equipment/Visuals/EquipmentSelection.tscn" id="6_mkt83"]
 [ext_resource type="PackedScene" uid="uid://bouvmsry88ra1" path="res://Systems/Choice/UI/ChoiceMatrixUI.tscn" id="8_m08gm"]
 [ext_resource type="PackedScene" uid="uid://c1d2e3f4g5h6i" path="res://Systems/Enemies/Visuals/LevelSelection.tscn" id="9_extra"]
@@ -22,87 +21,11 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="PerkSelectionScreen" type="VBoxContainer" parent="CanvasLayer/VBoxContainer" unique_id=1601230323]
+[node name="SkillSelectionScreen" parent="CanvasLayer/VBoxContainer" unique_id=1601230323 instance=ExtResource("2_skills")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 size_flags_vertical = 3
-
-[node name="SkillInfoPanel" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen" unique_id=1927493139 instance=ExtResource("3_2d4cy")]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="TreesPanel" type="PanelContainer" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen"]
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="PerkTrees" type="HBoxContainer" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel" unique_id=2141451035]
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="HSeparator5" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=1725608428]
-modulate = Color(1, 1, 1, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="PerkTree0" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=1982336274 instance=ExtResource("2_twi4f")]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 0
-
-[node name="HSeparator" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=541869637]
-modulate = Color(1, 1, 1, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="HSeparator6" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=558954295]
-modulate = Color(1, 1, 1, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="PerkTree1" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=1536407061 instance=ExtResource("2_twi4f")]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 0
-id = 1
-
-[node name="HSeparator2" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=533549762]
-modulate = Color(1, 1, 1, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="HSeparator7" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=1455258223]
-modulate = Color(1, 1, 1, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="PerkTree2" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=1916052686 instance=ExtResource("2_twi4f")]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 0
-id = 2
-
-[node name="HSeparator8" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=1113997836]
-modulate = Color(1, 1, 1, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="HSeparator3" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=1101003291]
-modulate = Color(1, 1, 1, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="PerkTree3" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=112487017 instance=ExtResource("2_twi4f")]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 0
-id = 3
-
-[node name="HSeparator4" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=1051686829]
-modulate = Color(1, 1, 1, 0)
-layout_mode = 2
-size_flags_horizontal = 3
 
 [node name="EquipmentSelectionScreen" parent="CanvasLayer/VBoxContainer" unique_id=1045977731 instance=ExtResource("6_mkt83")]
 unique_name_in_owner = true

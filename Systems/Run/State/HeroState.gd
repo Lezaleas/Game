@@ -1,106 +1,46 @@
 extends Resource
 class_name HeroState
 
-@export var id: int
-@export var sprite: SpriteFrames
-@export var skills: Array[Skill] = []
+## A fighter of the player, between battles. Its creature sets its stats, looks and mana pair. Its
+## skills aren't stored here: SkillGrid works them out from the picks
+
+@export var id: int # position in the team, and column of its creature on the skill grid
+@export var critter: Critter
+@export var picks: Array[int] = [-1,-1,-1,-1] # slot picked on each column of the skill grid, -1 is none
+@export var item_skill: String = "" # skill in use when the items the fighter wears have several
+@export var favorites: Array[String] = [] # skills the player marked as a reminder
+@export var granted_skills: Array[Skill] = [] # skills that don't come from the skill grid
 @export var passives: Array[Skill] = []
-@export var attributes_base = [0,0,0,0, 0,0,0,0,0,0,0] # hardcoded stats size
+@export var attributes_bonus = [0,0,0,0, 0,0,0,0,0,0,0] # added to the stats of the creature. hardcoded stats size
 @export var attributes_mult = [1,1,1,1, 1,1,1,1,1,1,1]
-@export var perk_points: Array[int] = [0,0,0,0]
-@export var perk_trees: Array[PerkTree]
-@export var unlocked_perks: Array[Perk]
 @export var equipment_slots: Array[EquipmentState] = [null,null,null,null]
 @export var weight: int = 0
-@export var critter: Critter
 
-func setup():
-	if not perk_trees:
-		perk_trees = RunManager.shrines.duplicate()
-	for x in range(perk_trees.size()):
-		perk_trees[x] = perk_trees[x].duplicate(true)
-		perk_trees[x].setup(id, x)
-	if not critter:
-		var crit:Critter
-		match id:
-			0: crit = load("res://Systems/Run/Data/Critters/Agumon_Stage0.tres")
-			1: crit = load("res://Systems/Run/Data/Critters/Gazimon_Stage0.tres")
-			2: crit = load("res://Systems/Run/Data/Critters/Elecmon_Stage0.tres")
-			3: crit = load("res://Systems/Run/Data/Critters/Tentomon_Stage0.tres")
-		crit.equip_to_hero(self)
-		
-func reset_all() -> void:
-	reset_perk_trees()
-	reset_skills()
-	
-func reset_skills() -> void:
-	skills.clear()
-	for tree in perk_trees:
-		for tier in tree.tiers:
-			for perk in tier.perks:
-				if perk.unlocked:
-					if perk.effects[0] is SkillPerk:
-						grant_skill(perk.effects[0].skill)
-		
-func reset_perk_trees():
-	var new_perk_trees: Array[PerkTree] = []
-	for x in range(RunManager.heroes.size()):
-		if RunManager.heroes[x].critter:
-			new_perk_trees.append(RunManager.heroes[x].critter.perk_tree.duplicate(true))
-			var unlock_position: = perk_trees[x].get_unlock_position()
-			new_perk_trees[x].set_unlock_position(unlock_position)
-	for item in equipment_slots:
-		if item:
-			if item.skill:
-				new_perk_trees[item.type].convert_to_equipment_skill(item.skill)
-	for x in range(perk_trees.size()):
-		new_perk_trees[x].setup(id, x)
-	perk_trees = new_perk_trees
-		
-func swap_perk_tree(new_tree:PerkTree, position:int) -> void:
-	var unlocked_perk_index = -1
-	for tier in perk_trees[position].tiers:
-		for perk in tier.perks:
-			if perk.unlocked:
-				unlocked_perk_index = perk.tier_index
-				remove_perk(perk)
-	perk_trees[position] = new_tree.duplicate(true)
-	perk_trees[position].setup(id, position)
-	if unlocked_perk_index >= 0:
-		if perk_trees[position].tiers.size() <= unlocked_perk_index: return
-		var new_perk = perk_trees[position].tiers[unlocked_perk_index].perks[0]
-		unlock_perk(new_perk)
-		new_perk.unlocked = true
-		
-func reset_item_stats() -> void:
-	pass
-		
-func equip(item:EquipmentState) -> void:
-	unequip(item.type)
-	equipment_slots[item.type] = item
-	weight += item.weight
-	if item.skill: reset_all()
-	
-func unequip(type:Defines.EQUIP_TYPE) -> void:
-	var item = equipment_slots[type]
-	if not item: return
-	weight -= item.weight
-	equipment_slots[type] = null
-	if item.skill: reset_all()
+func equip(item: EquipmentState) -> void:
+	if item.skill:
+		item_skill = item.skill.skill_name
+	_set_item(item.type, item)
 
-func get_total_perk_points() -> Array[int]:
-	var result: Array[int] = [0, 0, 0, 0] # hardcoded stats size
+func unequip(type: Defines.EQUIP_TYPE) -> void:
+	_set_item(type, null)
+
+func _set_item(type: Defines.EQUIP_TYPE, item: EquipmentState) -> void:
+	var old_item := equipment_slots[type]
+	if old_item:
+		weight -= old_item.weight
+	if item:
+		weight += item.weight
+	equipment_slots[type] = item
+	SkillGrid.check_pick(self, id)
+
+## returns the skills of the items the fighter wears, without repeating any
+func get_item_skills() -> Array[Skill]:
+	var skills: Dictionary[String, Skill] = {}
 	for item in equipment_slots:
-		if item:
-			for i in range(4): # hardcoded stats size
-				result[i] += item.perk_points[i]
-	return result
-	
-func update_perk_points() -> void:
-	perk_points = get_total_perk_points()
-	for x in range(perk_points.size()):
-		perk_trees[x].perk_points = perk_points[x]
-	
+		if item and item.skill:
+			skills[item.skill.skill_name] = item.skill
+	return skills.values()
+
 func get_equip_attributes() -> Array[int]:
 	var result: Array[int] = []
 	for x in range(Defines.ATTRIBUTE.size()):
@@ -110,27 +50,34 @@ func get_equip_attributes() -> Array[int]:
 				sum += equipment.attributes[x]
 		result.append(sum)
 	return result
-		
-func unlock_perk(perk:Perk) -> void:
-	if perk not in unlocked_perks:
-		unlocked_perks.append(perk)
-		perk.unlock_or_remove(true)
-		
-func remove_perk(perk:Perk) -> void:
-	unlocked_perks.erase(perk)
-	perk.unlock_or_remove(false)
+
+## returns the stats of the fighter before adding its items
+func get_base_attributes() -> Array[int]:
+	var result: Array[int] = []
+	for x in range(Defines.ATTRIBUTE.size()):
+		result.append(critter.attributes[x] + attributes_bonus[x])
+	return result
+
+func is_favorite(skill: Skill) -> bool:
+	return skill.skill_name in favorites
+
+func toggle_favorite(skill: Skill) -> void:
+	if is_favorite(skill):
+		favorites.erase(skill.skill_name)
+	else:
+		favorites.append(skill.skill_name)
 
 func increase_attribute_base(amount:int, attribute:Defines.ATTRIBUTE) -> void:
-	attributes_base[attribute] += amount
+	attributes_bonus[attribute] += amount
 	
 func increase_attribute_mult(amount:int, attribute:Defines.ATTRIBUTE) -> void:
 	attributes_mult[attribute] += amount
 	
 func grant_skill(skill:Skill) -> void:
-	skills.append(skill)
+	granted_skills.append(skill)
 	
 func remove_skill(skill:Skill) -> void:
-	skills.erase(skill)
+	granted_skills.erase(skill)
 	
 func grant_passive(passive:Skill) -> void:
 	passive.show_to_player = false

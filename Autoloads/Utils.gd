@@ -32,11 +32,6 @@ func start_arena():
 	var arena = Arena.new()
 	arena.start_arena()
 	
-func swap_perk_tree():
-	var hero = RunManager.heroes[0]
-	var perktree = EnemyToPerkTree.Convert(load("res://Systems/Enemies/EnemyData/Stage1/Airdramon.tres"))
-	hero.swap_perk_tree(perktree, 0)
-	
 func win():
 	if Situation.teams:
 		for fighter in Situation.teams[0].fighters:
@@ -55,14 +50,15 @@ func chance(percent: float, rng: RandomNumberGenerator) -> bool:
 ## receives a herostate and a fighterstate and writes the hero properties on the fighter
 func HeroToFighter(hero:HeroState, fighter:FighterState) -> FighterState:
 
+	var base_attributes: = hero.get_base_attributes()
 	var equipment_attributes: = hero.get_equip_attributes()
 	for x in range(Defines.ATTRIBUTE.size()):	#set attributes
-		fighter.attributes[x].base = hero.attributes_base[x]
+		fighter.attributes[x].base = base_attributes[x]
 		fighter.attributes[x].mult = hero.attributes_mult[x]
 		fighter.attributes[x].base += equipment_attributes[x]
 
-	fighter.skills = hero.skills.duplicate(true) + hero.passives.duplicate(true)
-	fighter.sprite = hero.sprite
+	fighter.skills = SkillGrid.get_skills(hero) + hero.passives
+	fighter.sprite = hero.critter.sprite
 	fighter.creature_id = hero.critter.id
 	return fighter
 
@@ -96,10 +92,10 @@ func _on_reduce_stats_pressed() -> void:
 			continue
 		var attrs = [Defines.ATTRIBUTE.Pwr, Defines.ATTRIBUTE.Spi, Defines.ATTRIBUTE.Wis, Defines.ATTRIBUTE.Agi]
 		for attr in attrs:
-			var new_val = hero.attributes_base[attr] - 1
+			var new_val = hero.critter.attributes[attr] - 1
 			if new_val < 0:
 				push_warning("Hero %s attribute %s would go below 0; clamped to 0" % [hero.id, attr])
-				hero.attributes_base[attr] = 0
+				hero.critter.attributes[attr] = 0
 			else:
-				hero.attributes_base[attr] = new_val
+				hero.critter.attributes[attr] = new_val
 	print("Reduced main stats of all heroes by 1.")

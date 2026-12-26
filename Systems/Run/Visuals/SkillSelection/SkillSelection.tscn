@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://crgm613q5md6g"]
+
+[ext_resource type="Script" uid="uid://d3tu16dyl4imv" path="res://Systems/Run/Visuals/SkillSelection/SkillSelection.gd" id="1_screen"]
+[ext_resource type="PackedScene" uid="uid://dmo4kw52jfynx" path="res://Visuals/Intermission/SkillInfoPanel.tscn" id="2_info"]
+
+[node name="SkillSelection" type="VBoxContainer"]
+script = ExtResource("1_screen")
+
+[node name="SkillInfoPanel" parent="." instance=ExtResource("2_info")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="GridPanel" type="PanelContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Grid" type="GridContainer" parent="GridPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/v_separation = 4
+columns = 4

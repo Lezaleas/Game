@@ -23,8 +23,7 @@ func _run() -> void:
 				if file_name.ends_with(".tres") and not file_name.begins_with("."):
 					var enemy = ResourceLoader.load(stage_path + "/" + file_name) as EnemyData
 					if enemy:
-						var critter = Critter.new()
-						critter.ConvertFromEnemy(enemy)
+						var critter = Critter.from_enemy(enemy)
 						
 						var save_path = out_path + file_name.replace(".tres", "_" + stage + ".tres")
 						var err = ResourceSaver.save(critter, save_path)

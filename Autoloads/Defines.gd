@@ -22,6 +22,9 @@ const ARENA_DROPS = 8
 const ARENA_TIME_LIMIT = 120.0 # seconds the player has to win a wave before losing it
 const ARENA_TEAM_ATTEMPTS = 100 # random enemy teams to try before accepting one with missing roles
 const TURN_DURATION = 0.2 # seconds of battle time that a turn lasts
+# skill grid
+const SKILL_SLOTS = 4 # skills a creature can have, one per row of the grid
+const STARTING_CRITTERS = ["Agumon", "Gazimon", "Elecmon", "Tentomon"] # creature of each fighter when a run starts
 # mana relay
 const MANA_ULTIMATE_COST = 100.0 # mana needed to cast an ultimate
 const MANA_DECAY = [5.0, 10.0, 15.0, 20.0] # mana the active fighter loses per second, by level stage

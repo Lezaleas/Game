@@ -21,17 +21,11 @@ static func generate_item(quality_budget: float, type: Defines.EQUIP_TYPE, get_s
 	# 1. Roll Weight (Weighted Bell Curve)
 	item.weight = get_weighted_weight()
 	
-	# 2. Calculate Perk Points (based on weight)
-	var upgrade_points = (item.weight) / 10
-	
-	# 3. Roll for Attribute Focus
+	# 2. Roll for Attribute Focus
 	#var attr_idx = RunManager.run_rng.randi() % 4
 	var attr_idx := type # hardcoded stats size
 	
-	# 4. Adjudicate Perk Points to that order
-	item.perk_points[attr_idx] = int(upgrade_points)
-	
-	# 5. Adjudicate Budget to that Attribute order
+	# 3. Adjudicate Budget to that Attribute order
 	item.attributes[attr_idx] = int(round(float(quality_budget * item.weight) / 25.0))
 	
 	item.display_name = str(item.attributes[attr_idx]) + " - " + str(item.weight)
@@ -43,7 +37,7 @@ static func generate_item(quality_budget: float, type: Defines.EQUIP_TYPE, get_s
 		
 	item.weight = 0
 	
-	# 6. Roll for Skill
+	# 4. Roll for Skill
 	"""if not tags.is_empty():
 		var total_tag_pressure = 0.0
 		for tag in tags:
@@ -68,7 +62,7 @@ static func generate_item(quality_budget: float, type: Defines.EQUIP_TYPE, get_s
 				
 			
 	print("Generated Item: ", item.display_name, " Weight: ", item.weight, " Focus Index: ",
-	attr_idx, " Attr Bonus: ", item.attributes[attr_idx], " Perks: ", item.perk_points[attr_idx],
+	attr_idx, " Attr Bonus: ", item.attributes[attr_idx],
 	" Skill: ", item.skill.skill_name if item.skill else "None")
 	return item
 

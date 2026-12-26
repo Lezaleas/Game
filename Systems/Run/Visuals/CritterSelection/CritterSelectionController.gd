@@ -64,7 +64,7 @@ func _on_critter_dropped(critter: Critter, index: int) -> void:
 
 func assign_critter_to_fighter(critter: Critter, fighter_index: int) -> void:
 	var hero = RunManager.heroes[fighter_index]
-	critter.equip_to_hero(hero)
+	SkillGrid.give_critter(hero, critter)
 	print("Assigned critter ", critter.id, " to fighter ", fighter_index)
 	# Refresh visuals
 	populate_ui()

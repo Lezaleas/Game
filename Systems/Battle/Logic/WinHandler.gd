@@ -47,6 +47,4 @@ func on_capture_requested(fighter_id: int) -> void:
 	
 func _capture_fighter(fighter_id:int) -> void:
 	var enemy: EnemyData = Situation.fighters[fighter_id].enemy_data
-	var critter: = Critter.new()
-	critter.ConvertFromEnemy(enemy)
-	RunManager.critters.append(critter)
+	RunManager.critters.append(Critter.from_enemy(enemy))

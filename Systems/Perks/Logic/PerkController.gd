@@ -6,11 +6,11 @@ func _ready() -> void:
 	EventBus.subscribe("request_perk_remove", self)
 	
 func on_request_perk_unlock(perk:Perk) -> void:
-	var hero_id = perk.hero_id
+	if perk.unlocked: return
 	perk.unlocked = true
-	RunManager.heroes[hero_id].unlock_perk(perk)
+	perk.unlock_or_remove(true)
 
 func on_request_perk_remove(perk:Perk) -> void:
-	var hero_id = perk.hero_id
+	if not perk.unlocked: return
 	perk.unlocked = false
-	RunManager.heroes[hero_id].remove_perk(perk)
+	perk.unlock_or_remove(false)
