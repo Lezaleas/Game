@@ -15,7 +15,7 @@ func start_next_wave() -> void:
 	Situation.start_battle(current_encounter)
 
 func generate_wave() -> LevelData:
-	var tier: int = mini(Defines.NUMBER_OF_STAGES - 1, current_wave / Defines.ARENA_WAVES_PER_STAGE)
+	var tier: int = mini(Defines.NUMBER_OF_STAGES - 1, (current_wave - 1) / Defines.ARENA_WAVES_PER_STAGE)
 	# each wave of a tier swaps one more enemy for one of the next tier
 	var stronger: int = mini((current_wave - 1) % Defines.ARENA_WAVES_PER_STAGE, Defines.TEAM_SIZE)
 	var enemy_team: Array[EnemyData] = []
