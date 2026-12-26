@@ -102,6 +102,14 @@ custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
 horizontal_alignment = 1
 
+[node name="Summary" type="Button" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+text = "Summary"
+
 [node name="Continue" type="Button" parent="."]
 unique_name_in_owner = true
 visible = false

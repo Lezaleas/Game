@@ -21,21 +21,34 @@ const MAX_SHOWN_SKILLS = 4 # besides the generator and the ultimate
 
 var setup: BattleSetup
 var text: BattleText
+var end: BattleMoment
+var fronts: PackedVector2Array = [] # how far the first fighter of each team is in each turn. Blue is x, red is y
+var ultimates: Array[BattleEvent] = []
 var _start: BattleMoment
-var _end: BattleMoment
 var _main_kinds: Dictionary[int, Vector2i] = {}
 
-func _init(battle: Battle, end: BattleMoment) -> void:
+func _init(battle: Battle) -> void:
 	setup = battle.setup
 	text = BattleText.new(battle)
 	_start = battle.events.start
-	_end = end
+	end = _start.copy()
+	for event in battle.events.events:
+		if event.type == BattleEvent.Type.TURN_STARTED and event.turn > 1:
+			fronts.append(_get_fronts())
+		end.apply(event)
+		if event.type == BattleEvent.Type.ULTIMATE_CAST:
+			ultimates.append(event)
+	fronts.append(_get_fronts())
+
+func _get_fronts() -> Vector2:
+	var positions := end.fighters.map(func(fighter): return fighter.position_x)
+	return Vector2(positions.slice(0, Defines.TEAM_SIZE).max(), positions.slice(Defines.TEAM_SIZE).min())
 
 ## the numbers to show of a fighter, always the same during a battle
 func get_stats(id: int) -> Array[Stat]:
 	var stats: Array[Stat] = []
 	for stat: Stat in STAT_NAMES:
-		if stat != Stat.OWN_TEAM or _end.stats.fighters[id].own_team > 0.0:
+		if stat != Stat.OWN_TEAM or end.stats.fighters[id].own_team > 0.0:
 			stats.append(stat)
 	return stats
 
@@ -80,7 +93,7 @@ func get_shown_skills(id: int) -> Array[int]:
 
 ## the number that says the most about a skill. It's about the same thing during the whole battle
 func get_skill_number(fighter: int, skill_id: int, moment: BattleMoment) -> String:
-	if not skill_id in _end.stats.skills:
+	if not skill_id in end.stats.skills:
 		return "not used"
 	var kind := _get_main_kind(fighter, skill_id)
 	var amount := _get_amount(fighter, skill_id, kind, moment)
@@ -101,9 +114,9 @@ func _get_main_kind(fighter: int, skill_id: int) -> Vector2i:
 	if not skill_id in _main_kinds:
 		var best := Vector2i(SkillStats.Kind.size(), 0)
 		var best_amount := 0.0
-		for key in _end.stats.skills[skill_id].totals:
+		for key in end.stats.skills[skill_id].totals:
 			var kind := Vector2i(key.x, key.y)
-			var amount := absf(_get_amount(fighter, skill_id, kind, _end))
+			var amount := absf(_get_amount(fighter, skill_id, kind, end))
 			# of several attributes, the one that changes the most
 			if snappedf(amount, 0.1) > 0.0 and (kind.x < best.x or kind.x == best.x and amount > best_amount):
 				best = kind

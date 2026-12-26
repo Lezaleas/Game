@@ -322,6 +322,9 @@ SHOWING A BATTLE
   each skill. The button next to the name changes the page of one panel, and Tab changes all.
   BattleReport chooses the number of each skill: the first SkillStats.Kind that it does in the
   whole battle, so the number is about the same thing from the start to the end.
+- BattleSummary opens over the field some time after the battle ends (SUMMARY_DELAY), and closes
+  when going back. While it's open, every panel shows its numbers. It only needs a BattleReport,
+  so it works without a BattlePlayer. FrontChart is its chart of how far each team got.
 
 Rules for showing something new:
 

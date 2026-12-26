@@ -63,6 +63,10 @@ func is_playing() -> bool:
 func is_over() -> bool:
 	return time >= timeline.duration
 
+## some time after the battle ended, or when it's stopped there
+func is_finished() -> bool:
+	return is_over() and (not _playing or time >= timeline.duration + Defines.Visuals.SUMMARY_DELAY)
+
 func go_to(new_time: float) -> void:
 	_show(clampf(new_time, 0.0, timeline.duration))
 

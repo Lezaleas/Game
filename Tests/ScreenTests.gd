@@ -13,6 +13,7 @@ func run() -> void:
 	check("What it shows at the end is how the battle ended", _compare_ends())
 	check("The controls go where they say", _use_controls())
 	check("Every panel can change to its numbers and back during the battle", _show_numbers())
+	check("The summary opens when the battle ends, and capturing and leaving still work", _use_summary())
 	check("The information of each skill is about that skill", _compare_skills())
 	check("The themes and colors of the settings change the game, and can go back", _change_colors())
 
@@ -159,7 +160,9 @@ func _show_numbers() -> PackedStringArray:
 					index, id, numbers, stats.dealt, stats.walked])
 		var sources := (instance.view.get_node("%InfoBox") as InfoBox)._sources
 		for control in sources:
-			if not control is BattleLine and (sources[control].call() == "") != (control is NumberRow and control.get_node("%Name").text == ""):
+			if control is BattleLine or control is FrontChart: continue # they need the mouse
+			var is_empty: bool = control is BattleSummary or control is NumberRow and control.get_node("%Name").text == ""
+			if (sources[control].call() == "") != is_empty:
 				problems.append("battle %d: %s says \"%s\"" % [index, control.get_path(), sources[control].call()])
 		_press(instance, "numbers")
 		expect.call("the key with all open", [])
@@ -168,6 +171,82 @@ func _show_numbers() -> PackedStringArray:
 		if difference:
 			problems.append("battle %d after closing them: %s" % [index, difference])
 		instance.free()
+	return problems
+
+func _use_summary() -> PackedStringArray:
+	var problems := PackedStringArray()
+	for index in BATTLES:
+		var instance := _open(index)
+		var view := instance.view
+		var player := instance.player
+		var won := instance.battle.state.won
+		var summary: BattleSummary = view.get_node("%Summary")
+		var button: Button = view.get_node("%Controls").get_node("%Summary")
+		var expect := func(what: String, open: bool, with_button: bool) -> void:
+			view._process(0.0)
+			var numbers := view.panels.map(func(panel): return panel.show_numbers)
+			var expected := range(view.panels.size()).map(func(id): return open or id == 2)
+			if summary.visible != open or button.visible != with_button or button.button_pressed != open or numbers != expected:
+				problems.append("battle %d, %s: open %s, button %s and pressed %s, numbers %s" % [
+					index, what, summary.visible, button.visible, button.button_pressed, numbers])
+
+		view.panels[2].show_numbers = true
+		expect.call("at the start", false, false)
+		player.go_to(player.timeline.duration - 0.05)
+		expect.call("before the end", false, false)
+		player.play(1.0)
+		player._process(0.1)
+		expect.call("just after the end", false, false)
+		player._process(Defines.Visuals.SUMMARY_DELAY)
+		expect.call("some time after the end", true, true)
+		player.pause()
+		player.go_to(player.timeline.duration)
+		summary.get_node("%Close").pressed.emit()
+		expect.call("closed", false, true)
+		button.button_pressed = true
+		expect.call("opened again with the button", true, true)
+		player.go_to(1.0)
+		expect.call("back in the battle", false, false)
+		player.go_to(player.timeline.duration)
+		expect.call("at the end again", true, true)
+
+		if summary.get_node("%Result").text != ("Victory" if won else "Defeat") \
+				or not summary.get_node("%Reason").text.begins_with("You won" if won else "You lost"):
+			problems.append("battle %d: %s. %s" % [index, summary.get_node("%Result").text, summary.get_node("%Reason").text])
+		var asked := []
+		view.capture_requested.disconnect(instance._on_capture_requested)
+		view.leave_requested.disconnect(instance._leave)
+		view.capture_requested.connect(asked.append)
+		view.leave_requested.connect(asked.append.bind("leave"))
+		var buttons := view.panels.map(func(panel): return panel.get_node("%CaptureButton"))
+		buttons.append(view.get_node("%Controls").get_node("%Continue"))
+		view.get_node("%Controls")._process(0.0)
+		for x in buttons.filter(func(shown): return shown.is_visible_in_tree()):
+			x.pressed.emit()
+		if asked != ([4, 5, 6, 7] if won else ["leave"]):
+			problems.append("battle %d: the buttons at the end ask for %s" % [index, asked])
+		problems.append_array(_compare_chart(index, instance))
+		instance.free()
+	return problems
+
+## the chart says where each team is in the same turn of the battle
+func _compare_chart(index: int, instance: BattleInstance) -> PackedStringArray:
+	var problems := PackedStringArray()
+	var chart := FrontChart.new()
+	chart.size = Vector2(800, 200)
+	chart.start(BattleReport.new(instance.battle))
+	var turns: int = instance.battle.state.turn
+	var moment := instance.battle.events.start.copy()
+	for event in instance.battle.events.events:
+		if event.type == BattleEvent.Type.TURN_STARTED and event.turn % 7 == 0:
+			var blue: float = moment.fighters.slice(0, 4).map(func(fighter): return fighter.position_x).max()
+			var way := (blue - Defines.WIN_TRESHOLD_RED) / (Defines.WIN_TRESHOLD_BLUE - Defines.WIN_TRESHOLD_RED)
+			var expected := "Turn %d\nYou: %d%% of the way" % [event.turn - 1, roundi(clampf(way, 0.0, 1.0) * 100.0)]
+			var shown := chart.describe(chart.size.x * (event.turn - 2) / (turns - 1))
+			if not shown.begins_with(expected + "\n"):
+				problems.append("battle %d: the chart says %s, instead of %s" % [index, shown.c_escape(), expected.c_escape()])
+		moment.apply(event)
+	chart.free()
 	return problems
 
 ## the numbers of the panel of a fighter, by their name

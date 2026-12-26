@@ -29,7 +29,7 @@ func _ready() -> void:
 	var timeline := BattleAnimator.animate(battle)
 	view.capture_requested.connect(_on_capture_requested)
 	view.leave_requested.connect(_leave)
-	player.start(timeline, BattleReport.new(battle, timeline.get_moment(timeline.duration)))
+	player.start(timeline, BattleReport.new(battle))
 
 func on_1_released() -> void: _use_speed_key(0)
 func on_2_released() -> void: _use_speed_key(1)

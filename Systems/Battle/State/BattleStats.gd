@@ -80,6 +80,13 @@ func get_received_share(fighter: int) -> float:
 func get_team(team: int) -> Array[FighterStats]:
 	return fighters.slice(team * Defines.TEAM_SIZE, (team + 1) * Defines.TEAM_SIZE)
 
+## the numbers of all the fighters of a team together
+func get_total(team: int) -> FighterStats:
+	var total := FighterStats.new()
+	for fighter in get_team(team):
+		total.add(fighter)
+	return total
+
 func copy() -> BattleStats:
 	var stats := BattleStats.new()
 	for fighter in fighters:

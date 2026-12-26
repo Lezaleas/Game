@@ -17,17 +17,20 @@ var cast_turns: int # turns between getting the mana turn and casting, all casts
 func get_cast_time() -> float:
 	return cast_turns * Defines.TURN_DURATION / casts
 
+func add(other: FighterStats) -> void:
+	dealt += other.dealt
+	own_team += other.own_team
+	received += other.received
+	walked += other.walked
+	clashes_won += other.clashes_won
+	clashes_fought += other.clashes_fought
+	casts += other.casts
+	timeouts += other.timeouts
+	cast_turns += other.cast_turns
+
 func copy() -> FighterStats:
 	var stats := FighterStats.new()
-	stats.dealt = dealt
-	stats.own_team = own_team
-	stats.received = received
-	stats.walked = walked
-	stats.clashes_won = clashes_won
-	stats.clashes_fought = clashes_fought
-	stats.casts = casts
-	stats.timeouts = timeouts
-	stats.cast_turns = cast_turns
+	stats.add(self)
 	return stats
 
 ## every value, to compare it with others

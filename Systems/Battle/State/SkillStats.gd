@@ -32,6 +32,14 @@ func add_attribute(attribute: int, fighter: int, amount: float, turn: int) -> vo
 	var key := Vector3i(Kind.ATTRIBUTE, attribute, fighter)
 	_weighted[key] = _weighted.get(key, 0.0) + amount * turn
 
+## all the damage because of this skill
+func get_damage() -> float:
+	var damage := 0.0
+	for key in totals:
+		if key.x == Kind.DAMAGE or key.x == Kind.DAMAGE_ADDED:
+			damage += totals[key]
+	return damage
+
 ## how much an attribute has been changed on average, over all the turns until this one
 func get_average(key: Vector3i, turn: int) -> float:
 	return totals[key] - _weighted[key] / maxi(turn, 1)

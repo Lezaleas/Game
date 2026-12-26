@@ -4,6 +4,7 @@ class_name BattleControls
 ## The buttons that move the battle on screen, and its line
 
 signal leave_requested # after losing
+signal summary_toggled(open: bool)
 
 var _player: BattlePlayer
 var _speed_buttons: Dictionary[float, Button] = {}
@@ -17,6 +18,8 @@ func start(player: BattlePlayer, report: BattleReport, info: InfoBox) -> void:
 	_add_button(%Step, info, "Play one turn (right arrow)", player.play_turn)
 	_add_button(%End, info, "Go to the end", player.go_to.bind(player.timeline.duration))
 	%Continue.pressed.connect(leave_requested.emit)
+	%Summary.toggled.connect(summary_toggled.emit)
+	info.add(%Summary, func(): return "Open or close the summary of the battle")
 	for speed: float in Defines.Visuals.BATTLE_SPEED_KEYS:
 		if speed > 0.0: # 0 is the key that plays one turn, which has its own button
 			var button := Button.new()
@@ -32,6 +35,10 @@ func start(player: BattlePlayer, report: BattleReport, info: InfoBox) -> void:
 func _add_button(button: Button, info: InfoBox, description: String, action: Callable) -> void:
 	button.pressed.connect(action)
 	info.add(button, func(): return description)
+
+func show_summary_button(shown: bool, is_open: bool) -> void:
+	%Summary.visible = shown
+	%Summary.set_pressed_no_signal(is_open)
 
 func _process(_delta: float) -> void:
 	if not _player: return

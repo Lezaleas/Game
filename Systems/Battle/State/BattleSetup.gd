@@ -28,6 +28,14 @@ func get_skill(id: int) -> Skill:
 		id -= fighter.skills.size()
 	return fighters[id / 2].generator if id % 2 == 0 else fighters[id / 2].ultimate
 
+## the fighter that has a skill
+func get_skill_owner(id: int) -> int:
+	for x in fighters.size():
+		if id < fighters[x].skills.size():
+			return x
+		id -= fighters[x].skills.size()
+	return id / 2
+
 ## a battle between a team and the enemies of a level. Some levels bring their own team for the player
 static func from_level(level: LevelData, team: Array[HeroState], run_seed: int, _rng_seed: int = randi()) -> BattleSetup:
 	var heroes := level.player_team if level.player_team else team

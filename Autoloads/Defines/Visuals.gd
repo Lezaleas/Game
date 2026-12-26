@@ -126,11 +126,10 @@ const ULTIMATE_FONT_SIZE = 30
 const ULTIMATE_HEIGHT = 80.0 # over its fighter
 const ULTIMATE_RISE = 70.0 # how much it goes up until it fades
 const ULTIMATE_DURATION = 1.2
+const TEAM_COLORS = [Color(0.35, 0.65, 1), Color(1, 0.35, 0.3)] # blue and red, in the numbers of a battle
 # controls and line of the battle
 const CONTROL_SYMBOL_SIZE = 14.0
 const MARK_SIZE = Vector2(2, 8) # clashes and ultimates on the line
-const MARK_BLUE = Color(0.35, 0.65, 1)
-const MARK_RED = Color(1, 0.35, 0.3)
 const MARK_NEAR = 4.0 # distance from the mouse to a mark to explain it
 const MARK_MAX_LINES = 12 # of the explanation
 const INFO_OFFSET = Vector2(18, 18) # from the mouse to the box with information
@@ -141,6 +140,12 @@ const STAT_BAR_MAX = 40.0 # attribute that fills a bar
 const MANA_ACTIVE = Color(1, 0.87, 0.45) # text of the mana skills when it's the turn of the fighter
 const MANA_WAITING = Color(0.62, 0.72, 0.82)
 const NUMBER_FONT_SIZES = [18, 17, 16, 15] # the first one that fits in the line
+# summary at the end of a battle
+const SUMMARY_DELAY = 1.0 # after the battle ends, to see how it ended
+const SUMMARY_FONT_SIZE = 26
+const FRONT_LINE_WIDTH = 3.0 # chart of how far each team got
+const FRONT_FILL_ALPHA = 0.35
+const FRONT_ULTIMATE_SIZE = 8.0
 
 # ----------------------------
 # Screens

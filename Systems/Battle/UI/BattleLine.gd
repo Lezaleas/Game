@@ -52,8 +52,7 @@ func describe(x: float) -> String:
 
 func _draw_marks() -> void:
 	for clash in _player.timeline.clashes.cues:
-		var is_blue := BattleMoment.get_team(clash.event.source) == 0
-		_draw_mark(clash, Defines.Visuals.MARK_BLUE if is_blue else Defines.Visuals.MARK_RED)
+		_draw_mark(clash, Defines.Visuals.TEAM_COLORS[BattleMoment.get_team(clash.event.source)])
 	for ultimate in _player.timeline.ultimates.cues:
 		_draw_mark(ultimate, Defines.Visuals.ULTIMATE_COLOR)
 

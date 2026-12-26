@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://cx55o3f4i4oja" path="res://Scenes/Panel.tscn" id="5_mepl8"]
 [ext_resource type="PackedScene" path="res://Systems/Battle/UI/BattleControls.tscn" id="10_controls"]
 [ext_resource type="PackedScene" path="res://Systems/Battle/UI/InfoBox.tscn" id="11_info"]
+[ext_resource type="PackedScene" path="res://Systems/Battle/UI/BattleSummary.tscn" id="12_summary"]
 [ext_resource type="Script" path="res://Systems/Battle/Visuals/BattleField.gd" id="9_field"]
 
 [node name="BattleView" type="Node2D" unique_id=1678103827]
@@ -152,6 +153,14 @@ size_flags_vertical = 1
 [node name="Panel0" parent="UI/Control/BottomPanel/HBoxContainer/FighterPanel7/Content" index="0" unique_id=1635771178 instance=ExtResource("4_3piun")]
 layout_mode = 2
 id = 7
+
+[node name="Summary" parent="UI" instance=ExtResource("12_summary")]
+unique_name_in_owner = true
+visible = false
+offset_left = 40.0
+offset_top = 62.0
+offset_right = 1880.0
+offset_bottom = 668.0
 
 [node name="InfoBox" parent="UI" instance=ExtResource("11_info")]
 unique_name_in_owner = true

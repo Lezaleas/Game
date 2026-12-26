@@ -1,0 +1,103 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" uid="uid://cx55o3f4i4oja" path="res://Scenes/Panel.tscn" id="1"]
+[ext_resource type="Script" path="res://Systems/Battle/UI/BattleSummary.gd" id="2"]
+[ext_resource type="PackedScene" uid="uid://yxjq3qg62p4x" path="res://Scenes/PanelInside.tscn" id="3"]
+[ext_resource type="Script" path="res://Systems/Battle/UI/FrontChart.gd" id="4"]
+
+[node name="BattleSummary" instance=ExtResource("1")]
+offset_right = 1840.0
+offset_bottom = 606.0
+script = ExtResource("2")
+
+[node name="Margin" type="MarginContainer" parent="Content" index="0"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 8
+
+[node name="VBox" type="VBoxContainer" parent="Content/Margin" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Top" type="HBoxContainer" parent="Content/Margin/VBox" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Result" type="Label" parent="Content/Margin/VBox/Top" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 48
+text = "Victory"
+
+[node name="Length" type="Label" parent="Content/Margin/VBox/Top" index="1"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"NumberNameLabel"
+theme_override_font_sizes/font_size = 26
+
+[node name="Close" type="Button" parent="Content/Margin/VBox/Top" index="2"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 26
+focus_mode = 0
+text = "Close"
+
+[node name="Reason" type="Label" parent="Content/Margin/VBox" index="1"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+
+[node name="Middle" type="HBoxContainer" parent="Content/Margin/VBox" index="2"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="TeamsPanel" parent="Content/Margin/VBox/Middle" index="0" instance=ExtResource("3")]
+layout_mode = 2
+
+[node name="Teams" type="VBoxContainer" parent="Content/Margin/VBox/Middle/TeamsPanel/Content" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="ChartPanel" parent="Content/Margin/VBox/Middle" index="1" instance=ExtResource("3")]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Content/Margin/VBox/Middle/ChartPanel/Content" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Content/Margin/VBox/Middle/ChartPanel/Content/VBox" index="0"]
+layout_mode = 2
+theme_type_variation = &"NumberNameLabel"
+theme_override_font_sizes/font_size = 26
+text = "How far each team got. You win at the top"
+
+[node name="Chart" type="Control" parent="Content/Margin/VBox/Middle/ChartPanel/Content/VBox" index="1"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("4")
+
+[node name="Bottom" type="HBoxContainer" parent="Content/Margin/VBox" index="3"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BestPanel" parent="Content/Margin/VBox/Bottom" index="0" instance=ExtResource("3")]
+layout_mode = 2
+
+[node name="Best" type="GridContainer" parent="Content/Margin/VBox/Bottom/BestPanel/Content" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 0
+columns = 3
+
+[editable path="Content/Margin/VBox/Middle/TeamsPanel"]
+[editable path="Content/Margin/VBox/Middle/ChartPanel"]
+[editable path="Content/Margin/VBox/Bottom/BestPanel"]
