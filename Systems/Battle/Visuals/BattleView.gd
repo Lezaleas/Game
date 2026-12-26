@@ -3,8 +3,11 @@ class_name BattleView
 
 ## emitted when the player picks the creature to capture after winning
 signal capture_requested(fighter_id: int)
+signal battle_ended(winner_team: int)
 
 var battle: Battle
+var moment: BattleMoment # what is on screen now. The battle itself is already over
+var fighter_views: Array[FighterView] = []
 var turn_timer: TurnTimer
 
 @onready var debug = %DebugOverlay
@@ -19,36 +22,43 @@ func _ready() -> void:
 		child.view = self
 		clash_visuals_list.append(child)
 
-func _on_clash_started(data: Dictionary) -> void:
+func _on_clash_started(event: BattleEvent) -> void:
 	var clash_visual = clash_visuals_list[next_clash_index]
-	clash_visual.start_clash(data)
+	clash_visual.start_clash(event)
 	next_clash_index = (next_clash_index + 1) % clash_visuals_list.size()
 
 func start_battle(_battle: Battle, _turn_timer: TurnTimer) -> void:
 	battle = _battle
 	turn_timer = _turn_timer
-	battle.clash_started.connect(_on_clash_started)
-	battle.cast.connect(%AttackVisuals.on_cast)
-	battle.ultimate_cast.connect(%UltimateVisuals.on_ultimate_cast)
+	moment = battle.events.start.copy()
+	%AttackVisuals.view = self
 	%UltimateVisuals.view = self
 
 	var fighter_scene = preload("res://Systems/Battle/Visuals/FighterView.tscn")
-	for fighter_state in battle.state.fighters:
+	for id in battle.setup.fighters.size():
 		var fighter_view = fighter_scene.instantiate()
 		fighter_view.view = self
-		fighter_view.id = fighter_state.id
-		fighter_view.name = "FighterView" + str(fighter_state.id)
+		fighter_view.id = id
+		fighter_view.name = "FighterView" + str(id)
 		add_child(fighter_view)
-		fighter_state.view = fighter_view
+		fighter_views.append(fighter_view)
 	for node in _get_refreshed():
 		if node.has_method("refresh_battle_started"):
 			node.refresh_battle_started(self)
 	
 	set_process(true)
 
+func show_event(event: BattleEvent) -> void:
+	moment.apply(event)
+	match event.type:
+		BattleEvent.Type.CLASH_STARTED: _on_clash_started(event)
+		BattleEvent.Type.CAST: %AttackVisuals.on_cast(event)
+		BattleEvent.Type.ULTIMATE_CAST: %UltimateVisuals.on_ultimate_cast(event)
+		BattleEvent.Type.BATTLE_ENDED: battle_ended.emit(event.extra)
+
 func _process(delta: float) -> void:
 	debug.set_debug_text("FPS: " + str(Engine.get_frames_per_second()))
-	debug.append_debug_text("Turn: " + str(battle.state.turn))
+	debug.append_debug_text("Turn: " + str(moment.turn))
 	for node in _get_refreshed():
 		node.refresh(delta)
 

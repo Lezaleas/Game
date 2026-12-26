@@ -42,3 +42,13 @@ func open(event_id: int) -> void:
 
 func close() -> void:
 	_causes.pop_back()
+
+## returns what an event caused directly, in order
+func get_results(event: BattleEvent) -> Array[BattleEvent]:
+	var results: Array[BattleEvent] = []
+	for id in range(event.id + 1, events.size()):
+		if events[id].cause < event.id: # everything it caused comes right after it
+			break
+		if events[id].cause == event.id:
+			results.append(events[id])
+	return results

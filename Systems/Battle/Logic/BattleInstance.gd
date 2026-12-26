@@ -1,10 +1,15 @@
 extends Node
 class_name BattleInstance
 
-## Shows a battle on screen, sets its pace, and brings its result to the run. Use open() to go to one
+## Fights a battle, shows it on screen, and brings its result to the run. Use open() to go to one.
+##
+## The battle is over before anything is shown, so nothing on screen can change how it goes. The screen
+## only reads its log, one turn at a time
 
 var battle: Battle
 var level: LevelData
+var _next_event: int = 0
+var _showing := false # a turn that isn't over
 
 @onready var view = %View as BattleView
 @onready var turn_timer = %TurnTimer as TurnTimer
@@ -20,14 +25,16 @@ static func open(_level: LevelData, player_team := RunManager.heroes) -> void:
 func _ready():
 	EventBus.subscribe_many(["1_released", "2_released", "3_released", "4_released", "q_pressed"], [self])
 
-	battle.logging = true
-	battle.wait_for_clash = _wait_for_clash
-	battle.ended.connect(_on_battle_ended)
+	battle.simulator.simulate(Defines.BATTLE_SAFETY_LIMIT)
+	if battle.state.turn >= Defines.seconds_to_turns(Defines.BATTLE_SAFETY_LIMIT):
+		push_error("This battle never ends")
+	if OS.is_debug_build():
+		BattleText.new(battle).save(Defines.BATTLE_TEXT_FILE)
+	view.battle_ended.connect(_on_battle_ended)
 	view.capture_requested.connect(_on_capture_requested)
-	turn_timer.turn_started.connect(battle.simulator.process_turn)
+	turn_timer.turn_started.connect(_show_turn)
 	turn_timer.set_game_speed(Defines.Visuals.BATTLE_SPEED)
 
-	battle.log_entry("BattleInstance Ready. Initial logic state created.")
 	view.start_battle(battle, turn_timer)
 	turn_timer.start_battle()
 
@@ -38,8 +45,29 @@ func on_4_released(): turn_timer.set_game_speed(Defines.Visuals.BATTLE_SPEED_KEY
 
 ## debug key that wins the battle
 func on_q_pressed():
-	for fighter in battle.state.teams[0].fighters:
-		fighter.position_x = Defines.DEBUG_WIN_POSITION
+	_next_event = battle.events.events.size()
+	view.battle_ended.emit(0)
+
+## shows the next turn, stopping after each clash until it's over
+func _show_turn() -> void:
+	if _showing: return
+	_showing = true
+	var events := battle.events.events
+	var turn: int = view.moment.turn + 1
+	var clashing := false
+	while _next_event < events.size() and events[_next_event].turn == turn:
+		var event := events[_next_event]
+		if clashing and event.cause == BattleEvent.NONE: # what a clash causes comes right after it
+			await _wait_for_clash()
+			clashing = false
+			continue
+		if event.type == BattleEvent.Type.CLASH_STARTED:
+			clashing = true
+		_next_event += 1
+		view.show_event(event)
+	if clashing:
+		await _wait_for_clash()
+	_showing = false
 
 ## stops the turns while a clash is shown
 func _wait_for_clash() -> void:

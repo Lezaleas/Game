@@ -21,7 +21,6 @@ func apply_buff(buff_data: Buff, amount: float, applier: FighterState = null) ->
 	if buffs[id].add_amount(amount, applier):
 		owner.battle.events.add(BattleEvent.Type.BUFF_STARTED, applier, owner,
 			buffs[id].remaining_turns, buffs[id].stacks, id)
-		owner.battle.log_entry("%s applied/triggered on %s" % [buff_data.display_name, owner])
 
 func tick_all() -> void:
 	for id in buffs:

@@ -22,5 +22,3 @@ func _trigger_win(team_id: int) -> void:
 	battle.state.finished = true
 	battle.state.won = (team_id == 0)
 	battle.events.add(BattleEvent.Type.BATTLE_ENDED, null, null, 0.0, 0.0, team_id)
-	battle.log_entry("Battle Ended! Team %d Wins!" % team_id)
-	battle.ended.emit(team_id)

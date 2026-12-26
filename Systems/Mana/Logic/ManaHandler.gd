@@ -47,7 +47,6 @@ func process_turn() -> void:
 	for x in casters.size():
 		events.skill = casters[x].mana.ultimate.id
 		events.open(cast_events[x])
-		battle.ultimate_cast.emit(casters[x])
 		casters[x].mana.ultimate.cast()
 		events.close()
 	events.skill = BattleEvent.NONE
@@ -67,7 +66,6 @@ func _process_team(team: TeamState) -> FighterState:
 	fighter.mana.decay(_decay_per_turn)
 	relay.turns_active += 1
 	if relay.turns_active >= _turn_limit:
-		battle.log_entry("%s ran out of time to cast" % fighter)
 		relay.advance(true)
 	return null
 

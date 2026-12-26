@@ -3,7 +3,6 @@ class_name FighterView
 
 @onready var sprite: AnimatedSprite2D = %Sprite
 var view: BattleView
-var fighter_state: FighterState
 var id = 0 as int
 var current_speed: float = 1.0
 var hit_flash_tween: Tween
@@ -17,11 +16,10 @@ func _ready():
 	view.turn_timer.speed_changed.connect(_on_speed_changed)
 	
 func refresh_battle_started(_view):
-	fighter_state = view.battle.state.fighters[id]
-	sprite.sprite_frames = fighter_state.sprite
-	self.position.y = fighter_state.position_y
-	self.position.x = fighter_state.position_x
-	last_x = fighter_state.position_x
+	sprite.sprite_frames = view.battle.setup.fighters[id].sprite
+	self.position.y = Defines.Visuals.FIRST_ROW + id % Defines.TEAM_SIZE * Defines.Visuals.ROW_GAP
+	self.position.x = view.moment.fighters[id].position_x
+	last_x = position.x
 	sprite.play("default")
 
 func refresh(_delta):
@@ -29,7 +27,7 @@ func refresh(_delta):
 		sprite.play("default")
 		
 	if lock_count <= 0:
-		var target_x = fighter_state.position_x
+		var target_x = view.moment.fighters[id].position_x
 		if target_x != last_x:
 			last_x = target_x
 			if move_tween: move_tween.kill()

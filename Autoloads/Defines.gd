@@ -22,10 +22,12 @@ const CLASH_ENGAGE_RANGE = 100 # if whithin this distance, fighters engage in a 
 const CLASH_CRIT_MULT = 2.0 # damage multiplier of the links after a critical clash
 const ATTACK_MULT = 100 # multiplier for all attacks
 const ATTACK_CRIT_MULT = 2.0 # damage multiplier of a critical attack
+# a battle on screen that lasts this many seconds is stopped, and the player loses it. It's only there so a
+# battle that never ends doesn't freeze the game
+const BATTLE_SAFETY_LIMIT = 600.0
 const MAX_STAMINA = 100 # fighters start the battle with this much
 const STAMINA_LOSS_VICTORY = 25 # stamina to lose after winning a clash
 const STAMINA_GAIN_TURN = 2 # how much stamina to regen each turn
-const DEBUG_WIN_POSITION = 3000 # where the debug key that wins the battle sends the blue team
 # attributes
 const ATTRIBUTE_STARTING = 10 # base attribute level
 const MAIN_ATTRIBUTES = [ATTRIBUTE.Pwr, ATTRIBUTE.Spi, ATTRIBUTE.Wis, ATTRIBUTE.Agi]
@@ -124,6 +126,7 @@ const BATTLE_SCENE = "res://Systems/Battle/Logic/BattleInstance.tscn"
 const CRITTERS_FOLDER = "res://Systems/Run/Data/Critters/"
 const ENEMIES_FOLDER = "res://Systems/Enemies/EnemyData/"
 const LEVELS_FOLDER = "res://Systems/Enemies/LevelData/"
+const BATTLE_TEXT_FILE = "user://last_battle.txt" # what happened in the last battle on screen, in words
 const SAVE_PATH = "user://run.tres"
 const SAVE_VERSION = 2 # raise it when a change makes older saves unusable
 

@@ -1,6 +1,7 @@
 extends MarginContainer
 
-var fighter: FighterState
+var view: BattleView
+var fighter: FighterSetup
 @export var id: int = 0
 
 
@@ -34,8 +35,9 @@ func _ready() -> void:
 	if not portrait_sprite:
 		push_warning("FighterPanel %d: portrait_sprite not found" % id)
 
-func refresh_battle_started(view: BattleView) -> void:
-	fighter = view.battle.state.fighters[id]
+func refresh_battle_started(_view: BattleView) -> void:
+	view = _view
+	fighter = view.battle.setup.fighters[id]
 	%CaptureButton.setup(view, id)
 	_display()
 
@@ -55,18 +57,13 @@ func _display() -> void:
 
 	# --- Fighter Name ---
 	if name_label:
-		name_label.text = "Fighter %d" % fighter.id
+		name_label.text = "Fighter %d" % id
 
-	# --- Stat Bars (Pwr, Spi, Wis, Agi = indices 0-3) ---
-	var bars = [bar_pwr, bar_spi, bar_wis, bar_agi]
-	for i in range(bars.size()):
-		var bar = bars[i]
-		if bar and fighter.attributes.size() > i:
-			bar.fill_ratio = clamp(fighter.attributes[i].current / Defines.Visuals.STAT_BAR_MAX, 0.0, 1.0)
+	refresh(0)
 
 	# --- Generator and ultimate ---
-	var generator := fighter.mana.generator
-	var ultimate := fighter.mana.ultimate
+	var generator := fighter.generator
+	var ultimate := fighter.ultimate
 	mana_pair_label.text = "%s > %s" % [generator.skill_name, ultimate.skill_name]
 	mana_panel.tooltip_text = "%s: %s\n%s: %s" % [generator.skill_name, generator.description,
 		ultimate.skill_name, ultimate.description]
@@ -94,13 +91,12 @@ func refresh(_delta) -> void:
 	if not fighter:
 		return
 
-	var is_active := fighter.parent.relay.get_active() == fighter
-	mana_bar.fill_ratio = fighter.mana.total() / Defines.MANA_ULTIMATE_COST
+	var shown := view.moment.fighters[id]
+	var is_active := id in view.moment.active
+	mana_bar.fill_ratio = (shown.mana + shown.undecayable_mana) / Defines.MANA_ULTIMATE_COST
 	mana_pair_label.modulate = Defines.Visuals.MANA_ACTIVE if is_active else Defines.Visuals.MANA_WAITING
 
-	# Update bars live each frame
+	# Stat bars (Pwr, Spi, Wis, Agi = indices 0-3)
 	var bars = [bar_pwr, bar_spi, bar_wis, bar_agi]
 	for i in range(bars.size()):
-		var bar = bars[i]
-		if bar and fighter.attributes.size() > i:
-			bar.fill_ratio = clamp(fighter.attributes[i].current / Defines.Visuals.STAT_BAR_MAX, 0.0, 1.0)
+		bars[i].fill_ratio = clamp(shown.attributes[i] / Defines.Visuals.STAT_BAR_MAX, 0.0, 1.0)

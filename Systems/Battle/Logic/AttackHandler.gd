@@ -7,12 +7,6 @@ enum Tag { COUNTER }
 ## a manual target in the third argument
 func cast(caster: FighterState, element: int, potency: float, target_type: Defines.TARGETING_TYPE, choose = null, tags: Array = []):
 	var targets = _get_targets(caster, target_type, choose)
-	battle.cast.emit({
-		"caster": caster,
-		"targets": targets,
-		"element": element,
-		"tags": tags
-	})
 	battle.events.open(battle.events.add(BattleEvent.Type.CAST, caster,
 		targets[0] if targets.size() == 1 else null, 0.0, 0.0, element))
 	battle.resolve(CmdCast.new(caster, tags))

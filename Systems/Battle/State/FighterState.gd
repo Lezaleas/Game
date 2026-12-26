@@ -10,7 +10,6 @@ var attributes: Array[AttributeState]
 var skills = [] as Array[Skill]
 var stamina: int = Defines.MAX_STAMINA
 var position_x: float = 0.0
-var position_y: int = 0
 var direction: int = 1
 var dmg_del = 0 as float
 var dmg_rec = 0 as float
@@ -19,8 +18,6 @@ var clash_fought = 0 as int
 var buffs: BuffsState
 var mana: ManaState
 var element: int = 0
-var view: FighterView
-var sprite: SpriteFrames
 var clashed := false
 
 func setup():
@@ -28,7 +25,6 @@ func setup():
 	mana = ManaState.new(self)
 	var slot: = id - parent.id * Defines.TEAM_SIZE
 	position_x = Defines.TEAM_START[parent.id] + slot * Defines.FIGHTER_START_GAP
-	position_y = Defines.Visuals.FIRST_ROW + slot * Defines.Visuals.ROW_GAP
 	direction = parent.direction
 
 func load_setup(data: FighterSetup) -> void:
@@ -36,7 +32,6 @@ func load_setup(data: FighterSetup) -> void:
 		attributes[x].base = data.attributes_base[x]
 		attributes[x].mult = data.attributes_mult[x]
 	skills = data.skills
-	sprite = data.sprite
 
 func gain_stamina(amount: float) -> void:
 	var before := stamina

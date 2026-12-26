@@ -15,7 +15,6 @@ var turns_left: int = 0
 
 func cast() -> void:
 	turns_left = Defines.seconds_to_turns(duration)
-	owner.battle.log_entry("%s casts %s" % [owner, skill_name])
 	_on_cast()
 
 func _on_cast() -> void:

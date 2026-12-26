@@ -4,18 +4,19 @@ extends Node2D
 
 var view: BattleView
 
-func on_ultimate_cast(caster: FighterState) -> void:
-	caster.view.play_magic_animation()
+func on_ultimate_cast(event: BattleEvent) -> void:
+	var caster := view.fighter_views[event.source]
+	caster.play_magic_animation()
 
 	var label := Label.new()
-	label.text = caster.mana.ultimate.skill_name
+	label.text = view.battle.setup.fighters[event.source].ultimate.skill_name
 	label.add_theme_font_size_override("font_size", Defines.Visuals.ULTIMATE_FONT_SIZE)
 	label.add_theme_color_override("font_color", Defines.Visuals.ULTIMATE_COLOR)
 	label.add_theme_color_override("font_outline_color", Defines.Visuals.ULTIMATE_OUTLINE_COLOR)
 	label.add_theme_constant_override("outline_size", Defines.Visuals.ULTIMATE_OUTLINE)
 	label.z_index = Defines.Visuals.ULTIMATE_LAYER
 	add_child(label)
-	label.position = caster.view.position - Vector2(label.get_minimum_size().x / 2.0, Defines.Visuals.ULTIMATE_HEIGHT)
+	label.position = caster.position - Vector2(label.get_minimum_size().x / 2.0, Defines.Visuals.ULTIMATE_HEIGHT)
 
 	var tween := label.create_tween().set_speed_scale(view.turn_timer.anim_speed)
 	tween.tween_property(label, "position:y", label.position.y - Defines.Visuals.ULTIMATE_RISE, Defines.Visuals.ULTIMATE_DURATION)

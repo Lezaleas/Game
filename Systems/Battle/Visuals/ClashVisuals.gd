@@ -10,26 +10,24 @@ const CLASH_BAR_SCENE = preload("res://Systems/Battle/Visuals/ClashBar.tscn")
 func _ready() -> void:
 	visible = false
 
-func start_clash(data: Dictionary) -> void:
-	var blue = data.blue as FighterState
-	var red = data.red as FighterState
-	
+func start_clash(event: BattleEvent) -> void:
+	var blue_str := event.amount
+	var red_str := event.after
+
 	# Setup UI
-	label_blue.text = "%d" % data.blue_str
-	label_red.text = "%d" % data.red_str
+	label_blue.text = "%d" % blue_str
+	label_red.text = "%d" % red_str
 	visible = true
 	
-	var blue_view = _get_fighter_view(blue.id)
-	var red_view = _get_fighter_view(red.id)
-	
-	if not blue_view or not red_view: return
+	var blue_view := view.fighter_views[event.source]
+	var red_view := view.fighter_views[event.target]
 
 	blue_view.play_clashing_animation()
 	red_view.play_clashing_animation()
 	
-	if data.blue_str > data.red_str:
+	if blue_str > red_str:
 		_dash_winner(blue_view, red_view, 1)
-	elif data.red_str > data.blue_str:
+	elif red_str > blue_str:
 		_dash_winner(red_view, blue_view, -1)
 	
 	label_blue.position = blue_view.position + Defines.Visuals.CLASH_STRENGTH_OFFSET * Vector2(-1, 1)
@@ -49,21 +47,18 @@ func start_clash(data: Dictionary) -> void:
 	bar.rotation = diff.angle()
 	bar.position = start_pos - bar.pivot_offset
 	
-	var total_str = data.blue_str + data.red_str
-	bar.value = float(data.blue_str) / float(total_str) if total_str > 0 else 0.5
+	var total_str := blue_str + red_str
+	bar.value = blue_str / total_str if total_str > 0 else 0.5
 	
 	# Wait - slightly longer than the DASH durations to ensure sequence completes
 	await get_tree().create_timer(Defines.Visuals.CLASH_INFO_DURATION).timeout
 	visible = false
 	bar.queue_free()
 
-func _get_fighter_view(id: int) -> FighterView:
-	return view.battle.state.fighters[id].view
-
 func _dash_winner(winner_view: FighterView, loser_view:FighterView, blue_won: int) -> void:
 	view.turn_timer.pause_timer(true)
-	for fighter in view.battle.state.fighters:
-		fighter.view.lock_movement()
+	for fighter in view.fighter_views:
+		fighter.lock_movement()
 	var tween = create_tween()
 	var orig_pos = winner_view.position
 	var dash_to = loser_view.position
@@ -89,6 +84,6 @@ func _dash_winner(winner_view: FighterView, loser_view:FighterView, blue_won: in
 		
 	await get_tree().create_timer(Defines.Visuals.CLASH_DASH_OUT / view.turn_timer.anim_speed).timeout
 		
-	for fighter in view.battle.state.fighters:
-		fighter.view.unlock_movement()
+	for fighter in view.fighter_views:
+		fighter.unlock_movement()
 	view.turn_timer.pause_timer(false)

@@ -6,7 +6,7 @@ var fighter_id: int
 func setup(_view: BattleView, _fighter_id: int) -> void:
 	view = _view
 	fighter_id = _fighter_id
-	view.battle.ended.connect(_on_battle_ended)
+	view.battle_ended.connect(_on_battle_ended)
 	pressed.connect(_on_pressed)
 	
 func _on_battle_ended(team_id: int) -> void:

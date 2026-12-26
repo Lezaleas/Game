@@ -5,11 +5,9 @@ var blue_clasher: FighterState
 var red_clasher: FighterState
 var tiebreaker: = true
 
-func process_clash():
+func process_clash() -> void:
 	while not battle.state.finished and _engage_range_detect():
 		_resolve_clash()
-		if battle.wait_for_clash:
-			await battle.wait_for_clash.call()
 
 func _engage_range_detect():
 	blue_clasher = battle.state.teams[0].get_rightmost_fighter()
@@ -32,13 +30,6 @@ func _resolve_clash():
 	red_clasher.clash_fought += 1
 	var blue_clashing_strength = (blue_clasher.attributes[Defines.ATTRIBUTE.Pwr].current + clash_event.blue_strength_bonus) * blue_clasher.stamina as float
 	var red_clashing_strength = (red_clasher.attributes[Defines.ATTRIBUTE.Pwr].current + clash_event.red_strength_bonus) * red_clasher.stamina as float
-	
-	battle.clash_started.emit({
-		"blue": blue_clasher,
-		"red": red_clasher,
-		"blue_str": blue_clashing_strength,
-		"red_str": red_clashing_strength
-	})
 	
 	battle.events.open(battle.events.add(BattleEvent.Type.CLASH_STARTED, blue_clasher, red_clasher,
 		blue_clashing_strength, red_clashing_strength))
