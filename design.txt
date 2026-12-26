@@ -168,6 +168,7 @@ DIRECTORY STRUCTURE
 						pillar (display and input only).
   Assets/             — Art, audio, and other raw assets
   Tests/              — Checks that run without a window (see Tests section below)
+  Tools/              — Things that help to make the game (see Balance runs below)
 
 
 --------------------------------------------------------------------------------
@@ -340,6 +341,22 @@ the same coming from anywhere.
 
 CodeTests reads the code to check that the rules and the screen stay apart: the rules can't
 use anything of the screen or of the run, and the screen can't use the state of the battle.
+
+
+--------------------------------------------------------------------------------
+BALANCE RUNS
+--------------------------------------------------------------------------------
+
+Tools/BalanceRun.tscn fights thousands of battles without showing them, and says how much each
+skill, generator, ultimate, creature and level wins. The default run takes about a minute:
+
+  godot --headless --path . res://Tools/BalanceRun.tscn
+  godot --headless --path . res://Tools/BalanceRun.tscn -- battles=20000 skills=3
+
+Random teams fight each other, so everything should win about 50%. Each result says how far it
+can be from the real one (+-), so more battles give better results. A run is compared with the
+one before if both had the same options: run it, change the balance, and run it again.
+All the options are at the start of BalanceRun.gd.
 
 
 --------------------------------------------------------------------------------
