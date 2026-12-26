@@ -2,7 +2,7 @@ extends PanelContainer
 class_name BattleSummary
 
 ## What decided a battle, for when it's over: why the winner won, both teams side by side, how far each one
-## got, and who did the most
+## got, who did the most, and what would have changed the result
 
 signal closed
 
@@ -30,6 +30,7 @@ func start(report: BattleReport, info: InfoBox) -> void:
 	_add_teams()
 	_add_best()
 	%Chart.start(report)
+	%Rematch.start(report, info)
 	info.add(%Chart, func(): return %Chart.describe(info.mouse.x - %Chart.global_position.x))
 
 ## Fighters only move by walking and by getting hit, so the team that did more of both wins

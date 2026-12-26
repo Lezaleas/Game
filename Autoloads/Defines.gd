@@ -25,6 +25,14 @@ const ATTACK_CRIT_MULT = 2.0 # damage multiplier of a critical attack
 # a battle on screen that lasts this many seconds is stopped, and the player loses it. It's only there so a
 # battle that never ends doesn't freeze the game
 const BATTLE_SAFETY_LIMIT = 600.0
+# when a battle is over, it's fought again with stronger or weaker enemies to see how close it was
+const REMATCH_MAX_STRENGTH = 4.0 # times stronger or weaker that we try
+const REMATCH_PRECISION = 0.02 # stop looking when we know the strength this well
+# to know it better, some more battles around the strength we found: how many, and how many times stronger and
+# weaker they go. More battles are more exact, but the player waits longer
+const REMATCH_TEAM_ROW = {battles = 31, width = 1.3} # every skill is compared to it, so it has to be exact
+const REMATCH_SKILL_ROW = {battles = 15, width = 1.15} # for each skill that changes something
+const REMATCH_MIN_VALUE = 0.05 # smaller differences can be luck, so they aren't shown as such
 const MAX_STAMINA = 100 # fighters start the battle with this much
 const STAMINA_LOSS_VICTORY = 25 # stamina to lose after winning a clash
 const STAMINA_GAIN_TURN = 2 # how much stamina to regen each turn

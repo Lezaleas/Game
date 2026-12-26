@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://Systems/Battle/UI/BattleSummary.gd" id="2"]
 [ext_resource type="PackedScene" uid="uid://yxjq3qg62p4x" path="res://Scenes/PanelInside.tscn" id="3"]
 [ext_resource type="Script" path="res://Systems/Battle/UI/FrontChart.gd" id="4"]
+[ext_resource type="Script" path="res://Systems/Battle/UI/RematchBox.gd" id="rematch"]
 
 [node name="BattleSummary" instance=ExtResource("1")]
 offset_right = 1840.0
@@ -90,6 +91,7 @@ theme_override_constants/separation = 8
 
 [node name="BestPanel" parent="Content/Margin/VBox/Bottom" index="0" instance=ExtResource("3")]
 layout_mode = 2
+size_flags_horizontal = 3
 
 [node name="Best" type="GridContainer" parent="Content/Margin/VBox/Bottom/BestPanel/Content" index="0"]
 unique_name_in_owner = true
@@ -98,6 +100,35 @@ theme_override_constants/h_separation = 24
 theme_override_constants/v_separation = 0
 columns = 3
 
+[node name="RematchPanel" parent="Content/Margin/VBox/Bottom" index="1" instance=ExtResource("3")]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Rematch" type="VBoxContainer" parent="Content/Margin/VBox/Bottom/RematchPanel/Content" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 0
+script = ExtResource("rematch")
+
+[node name="DecisiveSkills" type="Label" parent="Content/Margin/VBox/Bottom/RematchPanel/Content/Rematch" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_font_sizes/font_size = 26
+
+[node name="EnemyStrength" type="Label" parent="Content/Margin/VBox/Bottom/RematchPanel/Content/Rematch" index="1"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_font_sizes/font_size = 26
+
+[node name="SkillValues" type="Label" parent="Content/Margin/VBox/Bottom/RematchPanel/Content/Rematch" index="2"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_font_sizes/font_size = 26
+
 [editable path="Content/Margin/VBox/Middle/TeamsPanel"]
 [editable path="Content/Margin/VBox/Middle/ChartPanel"]
 [editable path="Content/Margin/VBox/Bottom/BestPanel"]
+[editable path="Content/Margin/VBox/Bottom/RematchPanel"]

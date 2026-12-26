@@ -325,6 +325,10 @@ SHOWING A BATTLE
 - BattleSummary opens over the field some time after the battle ends (SUMMARY_DELAY), and closes
   when going back. While it's open, every panel shows its numbers. It only needs a BattleReport,
   so it works without a BattlePlayer. FrontChart is its chart of how far each team got.
+- RematchBox is the part of the summary that says what would have changed the result. Its answers
+  come from BattleRematch (in Logic), which fights the battle again on another thread, without
+  each skill of the player and against stronger or weaker enemies. The numbers are in Defines
+  (REMATCH_...). A single battle has some luck, so differences under REMATCH_MIN_VALUE don't count.
 - LastBattleScreen shows that summary and the FighterPanels again between battles, over any other
   screen of the run. LastBattle only keeps the BattleSetup, saved with the run, and fights it
   again. If it doesn't end the same way, the game has changed since then and it isn't shown.
@@ -356,6 +360,7 @@ After changing the balance on purpose, save the new results by adding "-- save" 
 It also checks that the log of each battle is complete.
 
 StatsTests checks that the numbers the player sees about a battle add up to what happened in it.
+RematchTests checks the answers of BattleRematch, and that they are always the same.
 
 TimelineTests checks when and where the screen shows each thing, without drawing it. Run it
 after changing BattleAnimator or BattleTimeline.
