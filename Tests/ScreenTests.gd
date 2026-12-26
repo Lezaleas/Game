@@ -1,6 +1,6 @@
 extends TestScene
 
-## Checks the battle screen and its controls, on the real screen but without a window:
+## Checks the battle screen, its controls and the colors of the settings, on the real screen but without a window:
 ##   godot --headless --path . res://Tests/ScreenTests.tscn
 
 const BATTLES = [0, 7, 33, 57, 120, 165, 210, 301]
@@ -12,6 +12,7 @@ func run() -> void:
 	check("What it shows at the end is how the battle ended", _compare_ends())
 	check("The controls go where they say", _use_controls())
 	check("The information of each skill is about that skill", _compare_skills())
+	check("The colors of the settings change the theme, and can go back", _change_colors())
 
 func _open(index: int) -> BattleInstance:
 	var instance: BattleInstance = load(Defines.BATTLE_SCENE).instantiate()
@@ -123,6 +124,34 @@ func _use_controls() -> PackedStringArray:
 	_press(instance, "play_pause")
 	expect.call("space stops", turns[6], false)
 	instance.free()
+	return problems
+
+func _change_colors() -> PackedStringArray:
+	var problems := PackedStringArray()
+	var before := ThemeColors.get_picked()
+	var groups := Defines.Visuals.THEME_COLORS
+	var boxes: Dictionary[StringName, ThemeBox] = {}
+	for color_name in ThemeColors.get_color_names():
+		boxes[color_name] = ThemeBox.new()
+		boxes[color_name].background = color_name
+	for group in groups:
+		var color := Color(0.8, 0.3, 0.1)
+		ThemeColors.pick({group: color} as Dictionary[String, Color])
+		if not boxes[groups[group][0]].bg_color.is_equal_approx(Color(color, boxes[groups[group][0]].bg_color.a)):
+			problems.append("%s doesn't take the color" % group)
+		for color_name in boxes:
+			if (boxes[color_name].bg_color != ThemeColors.get_original(color_name)) != (color_name in groups[group]):
+				problems.append("%s and %s" % [group, color_name])
+	ThemeColors.pick({"Text": Color.RED} as Dictionary[String, Color])
+	var label := Label.new()
+	add_child(label)
+	if not label.get_theme_color("font_color").is_equal_approx(Color.RED):
+		problems.append("the text is still %s" % label.get_theme_color("font_color"))
+	ThemeColors.pick({})
+	if label.get_theme_color("font_color") != Defines.Visuals.TEXT:
+		problems.append("the text doesn't go back")
+	label.free()
+	ThemeColors.pick(before)
 	return problems
 
 func _press(instance: BattleInstance, action: String) -> void:

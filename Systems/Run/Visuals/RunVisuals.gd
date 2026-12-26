@@ -5,18 +5,24 @@ extends Node2D
 @onready var level_selection_screen := %LevelSelectionScreen
 @onready var progression_screen := %ProgressionScreen
 @onready var events_screen := %EventsScreen
+@onready var settings_screen := %SettingsScreen
 
 @onready var all_screens: Array[Control] = [
 	skill_selection_screen,
 	equipment_selection_screen,
 	level_selection_screen,
 	progression_screen,
-	events_screen
+	events_screen,
+	settings_screen
 ]
 
 func _ready() -> void:
-	RenderingServer.set_default_clear_color(Defines.Visuals.SCREEN_BACKGROUND)
+	ThemeColors.events.changed.connect(_update_background)
+	_update_background()
 	add_child(ThemePainter.new())
+
+func _update_background() -> void:
+	RenderingServer.set_default_clear_color(ThemeColors.get_color(&"SCREEN_BACKGROUND"))
 
 func hide_all_screens() -> void:
 	for screen in all_screens:
@@ -45,6 +51,10 @@ func open_events_screen() -> void:
 	hide_all_screens()
 	%ChoiceMatrix.setup(ChoiceSession.new(), ChoiceMatrix.new())
 	events_screen.visible = true
+
+func open_settings_screen() -> void:
+	hide_all_screens()
+	settings_screen.visible = true
 
 func open_save_load_screen() -> void:
 	# Note: save_load_screen reference was commented out in original code

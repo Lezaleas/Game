@@ -270,6 +270,7 @@ PressureLabel/base_type = &"Label"
 PressureLabel/colors/font_color = Color(0, 0.8, 1, 1)
 ResultsLabel/base_type = &"Label"
 ResultsLabel/colors/font_color = Color(1, 0.8, 0, 1)
+RichTextLabel/colors/default_color = Color(0.92, 0.96, 1, 1)
 ScreenPanel/base_type = &"Panel"
 ScreenPanel/styles/panel = SubResource("screen")
 ScrollContainer/styles/panel = SubResource("inset")
@@ -308,6 +309,7 @@ colors = Dictionary[String, StringName]({
 "Label/colors/font_color": &"TEXT",
 "PressureLabel/colors/font_color": &"BUILDINGS_PRESSURE",
 "ResultsLabel/colors/font_color": &"BUILDINGS_RESULTS",
+"RichTextLabel/colors/default_color": &"TEXT",
 "SkillNameLabel/colors/font_color": &"SKILL_NAME",
 "TileButton/styles/disabled:modulate_color": &"BUTTON_DISABLED",
 "TileButton/styles/hover:modulate_color": &"BUTTON_HOVER",

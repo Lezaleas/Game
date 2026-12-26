@@ -49,6 +49,20 @@ const MENU_HIGHLIGHT = Color(1, 1, 1, 0.1764706) # over the button of the bottom
 const SCROLLBAR = Color(0.02, 0.6, 1)
 const SCROLLBAR_TRACK = Color(0, 0.08, 0.17)
 const SEPARATOR = Color(0.02, 0.6, 1, 0.6)
+# what the player can change in the settings. They pick the first color of each group, and the others
+# change as much as that one did
+const THEME_COLORS = {
+	"Background": [&"SCREEN_BACKGROUND"],
+	"Panels": [&"PANEL_BACKGROUND", &"INSET_BACKGROUND", &"INSET_BORDER", &"PANEL_BORDER_EDGE",
+		&"SMALL_PANEL_BORDER_EDGE", &"SKILL_BACKGROUND", &"SKILL_PICKED_BACKGROUND", &"SCROLLBAR_TRACK",
+		&"TEXT_TITLE_OUTLINE"],
+	"Borders": [&"PANEL_BORDER", &"SMALL_PANEL_BORDER", &"BAR_BORDER", &"BAR_FILL_TIP", &"BUTTON_FOCUS",
+		&"SCROLLBAR", &"SEPARATOR", &"SKILL_BORDER", &"SKILL_PICKED_BORDER"],
+	"Frames": [&"PANEL_FRAME", &"PANEL_FRAME_SHINE"],
+	"Text": [&"TEXT", &"TEXT_BRIGHT", &"TEXT_DISABLED", &"TEXT_HINT", &"TEXT_DETAIL", &"BUILDINGS_DESCRIPTION"],
+	"Titles": [&"TEXT_TITLE", &"SKILL_NAME"]}
+const SETTINGS_FILE = "user://settings.cfg" # here because the theme loads before Defines
+const SETTINGS_SAVE_DELAY = 0.5 # seconds after the last change
 
 # ----------------------------
 # Battle

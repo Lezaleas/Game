@@ -162,6 +162,7 @@ DIRECTORY STRUCTURE
   Systems/Perks/      — Perk tree system, split into Data/, Logic/
   Systems/Run/        — Run management, split into Data/, Logic/, State/, Visuals/.
 						The creatures are in Data/Critters/.
+  Systems/Settings/   — The Settings tab
   Systems/Skills/     — Skill system, split into Data/, Logic/, State/
   State/Intermission/ — State for the between-battle intermission scene
   Scenes/             — Godot scenes (.tscn). Scene scripts follow the Visuals
@@ -340,7 +341,7 @@ TimelineTests checks when and where the screen shows each thing, without drawing
 after changing BattleAnimator or BattleTimeline.
 
 ScreenTests opens the real battle screen, uses its controls and checks that every moment looks
-the same coming from anywhere.
+the same coming from anywhere. It also checks that the colors of the settings change the theme.
 
 CodeTests reads the code to check that the rules and the screen stay apart: the rules can't
 use anything of the screen or of the run, and the screen can't use the state of the battle.
@@ -450,6 +451,15 @@ THEME (Assets/Themes/)
   Panels and buttons use textures that are pictures of Panel, PanelSmall and
   PanelInside (Scenes/). ThemePainter paints them again by itself the next time the
   game runs from the editor after one of those scenes or colors changes.
+  The player can change the colors in the settings (see Settings below), so the code of
+  the screens has to ask ThemeColors.get_color("TEXT") for the colors of the theme and
+  not use Defines.Visuals.TEXT. ThemeColors.events.changed says when they change.
+
+SETTINGS (Systems/Settings/)
+  The Settings tab. For now it only changes the colors of the theme. The player picks one
+  color for each group of Defines.Visuals.THEME_COLORS and the rest of the group follows
+  it. They are saved in Defines.Visuals.SETTINGS_FILE, apart from the run. To let the
+  player change another color, add its name to a group, or add a group.
 
 RUN (Systems/Run/)
   Manages the roguelike run loop: tracks run progress, applies rewards, and

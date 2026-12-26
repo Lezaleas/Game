@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://c1d2e3f4g5h6i" path="res://Systems/Enemies/Visuals/LevelSelection.tscn" id="9_extra"]
 [ext_resource type="Script" uid="uid://r3vvqaspeuft" path="res://Systems/Run/Visuals/CritterSelection/CritterSelectionController.gd" id="10_critter_script"]
 [ext_resource type="PackedScene" path="res://Systems/Run/Visuals/CritterSelection/CritterInfoPanel.tscn" id="11_critter_panel"]
+[ext_resource type="PackedScene" path="res://Systems/Settings/SettingsScreen.tscn" id="12_settings"]
 
 [node name="RunVisuals" type="Node2D" unique_id=1865448252]
 script = ExtResource("1_hvrjw")
@@ -101,7 +102,14 @@ size_flags_vertical = 3
 unique_name_in_owner = true
 layout_mode = 1
 
+[node name="SettingsScreen" parent="CanvasLayer/VBoxContainer" instance=ExtResource("12_settings")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
 [node name="BottomHBox" type="HBoxContainer" parent="CanvasLayer/VBoxContainer" unique_id=113368250]
+custom_minimum_size = Vector2(0, 57)
 layout_mode = 2
 size_flags_vertical = 8
 theme_override_constants/separation = 3
@@ -109,13 +117,13 @@ theme_override_constants/separation = 3
 [node name="QuitButton" parent="CanvasLayer/VBoxContainer/BottomHBox" unique_id=1190262692 instance=ExtResource("1_gsqkf")]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 29
 text = "Quit"
 
 [node name="EventsButton" parent="CanvasLayer/VBoxContainer/BottomHBox" unique_id=1882603865 instance=ExtResource("1_gsqkf")]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 29
 text = "Events"
 item_id = 8
 
@@ -123,7 +131,7 @@ item_id = 8
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 29
 text = "Equipment"
 item_id = 2
 
@@ -131,7 +139,7 @@ item_id = 2
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 29
 text = "Red Fighter"
 item_id = 4
 
@@ -139,7 +147,7 @@ item_id = 4
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 29
 text = "Blue Fighter"
 item_id = 5
 
@@ -147,7 +155,7 @@ item_id = 5
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 29
 text = "Green Fighter"
 item_id = 6
 
@@ -155,7 +163,7 @@ item_id = 6
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 29
 text = "Yellow Fighter"
 item_id = 7
 
@@ -163,7 +171,7 @@ item_id = 7
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 29
 text = "QuickSave"
 item_id = 9
 
@@ -171,7 +179,7 @@ item_id = 9
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 29
 text = "QuickLoad
 "
 item_id = 10
@@ -180,7 +188,7 @@ item_id = 10
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 29
 text = "Battle"
 item_id = 3
 
@@ -188,6 +196,14 @@ item_id = 3
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 29
 text = "Creatures"
 item_id = 11
+
+[node name="SettingsMenuButton" parent="CanvasLayer/VBoxContainer/BottomHBox" instance=ExtResource("1_gsqkf")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+theme_override_font_sizes/font_size = 29
+text = "Settings"
+item_id = 12

@@ -15,7 +15,8 @@ enum ITEM_IDS {
 	events,
 	save_button,
 	load_button,
-	progression_menu_button, }
+	progression_menu_button,
+	settings_menu_button, }
 	
 func _ready() -> void:
 	EventBus.subscribe("item_activated", self )
@@ -48,3 +49,5 @@ func on_item_activated(item_id: ITEM_IDS) -> void:
 				get_tree().reload_current_scene()
 		ITEM_IDS.progression_menu_button:
 			run_visuals.open_progression_screen()
+		ITEM_IDS.settings_menu_button:
+			run_visuals.open_settings_screen()

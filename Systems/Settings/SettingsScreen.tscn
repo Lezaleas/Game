@@ -1,0 +1,118 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Systems/Settings/SettingsScreen.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://Systems/Run/Visuals/CritterSelection/AttributeRow.tscn" id="2_row"]
+[ext_resource type="PackedScene" path="res://Systems/Run/Visuals/CritterSelection/SkillCard.tscn" id="3_card"]
+
+[sub_resource type="Theme" id="big_text"]
+default_font_size = 26
+
+[node name="SettingsScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="SaveTimer" type="Timer" parent="."]
+unique_name_in_owner = true
+one_shot = true
+
+[node name="HBoxContainer" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="ColorsPanel" type="PanelContainer" parent="HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/ColorsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="HBoxContainer/ColorsPanel/VBoxContainer"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 48
+text = "Theme colors"
+
+[node name="Colors" type="VBoxContainer" parent="HBoxContainer/ColorsPanel/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Space" type="Control" parent="HBoxContainer/ColorsPanel/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ResetAllButton" type="Button" parent="HBoxContainer/ColorsPanel/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Reset all"
+
+[node name="PickerPanel" type="PanelContainer" parent="HBoxContainer"]
+layout_mode = 2
+
+[node name="Picker" type="ColorPicker" parent="HBoxContainer/PickerPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme = SubResource("big_text")
+theme_override_constants/sv_width = 480
+theme_override_constants/sv_height = 440
+theme_override_constants/h_width = 48
+edit_alpha = false
+edit_intensity = false
+can_add_swatches = false
+sampler_visible = false
+presets_visible = false
+
+[node name="ExamplePanel" type="PanelContainer" parent="HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/ExamplePanel"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="HBoxContainer/ExamplePanel/VBoxContainer"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 48
+text = "Example"
+
+[node name="ExampleRow" parent="HBoxContainer/ExamplePanel/VBoxContainer" instance=ExtResource("2_row")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ExampleCard" parent="HBoxContainer/ExamplePanel/VBoxContainer" instance=ExtResource("3_card")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ExampleButton" type="Button" parent="HBoxContainer/ExamplePanel/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "A button"
+
+[node name="DisabledButton" type="Button" parent="HBoxContainer/ExamplePanel/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+disabled = true
+text = "A disabled button"
+
+[node name="Hint" type="Label" parent="HBoxContainer/ExamplePanel/VBoxContainer"]
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+theme_override_font_sizes/font_size = 26
+text = "A hint"

@@ -1,0 +1,30 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Systems/Settings/ColorRow.gd" id="1_script"]
+
+[node name="ColorRow" type="HBoxContainer"]
+theme_override_constants/separation = 16
+script = ExtResource("1_script")
+
+[node name="Frame" type="PanelContainer" parent="."]
+layout_mode = 2
+theme_type_variation = &"InsetPanel"
+
+[node name="Swatch" type="ColorRect" parent="Frame"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 44)
+layout_mode = 2
+
+[node name="NameButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 32
+toggle_mode = true
+
+[node name="ResetButton" type="Button" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Reset"
