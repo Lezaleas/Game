@@ -94,7 +94,7 @@ func _apply_push(attacker: FighterState, defender: FighterState, damage: float, 
 	defender.dmg_rec += damage
 	battle.events.open(battle.events.add(BattleEvent.Type.HIT, attacker, defender,
 		damage, defender.position_x, int(critical)))
-	battle.events.add_changes(BattleEvent.Type.DAMAGE_CHANGED, changes, defender)
+	battle.events.add_changes(BattleEvent.Type.DAMAGE_CHANGED, changes, defender, 1.0, battle.events.skill)
 	battle.resolve(CmdDealDmg.new(attacker, damage, tags))
 	battle.resolve(CmdReceiveDmg.new(defender, damage, tags))
 	battle.events.close()

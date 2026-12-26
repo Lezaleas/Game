@@ -41,7 +41,7 @@ func start(player: BattlePlayer, report: BattleReport, info: InfoBox) -> void:
 	fighter = report.setup.fighters[id]
 	_display()
 	info.add(%PanelContainer2, func(): return report.describe_fighter(id, player.moment))
-	info.add(mana_panel, func(): return report.describe_mana(id, player.moment, player.time))
+	info.add(mana_panel, func(): return report.describe_mana(id, player.moment))
 	var bars := [bar_pwr, bar_spi, bar_wis, bar_agi]
 	for attribute in bars.size():
 		info.add(bars[attribute], func(): return report.describe_attribute(id, attribute, player.moment))
@@ -50,7 +50,7 @@ func start(player: BattlePlayer, report: BattleReport, info: InfoBox) -> void:
 	for place in fighter.skills.size():
 		if fighter.skills[place].show_to_player and shown < skill_panels.size():
 			var skill := report.setup.get_skill_id(id, place)
-			info.add(skill_panels[shown], func(): return report.describe_skill(id, skill, player.time))
+			info.add(skill_panels[shown], func(): return report.describe_skill(id, skill, player.moment))
 			shown += 1
 
 func _display() -> void:

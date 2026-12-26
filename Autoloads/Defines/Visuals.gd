@@ -133,6 +133,7 @@ const MARK_NEAR = 4.0 # distance from the mouse to a mark to explain it
 const MARK_MAX_LINES = 12 # of the explanation
 const INFO_OFFSET = Vector2(18, 18) # from the mouse to the box with information
 const INFO_WIDTH = 380.0 # longer lines are split
+const NUMBER_DECIMALS_UNTIL = 10.0 # numbers from this one are shown without decimals
 # panel of each fighter
 const STAT_BAR_MAX = 40.0 # attribute that fills a bar
 const MANA_ACTIVE = Color(1, 0.87, 0.45) # text of the mana skills when it's the turn of the fighter

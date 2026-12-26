@@ -137,5 +137,31 @@ func _check_moments(index: int, battle: Battle, timeline: BattleTimeline) -> voi
 		time += rng.randf_range(0.0, 3.0)
 		timeline.advance(forward, count, timeline.count_events(time))
 		count = timeline.count_events(time)
-		if str(forward.to_array()) != str(timeline.get_moment(time).to_array()):
+		var jumped := timeline.get_moment(time)
+		if str(forward.to_array()) != str(jumped.to_array()) or str(forward.stats.to_array()) != str(jumped.stats.to_array()):
 			_fail("Any moment is the same, coming from the start or from the end", index, "at %.2f" % time)
+	# the screen shows some things later than others, but at the end all the numbers are the ones of the log
+	var from_log := battle.events.start.copy()
+	for event in battle.events.events:
+		from_log.apply(event)
+	var difference := _find_difference(from_log.stats, forward.stats)
+	if difference:
+		_fail("Any moment is the same, coming from the start or from the end", index, difference)
+
+func _find_difference(a: BattleStats, b: BattleStats) -> String:
+	for x in a.fighters.size():
+		if not _are_near(a.fighters[x].to_array(), b.fighters[x].to_array()):
+			return "fighter %d ends with %s instead of %s" % [x, b.fighters[x].to_array(), a.fighters[x].to_array()]
+	for id in a.skills:
+		var totals := a.skills[id].totals
+		for key in totals:
+			if not _are_near([totals[key]], [b.skills[id].totals.get(key, INF)]):
+				return "skill %d ends with %s instead of %s" % [id, b.skills[id].totals, totals]
+	return ""
+
+## the order changes how the decimals add up
+func _are_near(a: Array, b: Array) -> bool:
+	for x in a.size():
+		if absf(a[x] - b[x]) > maxf(0.001, absf(a[x]) * 0.00001):
+			return false
+	return true

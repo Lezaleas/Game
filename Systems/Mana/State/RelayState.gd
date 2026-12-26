@@ -28,9 +28,10 @@ func get_receiver() -> FighterState:
 	return get_next() if is_casting() else get_active()
 
 func advance(out_of_time := false) -> void:
+	var last := get_active() if out_of_time else null
 	active_index = (active_index + 1) % parent.fighters.size()
 	turns_active = 0
-	parent.parent.battle.events.add(BattleEvent.Type.RELAY_MOVED, null, get_active(), 0.0, 0.0, int(out_of_time))
+	parent.parent.battle.events.add(BattleEvent.Type.RELAY_MOVED, last, get_active())
 
 func _to_string() -> String:
 	return "Relay: active %d, casting %s" % [active_index, is_casting()]

@@ -11,6 +11,7 @@ var turn: int = 0
 var fighters: Array[FighterMoment] = []
 var active: Array[int] = [] # the fighter earning mana on each team, or none during a cast
 var winner: int = BattleEvent.NONE # team
+var stats: BattleStats # what everyone has done until this moment
 
 static func from_state(state: BattleState) -> BattleMoment:
 	var moment := BattleMoment.new()
@@ -22,6 +23,7 @@ static func from_state(state: BattleState) -> BattleMoment:
 		moment.active.append(fighter.id if fighter else BattleEvent.NONE)
 	if state.finished:
 		moment.winner = 0 if state.won else 1
+	moment.stats = BattleStats.new(state.fighters.size()) # the state doesn't have them, only the log
 	return moment
 
 func copy() -> BattleMoment:
@@ -31,9 +33,11 @@ func copy() -> BattleMoment:
 		moment.fighters.append(fighter.copy())
 	moment.active = active.duplicate()
 	moment.winner = winner
+	moment.stats = stats.copy()
 	return moment
 
 func apply(event: BattleEvent) -> void:
+	stats.apply(event)
 	var source := fighters[event.source] if event.source != BattleEvent.NONE else null
 	var target := fighters[event.target] if event.target != BattleEvent.NONE else null
 	match event.type:
@@ -43,14 +47,8 @@ func apply(event: BattleEvent) -> void:
 				fighter.attributes = fighter.next_attributes.duplicate()
 		BattleEvent.Type.WALKED, BattleEvent.Type.MOVED:
 			target.position_x += event.amount
-		BattleEvent.Type.CLASH_WON:
-			source.clashes_won += 1
-			source.clashes_fought += 1
-			target.clashes_fought += 1
 		BattleEvent.Type.HIT:
-			target.position_x -= event.amount * (1 if get_team(event.target) == 0 else -1)
-			target.damage_received += event.amount
-			source.damage_dealt += event.amount
+			target.position_x -= event.amount * get_direction(event.target)
 		BattleEvent.Type.STAMINA_CHANGED:
 			target.stamina += int(event.amount)
 		BattleEvent.Type.ATTRIBUTE_CHANGED:
@@ -77,6 +75,10 @@ func apply(event: BattleEvent) -> void:
 static func get_team(fighter: int) -> int:
 	return fighter / Defines.TEAM_SIZE
 
-## every value, to compare it with another moment
+## 1 if a fighter walks to the right, and -1 if it walks to the left
+static func get_direction(fighter: int) -> int:
+	return 1 if get_team(fighter) == 0 else -1
+
+## every value, to compare it with another moment. The stats are apart
 func to_array() -> Array:
 	return [turn, active, winner, fighters.map(func(fighter): return fighter.to_array())]

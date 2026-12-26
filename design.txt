@@ -280,6 +280,9 @@ happened ("fighter 5 was hit and is now at 1110"), never how it looks.
   write its changes with events.add_changes().
 - BattleMoment is how everything was at one moment, worked out only from the log. A test
   compares it with the real battle after every turn, so a change without an event fails it.
+- BattleStats is what each fighter and each skill has done until a moment: damage, distance, clashes,
+  how long it takes to cast... It's in BattleMoment.stats, so it goes forward and back with it. It
+  doesn't know any skill: it adds up whatever the log says that each one did, by SkillStats.Kind.
 - Set events.recording to false when only the result matters. The battle goes the same way.
 
 The battle screen only reads the log. By the time it shows the first turn, the state of the
@@ -313,8 +316,8 @@ SHOWING A BATTLE
   BattleInstance.
 - InfoBox shows information about what is under the mouse, written again every frame. To
   explain something new, call info.add(control, function that gives the text).
-- BattleReport writes those texts: what a fighter or a skill has done until now. It works
-  them out from the log, so a skill only appears if its events do (see THE LOG).
+- BattleReport writes those texts: what a fighter or a skill has done until now. It gets the
+  numbers from BattleStats, so a skill only appears if its events do (see THE LOG).
 
 Rules for showing something new:
 
@@ -340,6 +343,8 @@ BattleTests compares the results with Tests/battle_reference.txt. Run it after c
 code: if the change wasn't meant to affect the balance, every result has to stay the same.
 After changing the balance on purpose, save the new results by adding "-- save" at the end.
 It also checks that the log of each battle is complete.
+
+StatsTests checks that the numbers the player sees about a battle add up to what happened in it.
 
 TimelineTests checks when and where the screen shows each thing, without drawing it. Run it
 after changing BattleAnimator or BattleTimeline.

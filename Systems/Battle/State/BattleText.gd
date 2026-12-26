@@ -64,7 +64,7 @@ func _describe_change(event: BattleEvent) -> String:
 		BattleEvent.Type.UNDECAYABLE_MANA_CHANGED: return "%s: undecayable mana %+.1f, now %.1f" % [
 			target, event.amount, event.after]
 		BattleEvent.Type.RELAY_MOVED: return "%s earns mana now%s" % [
-			target, ", because the last one ran out of time" if event.extra else ""]
+			target, ", because %s ran out of time" % source if event.source != BattleEvent.NONE else ""]
 		BattleEvent.Type.ULTIMATE_CAST: return "%s casts %s" % [source, get_skill_name(event.skill)]
 		BattleEvent.Type.ULTIMATE_ENDED: return "The ultimate of %s ends" % source
 		BattleEvent.Type.BUFF_STARTED: return "%s gets %s for %d turns" % [

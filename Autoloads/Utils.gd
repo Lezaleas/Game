@@ -42,6 +42,17 @@ func start_arena():
 	var arena = Arena.new()
 	arena.start_arena()
 	
+## writes a number for the player, like 1,234. Small ones that aren't whole have a decimal, like 1.5.
+## Changes have their sign
+func format_number(value: float, is_change := false) -> String:
+	var decimals := 1 if absf(value) < Defines.Visuals.NUMBER_DECIMALS_UNTIL else 0
+	var digits := String.num(absf(value), decimals).trim_suffix(".0")
+	var places := digits.find(".") if "." in digits else digits.length()
+	for x in range(places - 3, 0, -3):
+		digits = digits.insert(x, ",")
+	if digits == "0": return digits
+	return ("-" if value < 0.0 else "+" if is_change else "") + digits
+
 ## Returns a number between 1 and max_value inclusive.
 ## Pass the RNG instance you want to use.
 func roll_dice(max_value: int, rng: RandomNumberGenerator) -> int:
