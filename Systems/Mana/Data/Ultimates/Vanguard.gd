@@ -14,7 +14,7 @@ func _on_cast() -> void:
 	if (enemy_front - destination) * direction < Defines.CLASH_ENGAGE_RANGE:
 		destination = enemy_front - Defines.CLASH_ENGAGE_RANGE * direction
 	if (destination - protected.position_x) * direction > 0.0:
-		protected.position_x = destination
+		protected.move_to(destination)
 
 func Attack(command: CmdAttack) -> CmdAttack:
 	if is_active() and command.defender == protected:

@@ -1,0 +1,80 @@
+extends RefCounted
+class_name BattleMoment
+
+## How a battle is at one moment. Start from the one in a BattleLog and apply its events in order to get
+## to any other moment, without the rules or the state of the battle
+
+var turn: int = 0
+var fighters: Array[FighterMoment] = []
+var active: Array[int] = [] # the fighter earning mana on each team, or none during a cast
+var winner: int = BattleEvent.NONE # team
+
+static func from_state(state: BattleState) -> BattleMoment:
+	var moment := BattleMoment.new()
+	moment.turn = state.turn
+	for fighter in state.fighters:
+		moment.fighters.append(FighterMoment.from_state(fighter))
+	for team in state.teams:
+		var fighter := team.relay.get_active()
+		moment.active.append(fighter.id if fighter else BattleEvent.NONE)
+	if state.finished:
+		moment.winner = 0 if state.won else 1
+	return moment
+
+func copy() -> BattleMoment:
+	var moment := BattleMoment.new()
+	moment.turn = turn
+	for fighter in fighters:
+		moment.fighters.append(fighter.copy())
+	moment.active = active.duplicate()
+	moment.winner = winner
+	return moment
+
+func apply(event: BattleEvent) -> void:
+	var source := fighters[event.source] if event.source != BattleEvent.NONE else null
+	var target := fighters[event.target] if event.target != BattleEvent.NONE else null
+	match event.type:
+		BattleEvent.Type.TURN_STARTED:
+			turn = event.turn
+			for fighter in fighters:
+				fighter.attributes = fighter.next_attributes.duplicate()
+		BattleEvent.Type.WALKED, BattleEvent.Type.MOVED:
+			target.position_x = event.after
+		BattleEvent.Type.CLASH_STARTED:
+			source.clashes_fought += 1
+			target.clashes_fought += 1
+		BattleEvent.Type.CLASH_WON:
+			source.clashes_won += 1
+		BattleEvent.Type.HIT:
+			target.position_x = event.after
+			target.damage_received += event.amount
+			source.damage_dealt += event.amount
+		BattleEvent.Type.STAMINA_CHANGED:
+			target.stamina = int(event.after)
+		BattleEvent.Type.ATTRIBUTE_CHANGED:
+			target.next_attributes[event.extra] = event.after
+		BattleEvent.Type.MANA_CHANGED:
+			target.mana = event.after
+		BattleEvent.Type.UNDECAYABLE_MANA_CHANGED:
+			target.undecayable_mana = event.after
+		BattleEvent.Type.RELAY_MOVED:
+			active[get_team(event.target)] = event.target
+		BattleEvent.Type.ULTIMATE_CAST:
+			source.ultimate_active = event.after > 0
+			if event.amount > 0:
+				active[get_team(event.source)] = BattleEvent.NONE
+		BattleEvent.Type.ULTIMATE_ENDED:
+			source.ultimate_active = false
+		BattleEvent.Type.BUFF_STARTED:
+			target.buffs[event.extra] = int(event.after)
+		BattleEvent.Type.BUFF_ENDED:
+			target.buffs.erase(event.extra)
+		BattleEvent.Type.BATTLE_ENDED:
+			winner = event.extra
+
+static func get_team(fighter: int) -> int:
+	return fighter / Defines.TEAM_SIZE
+
+## every value, to compare it with another moment
+func to_array() -> Array:
+	return [turn, active, winner, fighters.map(func(fighter): return fighter.to_array())]

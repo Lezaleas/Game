@@ -38,11 +38,25 @@ func load_setup(data: FighterSetup) -> void:
 	skills = data.skills
 	sprite = data.sprite
 
-func gain_stamina(amount: float):
+func gain_stamina(amount: float) -> void:
+	var before := stamina
 	stamina = clamp(stamina + amount, 0, Defines.MAX_STAMINA)
-	
-func jump(amount: float):
+	if stamina != before:
+		battle.events.add(BattleEvent.Type.STAMINA_CHANGED, null, self, stamina - before, stamina)
+
+func walk(distance: float) -> void:
+	position_x += distance
+	battle.events.add(BattleEvent.Type.WALKED, null, self, distance, position_x)
+
+## moves forward, or backward if it's negative
+func jump(amount: float) -> void:
 	position_x += amount * direction
+	battle.events.add(BattleEvent.Type.MOVED, null, self, amount * direction, position_x)
+
+func move_to(destination: float) -> void:
+	var distance := destination - position_x
+	position_x = destination
+	battle.events.add(BattleEvent.Type.MOVED, null, self, distance, position_x)
 
 func apply_buff(buff_id: Defines.BUFF, amount: float, applier: FighterState = null):
 	for buff: Buff in Utils.get_entries(Defines.buffs):

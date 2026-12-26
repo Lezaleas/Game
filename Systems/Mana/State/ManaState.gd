@@ -21,15 +21,33 @@ func total() -> float:
 func is_full() -> bool:
 	return total() >= Defines.MANA_ULTIMATE_COST
 
+func gain(amount: float) -> void:
+	_set_regular(regular + amount)
+
+func gain_undecayable(amount: float) -> void:
+	_set_undecayable(undecayable + amount)
+
 func decay(amount: float) -> void:
-	regular = maxf(0.0, regular - amount)
+	_set_regular(maxf(0.0, regular - amount))
 
 ## empties the bar and returns the mana that was left above the cost
 func spend() -> float:
 	var overfill := maxf(0.0, total() - Defines.MANA_ULTIMATE_COST)
-	regular = 0.0
-	undecayable = 0.0
+	_set_regular(0.0)
+	_set_undecayable(0.0)
 	return overfill
+
+func _set_regular(amount: float) -> void:
+	var change := amount - regular
+	regular = amount
+	if change != 0.0:
+		parent.battle.events.add(BattleEvent.Type.MANA_CHANGED, null, parent, change, regular)
+
+func _set_undecayable(amount: float) -> void:
+	var change := amount - undecayable
+	undecayable = amount
+	if change != 0.0:
+		parent.battle.events.add(BattleEvent.Type.UNDECAYABLE_MANA_CHANGED, null, parent, change, undecayable)
 
 func _to_string() -> String:
 	return "Mana: %d + %d" % [regular, undecayable]

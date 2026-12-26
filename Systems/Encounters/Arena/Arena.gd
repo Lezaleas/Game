@@ -12,6 +12,7 @@ func start_arena() -> void:
 		current_wave += 1
 		var setup := BattleSetup.from_level(generate_wave(), RunManager.heroes, RunManager.run_seed)
 		var battle := Battle.new(setup)
+		battle.events.recording = false
 		won = battle.simulator.simulate()
 
 	RunManager.arena_record = max(RunManager.arena_record, current_wave)

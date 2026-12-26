@@ -13,9 +13,12 @@ func cast(caster: FighterState, element: int, potency: float, target_type: Defin
 		"element": element,
 		"tags": tags
 	})
+	battle.events.open(battle.events.add(BattleEvent.Type.CAST, caster,
+		targets[0] if targets.size() == 1 else null, 0.0, 0.0, element))
 	battle.resolve(CmdCast.new(caster, tags))
 	for target in targets:
 		_apply_magic_damage(caster, target, element, potency, tags)
+	battle.events.close()
 
 func _get_targets(caster: FighterState, target_type: Defines.TARGETING_TYPE, choose = null) -> Array:
 	match target_type:
@@ -55,7 +58,9 @@ func _apply_magic_damage(attacker: FighterState, defender: FighterState, element
 		evasion_event.is_evaded = true
 	
 	evasion_event = battle.resolve(evasion_event)
-	if evasion_event.is_evaded: return
+	if evasion_event.is_evaded:
+		battle.events.add(BattleEvent.Type.EVADED, attacker, defender)
+		return
 	#endregion -----------------------------------------------
 	
 	#region Attack Crit ---------------------------------------
@@ -77,11 +82,14 @@ func _apply_magic_damage(attacker: FighterState, defender: FighterState, element
 	damage = attack_event.damage
 	#endregion -----------------------------------------------
 	
-	_apply_push(attacker, defender, damage, tags)
+	_apply_push(attacker, defender, damage, tags, crit_event.is_critical)
 
-func _apply_push(attacker: FighterState, defender: FighterState, damage: float, tags: Array) -> void:
+func _apply_push(attacker: FighterState, defender: FighterState, damage: float, tags: Array, critical: bool) -> void:
 	defender.position_x -= defender.parent.direction * damage
 	attacker.dmg_del += damage
 	defender.dmg_rec += damage
+	battle.events.open(battle.events.add(BattleEvent.Type.HIT, attacker, defender,
+		damage, defender.position_x, int(critical)))
 	battle.resolve(CmdDealDmg.new(attacker, damage, tags))
 	battle.resolve(CmdReceiveDmg.new(defender, damage, tags))
+	battle.events.close()

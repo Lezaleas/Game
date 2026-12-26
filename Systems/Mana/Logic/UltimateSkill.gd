@@ -15,14 +15,17 @@ var turns_left: int = 0
 
 func cast() -> void:
 	turns_left = Defines.seconds_to_turns(duration)
-	entry("casts the ultimate")
+	owner.battle.log_entry("%s casts %s" % [owner, skill_name])
 	_on_cast()
 
 func _on_cast() -> void:
 	pass
 
 func TurnStart(command: CmdTurnStart) -> CmdTurnStart:
-	turns_left = maxi(0, turns_left - 1)
+	if is_active():
+		turns_left -= 1
+		if not is_active():
+			owner.battle.events.add(BattleEvent.Type.ULTIMATE_ENDED, owner)
 	return command
 
 func is_active() -> bool:

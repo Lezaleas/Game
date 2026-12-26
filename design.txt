@@ -233,6 +233,7 @@ A Battle doesn't need a scene. Key properties:
   setup          — BattleSetup, with everything that decides how the battle goes: both teams,
 				   the stage and the seed
   state          — BattleState, with everything about the battle right now
+  events         — BattleLog, with everything that happened in it (see The log below)
   rng            — Its random numbers. Never use randf() or similar in battle code
   simulator, attack_handler, mana_handler, clash_handler, fighter_handler, win_handler
 				 — The scripts that run its rules. They extend BattleHandler
@@ -253,10 +254,27 @@ BattleInstance.open(level) shows one on screen, and gives its result to the run.
   reach it through their fighter.
 - What happens in a battle is announced with the signals of its Battle (cast,
   clash_started, ultimate_cast, ended), never with EventBus, which every battle shares.
-- Battle code writes to the log with battle.log_entry() or a skill's entry(). Only the
-  battle on screen really writes, because the log is very slow.
+- Battle code writes to the debug overlay with battle.log_entry() or a skill's entry(). Only
+  the battle on screen really writes, because it's very slow.
 - Battle code can't change the run or the scene. BattleInstance and Arena do that when
   the battle ends.
+
+
+THE LOG
+
+battle.events is a list of BattleEvent, in the order they happened. An event says what
+happened ("fighter 5 was hit and is now at 1110"), never how it looks.
+
+- Everything that changes in a battle needs an event. Skills get them for free by using the
+  functions of FighterState, AttributeState and ManaState (gain_stamina, jump, move_to,
+  increase_base...) instead of changing the values directly, and by calling entry() each
+  time they do something.
+- cause is the event that made another one happen: a hit is caused by a cast, which is caused
+  by winning a clash. Rules mark it with events.open() and events.close().
+- skill is the skill behind the event. It's written automatically.
+- BattleMoment is how everything was at one moment, worked out only from the log. A test
+  compares it with the real battle after every turn, so a change without an event fails it.
+- Set events.recording to false when only the result matters. The battle goes the same way.
 
 
 --------------------------------------------------------------------------------
@@ -270,7 +288,7 @@ compares their results with Tests/battle_reference.txt. Run the scene from the e
 
 Run it after changing battle code: if the change wasn't meant to affect the balance, every
 result has to stay the same. After changing the balance on purpose, save the new results by
-adding "-- save" at the end.
+adding "-- save" at the end. It also checks that the log of each battle is complete.
 
 
 --------------------------------------------------------------------------------

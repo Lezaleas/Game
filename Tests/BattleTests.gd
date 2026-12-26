@@ -17,6 +17,9 @@ func _ready() -> void:
 	else:
 		_check("Same results as the reference", _compare_with_reference())
 		_check("The same setup gives the same battle", _compare_repeated())
+		_check("The log is enough to rebuild every battle", _compare_with_log())
+		_check("Every event comes after its cause", _find_wrong_causes())
+		_check("Writing the log doesn't change the battle", _compare_without_log())
 		_check("Battles at the same time don't affect each other", _compare_threads())
 		print("TESTS ", "FAILED" if failed else "passed")
 	get_tree().quit(1 if failed else 0)
@@ -55,6 +58,55 @@ func _compare_repeated() -> PackedStringArray:
 		first.simulator.simulate()
 		second.simulator.simulate()
 		if _describe(index, first) != _describe(index, second):
+			problems.append("battle %d" % index)
+	return problems
+
+## fights turn by turn, and after each one compares the fighters with the ones worked out from the log
+func _compare_with_log() -> PackedStringArray:
+	var problems := PackedStringArray()
+	var turn_limit := Defines.seconds_to_turns(Defines.ARENA_TIME_LIMIT)
+	for index in TestBattles.COUNT:
+		var battle := Battle.new(TestBattles.get_setup(index))
+		var moment := battle.events.start.copy()
+		var next := 0
+		while not battle.state.finished and battle.state.turn < turn_limit:
+			battle.simulator.process_turn()
+			while next < battle.events.events.size():
+				moment.apply(battle.events.events[next])
+				next += 1
+			var difference := _find_difference(moment, BattleMoment.from_state(battle.state))
+			if difference:
+				problems.append("battle %d, turn %d: %s" % [index, battle.state.turn, difference])
+				break
+	return problems
+
+func _find_difference(from_log: BattleMoment, real: BattleMoment) -> String:
+	if from_log.turn != real.turn or from_log.active != real.active or from_log.winner != real.winner:
+		return "the log says %s" % [[from_log.turn, from_log.active, from_log.winner]]
+	for x in real.fighters.size():
+		if from_log.fighters[x].to_array() != real.fighters[x].to_array():
+			return "fighter %d is %s,\n               the log says %s" % [
+				x, real.fighters[x].to_array(), from_log.fighters[x].to_array()]
+	return ""
+
+## an event has to come after its cause, in the same turn
+func _find_wrong_causes() -> PackedStringArray:
+	var problems := PackedStringArray()
+	for index in range(0, TestBattles.COUNT, 5):
+		var events := _fight(index).events.events
+		for event in events:
+			if event.cause == BattleEvent.NONE: continue
+			if event.cause >= event.id or events[event.cause].turn != event.turn:
+				problems.append("battle %d: %s" % [index, event])
+	return problems
+
+func _compare_without_log() -> PackedStringArray:
+	var problems := PackedStringArray()
+	for index in range(0, TestBattles.COUNT, 5):
+		var battle := Battle.new(TestBattles.get_setup(index))
+		battle.events.recording = false
+		battle.simulator.simulate()
+		if battle.events.events or _describe(index, battle) != _describe(index, _fight(index)):
 			problems.append("battle %d" % index)
 	return problems
 

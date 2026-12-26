@@ -17,6 +17,7 @@ signal ended(winner_team: int)
 
 var setup: BattleSetup
 var state: BattleState
+var events := BattleLog.new() # what happens in it
 var rng := RandomNumberGenerator.new()
 
 var simulator := BattleSimulator.new(self)
@@ -44,10 +45,13 @@ func _init(_setup: BattleSetup) -> void:
 		for skill in fighter.skills:
 			state.skills.add_skill(fighter, skill)
 	mana_handler.setup()
+	for attribute in state.attributes:
+		attribute.update()
+	events.start = BattleMoment.from_state(state)
 
 ## passes an event through the skills that listen to it
 func resolve(command: CmdEvent) -> CmdEvent:
-	return state.skills.resolve(command)
+	return state.skills.resolve(command, events)
 
 func log_entry(text: String, category: int = 0) -> void:
 	if logging:

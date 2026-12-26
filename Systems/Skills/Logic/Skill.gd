@@ -15,6 +15,8 @@ var element: int = 0
 func _to_string():
 	return (skill_name)
 
+## writes down what the skill did. Call it every time it does something
 func entry(log_entry: String) -> void:
+	owner.battle.events.add(BattleEvent.Type.SKILL_TRIGGERED, owner, null, 0.0, 0.0, 0, log_entry)
 	if owner.battle.logging:
 		owner.battle.log_entry(skill_name + " - " + str(owner) + " " + log_entry, 1)

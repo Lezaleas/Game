@@ -40,7 +40,10 @@ func _resolve_clash():
 		"red_str": red_clashing_strength
 	})
 	
+	battle.events.open(battle.events.add(BattleEvent.Type.CLASH_STARTED, blue_clasher, red_clasher,
+		blue_clashing_strength, red_clashing_strength))
 	_decide_winner(blue_clasher, red_clasher, blue_clashing_strength, red_clashing_strength)
+	battle.events.close()
 	
 func _decide_winner(_blue_clasher, _red_clasher, blue_strength: int, red_strength: int) -> void:
 	var winner = null
@@ -52,8 +55,13 @@ func _decide_winner(_blue_clasher, _red_clasher, blue_strength: int, red_strengt
 	var loser = red_clasher if winner == blue_clasher else blue_clasher
 
 	winner.clash_won += 1
+	battle.events.open(battle.events.add(BattleEvent.Type.CLASH_WON, winner, loser))
+	_apply_victory(winner, loser)
+	battle.events.close()
+
+func _apply_victory(winner: FighterState, loser: FighterState) -> void:
 	winner.gain_stamina(-Defines.STAMINA_LOSS_VICTORY)
-	
+
 	#region Clash Evasion ------------------------------------
 	var evasion_event = CmdClashEvasion.new(blue_clasher, red_clasher)
 	var loser_eva = loser.attributes[Defines.ATTRIBUTE.Eva].current
@@ -63,6 +71,7 @@ func _decide_winner(_blue_clasher, _red_clasher, blue_strength: int, red_strengt
 	
 	evasion_event = battle.resolve(evasion_event)
 	if evasion_event.is_evaded:
+		battle.events.add(BattleEvent.Type.CLASH_EVADED, winner, loser)
 		winner.gain_stamina(-Defines.STAMINA_LOSS_VICTORY) # Lose double stamina
 		return # Skip link attacks
 	#endregion -----------------------------------------------
@@ -78,6 +87,7 @@ func _decide_winner(_blue_clasher, _red_clasher, blue_strength: int, red_strengt
 	var crit_mult = 1.0
 	if crit_event.is_critical:
 		crit_mult = crit_event.critical_mult
+		battle.events.add(BattleEvent.Type.CLASH_CRITICAL, winner, loser, crit_mult)
 	#endregion -----------------------------------------------
 
 	_cast_link_attacks(winner, loser, crit_mult)

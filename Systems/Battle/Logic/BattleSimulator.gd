@@ -26,6 +26,7 @@ func process_turn() -> void:
 	var state := battle.state
 	if state.finished: return
 	state.turn += 1
+	battle.events.start_turn(state.turn)
 
 	if battle.logging:
 		battle.log_entry("\n")

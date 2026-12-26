@@ -18,7 +18,7 @@ func setup() -> void:
 ## called by generators. Does nothing unless it's the fighter's turn in the relay
 func gain_mana(fighter: FighterState, amount: float) -> void:
 	if fighter == fighter.parent.relay.get_active():
-		fighter.mana.regular += maxf(0.0, amount)
+		fighter.mana.gain(maxf(0.0, amount))
 
 func process_turn() -> void:
 	var casters: Array[FighterState] = []
@@ -28,14 +28,29 @@ func process_turn() -> void:
 			casters.append(caster)
 	# when both teams cast on the same turn, both relays move on before any mana is given or
 	# any effect happens, so neither side gets an advantage
+	var events := battle.events
+	var cast_events: Array[int] = []
 	for caster in casters:
+		var ultimate := caster.mana.ultimate
+		events.skill = ultimate.id
+		cast_events.append(events.add(BattleEvent.Type.ULTIMATE_CAST, caster, null,
+			Defines.seconds_to_turns(ultimate.cast_time), Defines.seconds_to_turns(ultimate.duration)))
+		events.open(cast_events.back())
 		_spend_mana(caster)
-	for caster in casters:
-		var receiver := caster.get_enemy_team().relay.get_receiver()
-		receiver.mana.undecayable += Defines.MANA_GIVEN_TO_ENEMY
-	for caster in casters:
-		battle.ultimate_cast.emit(caster)
-		caster.mana.ultimate.cast()
+		events.close()
+	for x in casters.size():
+		var receiver := casters[x].get_enemy_team().relay.get_receiver()
+		events.skill = casters[x].mana.ultimate.id
+		events.open(cast_events[x])
+		receiver.mana.gain_undecayable(Defines.MANA_GIVEN_TO_ENEMY)
+		events.close()
+	for x in casters.size():
+		events.skill = casters[x].mana.ultimate.id
+		events.open(cast_events[x])
+		battle.ultimate_cast.emit(casters[x])
+		casters[x].mana.ultimate.cast()
+		events.close()
+	events.skill = BattleEvent.NONE
 
 ## updates a team's relay and returns the fighter who has to cast this turn, if any
 func _process_team(team: TeamState) -> FighterState:
@@ -53,12 +68,12 @@ func _process_team(team: TeamState) -> FighterState:
 	relay.turns_active += 1
 	if relay.turns_active >= _turn_limit:
 		battle.log_entry("%s ran out of time to cast" % fighter)
-		relay.advance()
+		relay.advance(true)
 	return null
 
 func _spend_mana(caster: FighterState) -> void:
 	var relay := caster.parent.relay
-	relay.get_next().mana.regular += caster.mana.spend()
+	relay.get_next().mana.gain(caster.mana.spend())
 	relay.cast_turns_left = Defines.seconds_to_turns(caster.mana.ultimate.cast_time)
 	if not relay.is_casting():
 		relay.advance()

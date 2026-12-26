@@ -1,0 +1,44 @@
+extends RefCounted
+class_name BattleLog
+
+## Everything that happened in a battle, in order. The rules write it and never read it. With the start
+## of the battle, it's enough to know how everything was at any moment (see BattleMoment)
+
+var events: Array[BattleEvent] = []
+var start: BattleMoment # before the first turn
+var turn: int = 0
+var skill: int = BattleEvent.NONE # the skill acting now
+## can be turned off for battles where only the result matters
+var recording := true
+
+var _causes: Array[int] = []
+
+func start_turn(number: int) -> void:
+	turn = number
+	add(BattleEvent.Type.TURN_STARTED)
+
+## writes an event and returns its id. See BattleEvent.Type for what each value is
+func add(type: BattleEvent.Type, source: FighterState = null, target: FighterState = null,
+		amount: float = 0.0, after: float = 0.0, extra: int = 0, text: String = "") -> int:
+	if not recording: return BattleEvent.NONE
+	var event := BattleEvent.new()
+	event.id = events.size()
+	event.cause = _causes.back() if _causes else BattleEvent.NONE
+	event.turn = turn
+	event.type = type
+	event.source = source.id if source else BattleEvent.NONE
+	event.target = target.id if target else BattleEvent.NONE
+	event.skill = skill
+	event.amount = amount
+	event.after = after
+	event.extra = extra
+	event.text = text
+	events.append(event)
+	return event.id
+
+## makes an event the cause of the ones that are added until close() is called
+func open(event_id: int) -> void:
+	_causes.append(event_id)
+
+func close() -> void:
+	_causes.pop_back()

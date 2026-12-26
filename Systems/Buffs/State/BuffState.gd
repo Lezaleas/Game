@@ -34,6 +34,7 @@ func tick() -> void:
 		remaining_turns -= 1
 		if remaining_turns == 0:
 			clear()
+			parent.battle.events.add(BattleEvent.Type.BUFF_ENDED, null, parent, 0.0, 0.0, data.id)
 
 func clear() -> void:
 	progress = 0.0
