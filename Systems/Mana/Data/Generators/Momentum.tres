@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Momentum" format=3 uid="uid://tu3a7js4ug2c"]
+
+[ext_resource type="Script" uid="uid://bv1fot6lkgma6" path="res://Systems/Mana/Data/Generators/Momentum.gd" id="1_d845b"]
+
+[resource]
+script = ExtResource("1_d845b")
+stat = 3
+skill_name = "Momentum"
+description = "Gain mana by walking. The longer the distance, the more mana"
+power = 0.14

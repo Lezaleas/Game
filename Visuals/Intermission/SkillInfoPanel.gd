@@ -16,6 +16,11 @@ func show_skill(data) -> void:
 		name_label.text = data.skill_name
 		description.text = data.description
 
+## shows the generator and ultimate of a fighter at the bottom of the panel
+func show_mana_pair(hero: HeroState) -> void:
+	%ManaTitleLabel.text = "Fighter %d mana" % hero.id
+	%ManaLabel.text = ManaPairing.describe(hero.critter.id)
+
 func clear() -> void:
 	name_label.text = ""
 	description.clear()

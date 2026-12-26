@@ -14,14 +14,17 @@ var dmg_rec = 0 as float
 var clash_won = 0 as int
 var clash_fought = 0 as int
 var buffs: BuffsState
+var mana: ManaState
 var element: int = 0
 var view: FighterView
 var sprite: SpriteFrames
 var clashed := false
 var enemy_data: EnemyData
+var creature_id: String = "" # decides the generator and ultimate
 
 func setup():
 	buffs = BuffsState.new(self)
+	mana = ManaState.new(self)
 	position_x = 480 + 760 * parent.id + id * 50
 	position_y = 315 + 60 * (id - parent.id * 4)
 	direction = parent.direction

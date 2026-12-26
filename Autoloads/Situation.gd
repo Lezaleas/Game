@@ -5,11 +5,11 @@ var level_data: LevelData
 
 var skill_library: SkillLibrary = load("res://Data/Libraries/SkillLibrary.tres")
 var attack_handler: AttackHandler
+var mana_handler: ManaHandler
 var battle: BattleState
 var skills: SkillsState
 var teams: Array[TeamState]
 var fighters: Array[FighterState]
-var reservoirs: Array[ReservoirState]
 var attributes: Array[AttributeState]
 var anim_speed := 1.0
 var turn_timer: Timer
@@ -23,8 +23,6 @@ func new_state():
 			var fighter = _new_state_unit(FighterState, team, fighters, team.fighters)
 			for _c in range(Defines.ATTRIBUTE.size()):
 				var _attribute = _new_state_unit(AttributeState, fighter, attributes, fighter.attributes)
-		for _d in range(4):
-			var _reservoir = _new_state_unit(ReservoirState, team, reservoirs, team.reservoirs)
 
 func _new_state_unit(type: GDScript, parent: Resource, directory_list: Array, parent_list: Array):
 	var state_unit = type.new()

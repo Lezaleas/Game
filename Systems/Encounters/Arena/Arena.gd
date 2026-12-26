@@ -20,7 +20,7 @@ func generate_wave() -> LevelData:
 	var tier: int = mini(3, current_wave / 5)
 	var position_in_tier: int = (current_wave - 1) % 5
 	var enemy_team: Array[EnemyData] = []
-	while true:
+	for attempt in Defines.ARENA_TEAM_ATTEMPTS:
 		enemy_team.clear()
 		match position_in_tier:
 			0:
@@ -43,6 +43,7 @@ func generate_wave() -> LevelData:
 		if _encounter_validated(enemy_team):
 			break
 	var level := LevelData.new()
+	level.stage = tier
 	level.battle_type = BattleState.BattleType.ARENA
 	level.array_to_enemies(enemy_team)
 	return level
@@ -50,6 +51,10 @@ func generate_wave() -> LevelData:
 func _pick_random_enemies(tier: int, amount: int) -> Array[EnemyData]:
 	tier = clampi(tier, 0, 3)
 	var registry: Array[EnemyData] = Utils.get_enemy_registry(tier)
+	# tiers without enemies yet use the strongest tier that has them
+	while registry.is_empty() and tier > 0:
+		tier -= 1
+		registry = Utils.get_enemy_registry(tier)
 	var result: Array[EnemyData] = []
 	for i in range(amount):
 		result.append(registry.pick_random())
@@ -72,7 +77,8 @@ func _encounter_validated(enemy_team) -> bool:
 	return fighter_found and mage_found and tank_found
 
 func on_battle_won(team_id) -> void:
-	if team_id == 0:
+	# the arena ends with the last wave that has a reward
+	if team_id == 0 and current_wave < WAVE_REWARD.size() - 1:
 		start_next_wave()
 		return
 	RunManager.arena_record = max(RunManager.arena_record, current_wave)

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Spite" format=3 uid="uid://dl7uk46vnxa7q"]
+
+[ext_resource type="Script" uid="uid://cwckus0besqxl" path="res://Systems/Mana/Data/Generators/Spite.gd" id="1_yftb8"]
+
+[resource]
+script = ExtResource("1_yftb8")
+stat = 2
+skill_name = "Spite"
+description = "Gain mana every time you are damaged"
+power = 27.0

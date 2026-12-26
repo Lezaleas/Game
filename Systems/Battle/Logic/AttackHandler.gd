@@ -14,6 +14,7 @@ func cast(caster: FighterState, element: int, potency: float, target_type: Defin
 		"element": element,
 		"tags": tags
 	})
+	Situation.skills.resolve(CmdCast.new(caster, tags))
 	for target in targets:
 		_apply_magic_damage(caster, target, element, potency, tags)
 
@@ -22,9 +23,7 @@ func _get_targets(caster: FighterState, target_type: Defines.TARGETING_TYPE, cho
 		Defines.TARGETING_TYPE.Choose:
 			return [choose]
 		Defines.TARGETING_TYPE.Leader:
-			if caster.parent.id == 1:
-				return [Situation.teams[0].get_leftmost_fighter()]
-			return [Situation.teams[1].get_rightmost_fighter()]
+			return [caster.get_enemy_team().get_front_fighter()]
 		Defines.TARGETING_TYPE.Enemies:
 			return caster.get_enemy_team().fighters
 		Defines.TARGETING_TYPE.Self:
@@ -45,11 +44,9 @@ func _get_targets(caster: FighterState, target_type: Defines.TARGETING_TYPE, cho
 			return []
 
 func _apply_magic_damage(attacker: FighterState, defender: FighterState, element: int, potency: float, tags: Array) -> void:
-	var at_mana_mult = attacker.parent.reservoirs[element].mult
-	var df_mana_mult = defender.parent.reservoirs[element].mult
 	var at_spi = attacker.attributes[Defines.ATTRIBUTE.Spi].current
 	var df_wis = defender.attributes[Defines.ATTRIBUTE.Wis].current
-	var damage = Defines.ATTACK_MULT * at_mana_mult / df_mana_mult * at_spi / df_wis * potency
+	var damage = Defines.ATTACK_MULT * at_spi / df_wis * potency
 	
 	#region Attack Evasion ------------------------------------
 	var evasion_event = CmdAttackEvasion.new(attacker, defender)

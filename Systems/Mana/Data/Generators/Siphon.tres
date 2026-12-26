@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Siphon" format=3 uid="uid://ow4otvyair0r"]
+
+[ext_resource type="Script" uid="uid://d3uv776ekwlib" path="res://Systems/Mana/Data/Generators/Siphon.gd" id="1_el7u6"]
+
+[resource]
+script = ExtResource("1_el7u6")
+stat = 1
+skill_name = "Siphon"
+description = "Gain mana by dealing damage. Bigger hits give more"
+power = 0.14

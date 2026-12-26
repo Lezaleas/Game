@@ -16,6 +16,10 @@ func check_win_condition():
 			if fighter.position_x <= Defines.WIN_TRESHOLD_RED:
 				_trigger_win(1)
 
+## ends a battle that takes too long as a loss for the player
+func lose_by_time() -> void:
+	_trigger_win(1)
+
 func _trigger_win(team_id: int) -> void:
 	Situation.battle.finished = true
 	Log.entry("Battle Ended! Team %d Wins!" % team_id)

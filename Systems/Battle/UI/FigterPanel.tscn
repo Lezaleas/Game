@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://bxhp4ksd12tb2" path="res://Scenes/BarSmall.tscn" id="5_c0qth"]
 [ext_resource type="PackedScene" uid="uid://c4txs74wprwph" path="res://Scenes/StatLabel.tscn" id="5_eca5n"]
 
+
 [sub_resource type="LabelSettings" id="LabelSettings_i67f8"]
 
 [node name="MarginContainer" type="MarginContainer" unique_id=1853127042]
@@ -101,6 +102,28 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
+[node name="ManaPanel" parent="VBox" instance=ExtResource("2_j0bwj")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBox/ManaPanel/Content" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="ManaBar" parent="VBox/ManaPanel/Content/VBoxContainer" instance=ExtResource("5_c0qth")]
+unique_name_in_owner = true
+layout_mode = 2
+fill_ratio = 0.0
+
+[node name="ManaPairLabel" type="Label" parent="VBox/ManaPanel/Content/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 15
+text = "Generator > Ultimate"
+horizontal_alignment = 1
+clip_text = true
+
 [node name="PanelContainer3" parent="VBox" unique_id=1918496549 instance=ExtResource("2_j0bwj")]
 layout_mode = 2
 size_flags_horizontal = 1
@@ -136,4 +159,5 @@ size_flags_horizontal = 1
 [editable path="VBox/PanelContainer2"]
 [editable path="VBox/PanelContainer2/Content/HBoxContainer/SmallPanel2"]
 [editable path="VBox/PanelContainer"]
+[editable path="VBox/ManaPanel"]
 [editable path="VBox/PanelContainer3"]

@@ -11,6 +11,7 @@ func _ready():
 
 	Situation.new_state()
 	Situation.attack_handler = %AttackHandler
+	Situation.mana_handler = %ManaHandler
 	Situation.battle.battle_type = Situation.level_data.battle_type
 	turn_timer.set_game_speed(1.0)
 	
@@ -37,6 +38,8 @@ func _ready():
 			for skill in fighter.skills:
 				Situation.skills.add_skill(fighter, skill)
 				
+	Situation.mana_handler.setup()
+
 	Log.entry("BattleInstance Ready. Initial logic state created.")
 	EventBus.emit("battle_started")
 

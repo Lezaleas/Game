@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://bsi3vk2f25mt4" path="res://Systems/Battle/Logic/WinHandler.gd" id="7_ehww3"]
 [ext_resource type="Script" uid="uid://cocinmc2x2rrh" path="res://Systems/Battle/Logic/AttackHandler.gd" id="8_2yutu"]
 [ext_resource type="Script" uid="uid://c5r0nkds3f2h4" path="res://Systems/Battle/Logic/ClashHandler.gd" id="9_ehww3"]
+[ext_resource type="Script" path="res://Systems/Mana/Logic/ManaHandler.gd" id="10_mana"]
 
 [node name="BattleInstance" type="Node" unique_id=2132144356]
 script = ExtResource("1_abcde")
@@ -32,6 +33,10 @@ script = ExtResource("9_ehww3")
 [node name="AttackHandler" type="Node" parent="." unique_id=1602659866]
 unique_name_in_owner = true
 script = ExtResource("8_2yutu")
+
+[node name="ManaHandler" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("10_mana")
 
 [node name="WinHandler" type="Node" parent="." unique_id=354909874]
 unique_name_in_owner = true

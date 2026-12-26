@@ -16,6 +16,13 @@ var portrait_sprite: AnimatedSprite2D
 @onready var bar_wis: Control = %Control3
 @onready var bar_agi: Control = %Control4
 
+# Mana section
+const ACTIVE_COLOR := Color(1, 0.87, 0.45)
+const WAITING_COLOR := Color(0.62, 0.72, 0.82)
+@onready var mana_panel: Control = %ManaPanel
+@onready var mana_bar: Control = %ManaBar
+@onready var mana_pair_label: Label = %ManaPairLabel
+
 # Bottom skill labels (StatLabel instances)
 @onready var skill_label_0: PanelContainer = %SmallPanel
 @onready var skill_label_1: PanelContainer = %SmallPanel2
@@ -61,6 +68,13 @@ func _display() -> void:
 		if bar and fighter.attributes.size() > i:
 			bar.fill_ratio = clamp(fighter.attributes[i].current / STAT_MAX, 0.0, 1.0)
 
+	# --- Generator and ultimate ---
+	var generator := fighter.mana.generator
+	var ultimate := fighter.mana.ultimate
+	mana_pair_label.text = "%s > %s" % [generator.skill_name, ultimate.skill_name]
+	mana_panel.tooltip_text = "%s: %s\n%s: %s" % [generator.skill_name, generator.description,
+		ultimate.skill_name, ultimate.description]
+
 	# --- Skill Labels ---
 	var visible_skills: Array[Skill] = []
 	for skill in fighter.skills:
@@ -83,6 +97,10 @@ func _display() -> void:
 func refresh(_delta) -> void:
 	if not fighter:
 		return
+
+	var is_active := fighter.parent.relay.get_active() == fighter
+	mana_bar.fill_ratio = fighter.mana.total() / Defines.MANA_ULTIMATE_COST
+	mana_pair_label.modulate = ACTIVE_COLOR if is_active else WAITING_COLOR
 
 	# Update bars live each frame
 	var bars = [bar_pwr, bar_spi, bar_wis, bar_agi]

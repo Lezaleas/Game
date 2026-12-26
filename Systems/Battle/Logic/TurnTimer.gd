@@ -1,7 +1,7 @@
 extends Timer
 class_name TurnTimer
 
-@export var turn_duration: float = 0.2
+@export var turn_duration: float = Defines.TURN_DURATION
 var manual_turns: = false
 
 func on_battle_started() -> void:

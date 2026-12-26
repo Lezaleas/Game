@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SkillLibrary" load_steps=28 format=3 uid="uid://fh7a4rvl3x8r"]
+[gd_resource type="Resource" script_class="SkillLibrary" format=3 uid="uid://fh7a4rvl3x8r"]
 
 [ext_resource type="Script" uid="uid://biwdr6illl1qd" path="res://Systems/Skills/Logic/Skill.gd" id="1_efh84"]
 [ext_resource type="Resource" uid="uid://d3m4pwprey7jt" path="res://Systems/Skills/Data/Adrenaline.tres" id="2_dp3py"]
@@ -27,7 +27,21 @@
 [ext_resource type="Resource" uid="uid://c788y7m1m7m" path="res://Systems/Skills/Data/ShadowCast.tres" id="25_36jyh"]
 [ext_resource type="Resource" uid="uid://c6w8y7m1m7m" path="res://Systems/Skills/Data/FrostShield.tres" id="26_7yw8j"]
 [ext_resource type="Script" uid="uid://c04fwbcnyxhqd" path="res://Data/Libraries/SkillLibrary.gd" id="36_library"]
+[ext_resource type="Resource" uid="uid://dl7uk46vnxa7q" path="res://Systems/Mana/Data/Generators/Spite.tres" id="m1_spite"]
+[ext_resource type="Resource" uid="uid://ow4otvyair0r" path="res://Systems/Mana/Data/Generators/Siphon.tres" id="m2_siphon"]
+[ext_resource type="Resource" uid="uid://b2cf4sr6pd5fx" path="res://Systems/Mana/Data/Generators/Channeling.tres" id="m3_channeling"]
+[ext_resource type="Resource" uid="uid://cxpaq7b5n2p2f" path="res://Systems/Mana/Data/Generators/Conquest.tres" id="m4_conquest"]
+[ext_resource type="Resource" uid="uid://tu3a7js4ug2c" path="res://Systems/Mana/Data/Generators/Momentum.tres" id="m5_momentum"]
+[ext_resource type="Resource" uid="uid://d3ofsl6nvhhrh" path="res://Systems/Mana/Data/Ultimates/Nova.tres" id="m6_nova"]
+[ext_resource type="Resource" uid="uid://ck2sld6vu3gwl" path="res://Systems/Mana/Data/Ultimates/SecondWind.tres" id="m7_secondwind"]
+[ext_resource type="Resource" uid="uid://db7x8hhg1f60a" path="res://Systems/Mana/Data/Ultimates/ArcaneSurge.tres" id="m8_arcanesurge"]
+[ext_resource type="Resource" uid="uid://chdeukskdfu0u" path="res://Systems/Mana/Data/Ultimates/WarCry.tres" id="m9_warcry"]
+[ext_resource type="Resource" uid="uid://bnc8yht22vkvj" path="res://Systems/Mana/Data/Ultimates/Tailwind.tres" id="m10_tailwind"]
+[ext_resource type="Resource" uid="uid://b85sjc2dvlhem" path="res://Systems/Mana/Data/Ultimates/Volley.tres" id="m11_volley"]
+[ext_resource type="Resource" uid="uid://biopufjlq5ybn" path="res://Systems/Mana/Data/Ultimates/Vanguard.tres" id="m12_vanguard"]
 
 [resource]
 script = ExtResource("36_library")
 regular_skills = Array[ExtResource("1_efh84")]([ExtResource("2_dp3py"), ExtResource("3_xy1jr"), ExtResource("4_xenf0"), ExtResource("5_trnyt"), ExtResource("3_xy1jr"), ExtResource("6_tmy74"), ExtResource("7_0pexj"), ExtResource("8_ar4mh"), ExtResource("9_g5l30"), ExtResource("10_d56sl"), ExtResource("11_cj0py"), ExtResource("12_063jn"), ExtResource("13_hv500"), ExtResource("14_ny0pj"), ExtResource("15_ac8lp"), ExtResource("16_rlcw8"), ExtResource("17_d382l"), ExtResource("18_yf1vl"), ExtResource("19_si6f3"), ExtResource("20_bu45f"), ExtResource("21_bsvty"), ExtResource("22_xug25"), ExtResource("23_vmai6"), ExtResource("24_dsv7c"), ExtResource("25_36jyh"), ExtResource("26_7yw8j")])
+mana_skills = Array[ExtResource("1_efh84")]([ExtResource("m1_spite"), ExtResource("m2_siphon"), ExtResource("m3_channeling"), ExtResource("m4_conquest"), ExtResource("m5_momentum")])
+ulti_skills = Array[ExtResource("1_efh84")]([ExtResource("m6_nova"), ExtResource("m7_secondwind"), ExtResource("m8_arcanesurge"), ExtResource("m9_warcry"), ExtResource("m10_tailwind"), ExtResource("m11_volley"), ExtResource("m12_vanguard")])

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Volley" format=3 uid="uid://b85sjc2dvlhem"]
+
+[ext_resource type="Script" path="res://Systems/Mana/Data/Ultimates/Volley.gd" id="1_rmewg"]
+
+[resource]
+script = ExtResource("1_rmewg")
+stat = 1
+skill_name = "Volley"
+description = "Every fighter in your team attacks the closest enemy"
+power = 0.5

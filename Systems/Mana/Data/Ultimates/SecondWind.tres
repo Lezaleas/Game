@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="SecondWind" format=3 uid="uid://ck2sld6vu3gwl"]
+
+[ext_resource type="Script" path="res://Systems/Mana/Data/Ultimates/SecondWind.gd" id="1_6x7uh"]
+
+[resource]
+script = ExtResource("1_6x7uh")
+skill_name = "Second Wind"
+description = "Recover all stamina and teleport forward to the closest enemy"

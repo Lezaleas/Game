@@ -18,6 +18,7 @@ func _load_save() -> void:
 	RunManager.shrines.clear()
 	RunManager.skill_pool.clear()
 	RunManager.run_rng = RandomNumberGenerator.new()
+	RunManager.run_seed = loaded_run.run_seed
 	RunManager.run_rng.seed = loaded_run.run_seed
 	RunManager.run_rng.state = loaded_run.rng_state
 	RunManager.heroes = loaded_run.heroes

@@ -2,6 +2,7 @@ extends Resource
 class_name LevelData
 
 @export var id: String = "Level"
+@export_range(0, 3) var stage: int = 0 # sets how fast mana decays
 @export var enemy0: EnemyData
 @export var enemy1: EnemyData
 @export var enemy2: EnemyData

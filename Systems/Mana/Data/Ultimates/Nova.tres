@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Nova" format=3 uid="uid://d3ofsl6nvhhrh"]
+
+[ext_resource type="Script" path="res://Systems/Mana/Data/Ultimates/Nova.gd" id="1_4s87w"]
+
+[resource]
+script = ExtResource("1_4s87w")
+stat = 1
+cast_time = 1.0
+skill_name = "Nova"
+description = "Deal damage to every enemy"
+power = 1.0

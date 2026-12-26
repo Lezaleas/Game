@@ -3,11 +3,11 @@
 [ext_resource type="Script" uid="uid://d0ocgfwqb4c63" path="res://Systems/Battle/Visuals/BattleView.gd" id="1_4myeb"]
 [ext_resource type="Texture2D" uid="uid://yokx64p4ufm8" path="res://Assets/Sprites/Common/Free-Elven-Land-Game-Battle-Backgrounds4-720x480.webp" id="1_tb0xq"]
 [ext_resource type="PackedScene" uid="uid://bsjh8r2261kmu" path="res://Systems/Battle/Visuals/DebugOverlay.tscn" id="3_lsuix"]
-[ext_resource type="PackedScene" uid="uid://hqgvprlvyci1" path="res://Systems/Battle/UI/ManaLabel.tscn" id="3_wyc7p"]
 [ext_resource type="PackedScene" uid="uid://dest1tbuiwekb" path="res://Systems/Battle/UI/FigterPanel.tscn" id="4_3piun"]
 [ext_resource type="PackedScene" uid="uid://cx55o3f4i4oja" path="res://Scenes/Panel.tscn" id="5_mepl8"]
 [ext_resource type="PackedScene" uid="uid://gbsaxm7tkvjg" path="res://Systems/Battle/Visuals/ClashVisuals.tscn" id="6_8dxy3"]
 [ext_resource type="Script" uid="uid://2oanpg57jk47" path="res://Systems/Battle/Visuals/AttackVisuals.gd" id="7_jiex7"]
+[ext_resource type="Script" path="res://Systems/Mana/UI/UltimateVisuals.gd" id="8_mana"]
 
 [node name="BattleView" type="Node2D" unique_id=1678103827]
 script = ExtResource("1_4myeb")
@@ -45,9 +45,6 @@ anchors_preset = 9
 anchor_bottom = 1.0
 grow_vertical = 2
 theme_type_variation = &"PlainPanel"
-
-[node name="ManaLabel" parent="UI/Control/TopPanel/TeamPanel" unique_id=129947209 instance=ExtResource("3_wyc7p")]
-layout_mode = 0
 
 [node name="BottomPanel" type="Panel" parent="UI/Control" unique_id=856132408]
 layout_mode = 0
@@ -179,6 +176,9 @@ unique_name_in_owner = true
 [node name="AttackVisuals" type="Node" parent="." unique_id=779187585]
 unique_name_in_owner = true
 script = ExtResource("7_jiex7")
+
+[node name="UltimateVisuals" type="Node2D" parent="."]
+script = ExtResource("8_mana")
 
 [node name="Control" type="Control" parent="." unique_id=4479847]
 layout_mode = 3

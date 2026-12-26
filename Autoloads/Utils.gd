@@ -63,6 +63,7 @@ func HeroToFighter(hero:HeroState, fighter:FighterState) -> FighterState:
 
 	fighter.skills = hero.skills.duplicate(true) + hero.passives.duplicate(true)
 	fighter.sprite = hero.sprite
+	fighter.creature_id = hero.critter.id
 	return fighter
 
 func get_enemy_registry(level: int) -> Array[EnemyData]:
@@ -86,6 +87,7 @@ func EnemyToFighter(enemy:EnemyData, fighter:FighterState) -> FighterState:
 
 	fighter.sprite = enemy.sprite
 	fighter.enemy_data = enemy
+	fighter.creature_id = enemy.id
 	return fighter
 
 func _on_reduce_stats_pressed() -> void:

@@ -25,6 +25,7 @@ func hide_all_screens() -> void:
 func open_perk_tree(hero_id: int) -> void:
 	hide_all_screens()
 	perk_selection_screen.visible = true
+	perk_selection_screen.get_node("SkillInfoPanel").show_mana_pair(RunManager.heroes[hero_id])
 	for tree in perk_trees:
 		tree.hero = RunManager.heroes[hero_id]
 		tree._ready()

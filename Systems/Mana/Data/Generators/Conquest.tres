@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Conquest" format=3 uid="uid://cxpaq7b5n2p2f"]
+
+[ext_resource type="Script" uid="uid://bkd60rnne2ir2" path="res://Systems/Mana/Data/Generators/Conquest.gd" id="1_g6dff"]
+
+[resource]
+script = ExtResource("1_g6dff")
+skill_name = "Conquest"
+description = "Gain mana every time you win a clash"
+power = 70.0

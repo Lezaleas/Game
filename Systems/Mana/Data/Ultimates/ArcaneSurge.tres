@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ArcaneSurge" format=3 uid="uid://db7x8hhg1f60a"]
+
+[ext_resource type="Script" path="res://Systems/Mana/Data/Ultimates/ArcaneSurge.gd" id="1_a7rjh"]
+
+[resource]
+script = ExtResource("1_a7rjh")
+stat = 1
+duration = 6.0
+skill_name = "Arcane Surge"
+description = "Your whole team deals more magic damage for a while. Scales with your spirit"
+power = 0.02

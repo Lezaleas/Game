@@ -13,14 +13,23 @@ const RIGHT_BOUNDARY = 1920
 const WIN_TRESHOLD_RED = 480
 const NUMBER_OF_ELEMENTS = 4 # red, blue, yellow, green
 const STAMINA_LOSS_VICTORY = 25 # stamina to lose after winning a clash
-const MANA_LEVEL_BASE = 100 # mana base value for each level up before multiplier
-const MANA_DECAY_TICK = 0.99 # mana decays to this fraction every 0.2 seconds
 const STAMINA_GAIN_TURN = 2 # how much stamina to regen each turn
 const TIERS_PER_PERK_TREE = 4
 const ATTRIBUTE_STARTING = 10 # base attribute level
 const MAX_WEIGHT = 100
 const ARENA_OFFSET = 3
 const ARENA_DROPS = 8
+const ARENA_TIME_LIMIT = 120.0 # seconds the player has to win a wave before losing it
+const ARENA_TEAM_ATTEMPTS = 100 # random enemy teams to try before accepting one with missing roles
+const TURN_DURATION = 0.2 # seconds of battle time that a turn lasts
+# mana relay
+const MANA_ULTIMATE_COST = 100.0 # mana needed to cast an ultimate
+const MANA_DECAY = [5.0, 10.0, 15.0, 20.0] # mana the active fighter loses per second, by level stage
+const MANA_GIVEN_TO_ENEMY = 30.0 # undecayable mana the enemy gets on each ultimate
+const MANA_TIME_LIMIT = 30.0 # seconds a fighter has to cast before losing the turn
+const MANA_CLEAN_PAIR_CHANCE = 5.0 # percent chance of a generator and ultimate that use the same attribute
+const VANGUARD_JUMP = 10.0 # how far ahead of the team's front fighter Vanguard lands
+const VANGUARD_MAX_REDUCTION = 0.8 # Vanguard can't reduce damage by more than this
 # ----------------------------
 # Enums
 # ----------------------------
@@ -42,7 +51,7 @@ enum ModifierHook {CALCULATE_TAG_PRESSURE,BEFORE_PERK_ROLL,AFTER_PERK_ROLL,AFTER
 
 
 enum CMD_EVENT_TYPE {Walk, Attack, DealDmg, ReceiveDmg, TurnStart, ClashStart, ClashLink,
-					  StatsCalc, ApplyBuff, ClashEvasion, ClashCrit, AttackEvasion, AttackCrit}
+					  StatsCalc, ApplyBuff, ClashEvasion, ClashCrit, AttackEvasion, AttackCrit, Cast}
 enum TARGETING_TYPE {Choose, Leader, Enemies, Self, NextAlly, Allies, Everyone, EveryoneButMe}
 # ----------------------------
 # Libraries
@@ -57,3 +66,7 @@ var enemies_by_level: Array[Registry] = [
 	preload("res://Data/Registries/Enemies1.tres"),
 	preload("res://Data/Registries/Enemies2.tres"),
 	preload("res://Data/Registries/Enemies3.tres")]
+
+## converts seconds of battle time to turns, rounding up
+func seconds_to_turns(seconds: float) -> int:
+	return ceili(seconds / TURN_DURATION)

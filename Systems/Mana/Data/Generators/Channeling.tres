@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Channeling" format=3 uid="uid://b2cf4sr6pd5fx"]
+
+[ext_resource type="Script" uid="uid://dng3x4bb72pf2" path="res://Systems/Mana/Data/Generators/Channeling.gd" id="1_2akaj"]
+
+[resource]
+script = ExtResource("1_2akaj")
+stat = 1
+skill_name = "Channeling"
+description = "Gain mana every time you cast an attack"
+power = 27.0

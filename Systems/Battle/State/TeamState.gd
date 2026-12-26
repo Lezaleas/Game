@@ -4,11 +4,12 @@ class_name TeamState
 var id: int
 var parent: BattleState
 var fighters = [] as Array[FighterState]
-var reservoirs = [] as Array[ReservoirState]
+var relay: RelayState
 ## blue side is 1, red side is -1
 var direction: int
 
 func setup() -> void:
+	relay = RelayState.new(self)
 	if id == 0:
 		direction = 1
 	elif id == 1:
@@ -27,6 +28,10 @@ func get_leftmost_fighter() -> FighterState:
 		if not leftmost_fighter or f.position_x < leftmost_fighter.position_x:
 			leftmost_fighter = f
 	return leftmost_fighter
+
+## returns the fighter closest to the enemy side
+func get_front_fighter() -> FighterState:
+	return get_rightmost_fighter() if direction == 1 else get_leftmost_fighter()
 
 func _to_string() -> String:
 	return("Team: " + str(id))

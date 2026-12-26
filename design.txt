@@ -48,14 +48,20 @@ ATTRIBUTE
   Fighters have an array of AttributeState. Index 0 is always the clashing
   strength attribute.
 
-RESERVOIR
-  A mana pool belonging to a team, not an individual fighter. Each team has up
-  to 4 reservoirs. Mana has a level computed from its current amount, which acts
-  as a multiplier (mult) on team power. Mana decays each tick.
-
 MANA
-  Gained by a team's reservoir through skill/perk triggers. The mana level
-  determines the team's power multiplier. Mana is shared across the whole team.
+  Earned by fighters and spent on ultimates. Each fighter has a bar with two kinds
+  of mana: regular (from their generator, decays while they are active) and
+  undecayable (given by enemy casts). Both count towards the cost of the ultimate.
+
+GENERATOR
+  The skill that earns a fighter's mana (e.g. "gain mana when damaged").
+
+ULTIMATE
+  The skill a fighter casts automatically when their mana bar is full.
+
+RELAY
+  Only one fighter per team is active and can earn mana. When they cast (or run
+  out of time) the next one becomes active, in the order 1-2-3-4-1-2-3-4.
 
 SKILL
   A passive triggered ability equipped to a fighter. Skills listen for battle
@@ -97,6 +103,8 @@ BATTLE FLOW
   Winner loses stamina. Loser receives link attacks from ally fighters.
 - Skills can intercept battle commands (CmdClashStart, CmdClashLink, etc.)
   to modify or cancel them before resolution.
+- ManaHandler runs once per tick, before fighters walk: it decays mana, casts
+  ultimates that are ready, and moves the relay on.
 - WinHandler checks the win condition each tick (defined in WinHandler.gd).
 - BattleSimulator drives the main loop (tick-based). TurnTimer controls tick rate.
 
@@ -108,22 +116,22 @@ CODE ARCHITECTURE — THE 4 PILLARS
 Every script must belong to exactly one of these four pillars. Never mix pillars.
 
   DATA      — Static definitions. Resources (.tres files) that describe what
-              something IS. No logic. Lives in Data/ or as @export vars.
-              Examples: SkillData, PerkTreeData, FighterData, libraries.
+			  something IS. No logic. Lives in Data/ or as @export vars.
+			  Examples: SkillData, PerkTreeData, FighterData, libraries.
 
   STATE     — Runtime values. What the game currently IS right now during
-              play. Mutable resources instantiated at runtime.
-              Examples: FighterState, TeamState, BattleState, ReservoirState,
-                        AttributeState, SkillsState.
+			  play. Mutable resources instantiated at runtime.
+			  Examples: FighterState, TeamState, BattleState, ManaState,
+						RelayState, AttributeState, SkillsState.
 
   LOGIC     — Scripts that operate on state to DO things. Pure logic, no
-              display or input handling.
-              Examples: ClashHandler, AttackHandler, BattleSimulator,
-                        WinHandler, FighterLogic.
+			  display or input handling.
+			  Examples: ClashHandler, AttackHandler, BattleSimulator,
+						WinHandler, FighterLogic.
 
   VISUALS/UI — Scripts that render, animate, or receive input. Must NOT
-              contain game rules.
-              Examples: FighterView, battle UI nodes, input handlers.
+			  contain game rules.
+			  Examples: FighterView, battle UI nodes, input handlers.
 
 
 --------------------------------------------------------------------------------
@@ -133,12 +141,13 @@ DIRECTORY STRUCTURE
   Autoloads/          — Global singletons (see Autoloads section below)
   Data/Libraries/     — Static resource libraries (.tres) loaded by Defines
   Systems/Battle/     — Battle system, split into Logic/, State/, UI/, Visuals/
+  Systems/Mana/       — Mana relay, split into Data/, Logic/, State/, UI/
   Systems/Perks/      — Perk tree system, split into Data/, Logic/
   Systems/Run/        — Run management, split into Logic/, State/, UI/
   Systems/Skills/     — Skill system, split into Data/, Logic/, State/
   State/Intermission/ — State for the between-battle intermission scene
   Scenes/             — Godot scenes (.tscn). Scene scripts follow the Visuals
-                        pillar (display and input only).
+						pillar (display and input only).
   Assets/             — Art, audio, and other raw assets
 
 
@@ -151,28 +160,28 @@ AUTOLOADS
   InputBus     — All player input is processed here before being dispatched.
 
   EventBus     — A dynamic signal bus. Systems communicate via:
-                   EventBus.subscribe("event_name", target, "method_name")
-                   EventBus.emit("event_name", data)
-                 Prefer this over direct signal connections between systems.
+				   EventBus.subscribe("event_name", target, "method_name")
+				   EventBus.emit("event_name", data)
+				 Prefer this over direct signal connections between systems.
 
   Defines      — All game constants (CLASH_ENGAGE_RANGE, STAMINA_LOSS_VICTORY,
-                 MANA_DECAY_TICK, etc.) and references to loaded libraries
-                 (SkillLibrary, PerkTreeLibrary, IconLibrary) from Data/Libraries/.
-                 This is the single source of truth for ruleset values.
+				 MANA_DECAY, etc.) and references to loaded libraries
+				 (SkillLibrary, PerkTreeLibrary, IconLibrary) from Data/Libraries/.
+				 This is the single source of truth for ruleset values.
 
   RunManager   — Stores and manages the state of the current roguelike run
-                 (which fighters the player owns, what perks they have, etc.).
+				 (which fighters the player owns, what perks they have, etc.).
 
   Situation    — Stores all runtime state for the current battle. This is the
-                 single source of truth for anything happening in a battle right
-                 now. Key properties:
-                   battle       → BattleState (root of the battle state tree)
-                   teams        → Array[TeamState] (index 0 = blue, 1 = red)
-                   fighters     → flat Array[FighterState] (all fighters)
-                   reservoirs   → flat Array[ReservoirState] (mana pools)
-                   attributes   → flat Array[AttributeState]
-                   skills       → SkillsState (manages active skill listeners)
-                   attack_handler → AttackHandler node reference
+				 single source of truth for anything happening in a battle right
+				 now. Key properties:
+				   battle       → BattleState (root of the battle state tree)
+				   teams        → Array[TeamState] (index 0 = blue, 1 = red)
+				   fighters     → flat Array[FighterState] (all fighters)
+				   attributes   → flat Array[AttributeState]
+				   skills       → SkillsState (manages active skill listeners)
+				   attack_handler → AttackHandler node reference
+				   mana_handler → ManaHandler node reference
 
 
 --------------------------------------------------------------------------------
@@ -181,9 +190,10 @@ STATE HIERARCHY
 
 BattleState
   └─ TeamState [×2]
-       ├─ FighterState [×4]
-       │    └─ AttributeState [×4]
-       └─ ReservoirState [×4]
+	   ├─ FighterState [×4]
+	   │    ├─ AttributeState [×11]
+	   │    └─ ManaState
+	   └─ RelayState
 
 All state objects also appear in flat arrays on Situation for fast iteration.
 State objects hold a `parent` reference to their parent state object.
@@ -223,6 +233,15 @@ SKILLS (Systems/Skills/)
   SkillsState holds the list of active skills. When a command event is raised
   (e.g. CmdClashStart), SkillsState.resolve(event) is called; each skill can
   read/modify the command before it executes. Data is in SkillLibrary.tres.
+
+MANA (Systems/Mana/)
+  Generators extend GeneratorSkill and call generate() from any skill event.
+  Ultimates extend UltimateSkill: override _on_cast() for instant effects, or
+  listen to events and check is_active() for effects that last. Both are regular
+  Skills registered in SkillLibrary.tres (mana_skills and ulti_skills).
+  ManaPairing gives each creature its pair from the run seed and the creature id,
+  almost always avoiding pairs where the same attribute improves both skills.
+  Relay rules and their numbers live in Defines. Decay depends on LevelData.stage.
 
 PERKS (Systems/Perks/)
   Perk trees are obtained from shrines and grafted onto fighters. They provide

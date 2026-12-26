@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Vanguard" format=3 uid="uid://biopufjlq5ybn"]
+
+[ext_resource type="Script" path="res://Systems/Mana/Data/Ultimates/Vanguard.gd" id="1_gok28"]
+
+[resource]
+script = ExtResource("1_gok28")
+stat = 2
+duration = 6.0
+skill_name = "Vanguard"
+description = "The next fighter jumps to the front and takes less damage for a while. Scales with your wisdom"
+power = 0.02

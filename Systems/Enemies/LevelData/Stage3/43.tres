@@ -10,6 +10,7 @@
 [resource]
 script = ExtResource("2_5a7rs")
 id = "43"
+stage = 3
 enemy0 = ExtResource("1_vm4at")
 enemy1 = ExtResource("2_wexrh")
 enemy2 = ExtResource("3_llbvj")
