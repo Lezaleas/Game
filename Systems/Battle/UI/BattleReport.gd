@@ -91,7 +91,7 @@ func get_shown_skills(id: int) -> Array[int]:
 	skills.append(setup.get_ultimate_id(id))
 	return skills
 
-## the number that says the most about a skill. It's about the same thing during the whole battle
+## the number of a skill that the panels show. It's about the same thing during the whole battle
 func get_skill_number(fighter: int, skill_id: int, moment: BattleMoment) -> String:
 	if not skill_id in end.stats.skills:
 		return "not used"
@@ -106,18 +106,25 @@ func get_skill_number(fighter: int, skill_id: int, moment: BattleMoment) -> Stri
 		SkillStats.Kind.STAMINA: return "%s sta" % Utils.format_number(amount, true)
 		SkillStats.Kind.ATTRIBUTE: return "%s %s" % [Utils.format_number(amount, true), Defines.ATTRIBUTE.find_key(kind.y)]
 		SkillStats.Kind.MANA: return "%s mana" % Utils.format_number(amount)
+		SkillStats.Kind.STRENGTH: return "%s str" % Utils.format_number(amount, true)
+		SkillStats.Kind.BUFF: return "%s x%d" % [Defines.BUFF.find_key(kind.y), amount]
 	var uses := moment.stats.skills[skill_id].uses if skill_id in moment.stats.skills else 0
 	return "used x%d" % uses
 
-## the first Kind of SkillStats that the skill does in this battle, and its detail
+## the Kind of SkillStats that a skill shows, and its detail. It's the one that the skill has chosen, or the
+## first one that it does in this battle. If it does none, it's how many times it was used
 func _get_main_kind(fighter: int, skill_id: int) -> Vector2i:
 	if not skill_id in _main_kinds:
-		var best := Vector2i(SkillStats.Kind.size(), 0)
+		var chosen := setup.get_skill(skill_id).number_shown
+		var best := Vector2i(SkillStats.Kind.USES, 0)
 		var best_amount := 0.0
 		for key in end.stats.skills[skill_id].totals:
 			var kind := Vector2i(key.x, key.y)
+			# strength and buffs can't say much without more words
+			if kind.x != chosen and (chosen != SkillStats.Kind.AUTOMATIC or kind.x in [SkillStats.Kind.STRENGTH, SkillStats.Kind.BUFF]):
+				continue
 			var amount := absf(_get_amount(fighter, skill_id, kind, end))
-			# of several attributes, the one that changes the most
+			# of several attributes or buffs, the one that changes the most
 			if snappedf(amount, 0.1) > 0.0 and (kind.x < best.x or kind.x == best.x and amount > best_amount):
 				best = kind
 				best_amount = amount
@@ -138,8 +145,6 @@ func _get_amount(fighter: int, skill_id: int, kind: Vector2i, moment: BattleMome
 			return sums[0] + sums[1] + sums[2]
 		SkillStats.Kind.MANA: # casting an ultimate takes it from the fighter, and gives some to others
 			return maxf(sums[0], 0.0)
-		SkillStats.Kind.STRENGTH, SkillStats.Kind.BUFF: # these can't say much without more words
-			return 0.0
 	return sums[0] + sums[1] if sums[0] + sums[1] != 0.0 else sums[2]
 
 func describe_fighter(id: int, moment: BattleMoment) -> String:

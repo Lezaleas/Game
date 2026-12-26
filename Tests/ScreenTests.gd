@@ -16,12 +16,14 @@ func run() -> void:
 	check("Every panel can change to its numbers and back during the battle", _show_numbers())
 	check("The summary opens when the battle ends, and capturing and leaving still work", _use_summary())
 	check("The last battle shows the same after saving and loading it", _keep_last_battle())
+	check("The last battle can be watched again, and it changes nothing", _watch_last_battle())
+	check("The screen of each fighter shows its numbers in the last battle", _show_fighter_screens())
+	check("The battle fills windows of any shape", _change_window())
 	check("The information of each skill is about that skill", _compare_skills())
 	check("The themes and colors of the settings change the game, and can go back", _change_colors())
 
 func _open(index: int) -> BattleInstance:
-	var instance: BattleInstance = load(Defines.BATTLE_SCENE).instantiate()
-	instance.battle = Battle.new(TestBattles.get_setup(index))
+	var instance := BattleInstance.create(TestBattles.get_setup(index))
 	add_child(instance)
 	instance.player.pause()
 	return instance
@@ -260,6 +262,107 @@ func _keep_last_battle() -> PackedStringArray:
 		screen.free()
 	RunManager.last_battle = kept
 	DirAccess.remove_absolute(TEMP_FILE)
+	return problems
+
+func _watch_last_battle() -> PackedStringArray:
+	var problems := PackedStringArray()
+	for index in BATTLES.slice(0, 4):
+		var instance := _open(index)
+		instance.player.go_to(5.0)
+		var expected := _get_texts([instance.view.get_node("%Panels")])
+		var last_battle := LastBattle.from_battle(instance.battle)
+		instance.free()
+
+		instance = BattleInstance.create(last_battle.setup)
+		instance.is_replay = true
+		add_child(instance)
+		instance.player.pause()
+		instance.player.go_to(5.0)
+		var shown := _get_texts([instance.view.get_node("%Panels")])
+		if shown != expected:
+			problems.append("battle %d: %s" % [index, _find_difference(expected, shown)])
+		var back: Button = instance.view.get_node("%Controls").get_node("%Continue")
+		for time in [1.0, instance.player.timeline.duration]:
+			instance.player.go_to(time)
+			instance.on_q_pressed()
+			instance.view.get_node("%Controls")._process(0.0)
+			instance.view._process(0.0)
+			if not back.visible or back.text != "Back":
+				problems.append("battle %d: it can't go back at %.1f s" % [index, time])
+			if instance.view.panels.any(func(panel): return panel.get_node("%CaptureButton").visible):
+				problems.append("battle %d: something can be captured at %.1f s" % [index, time])
+		instance.free()
+	return problems
+
+func _show_fighter_screens() -> PackedStringArray:
+	var problems := PackedStringArray()
+	var kept := RunManager.last_battle
+	var kept_heroes := RunManager.heroes
+	RunManager.heroes = []
+	for id in Defines.TEAM_SIZE:
+		RunManager.heroes.append(HeroState.new())
+		RunManager.heroes[id].id = id
+		RunManager.heroes[id].critter = Critter.from_enemy(Utils.get_entries(Defines.enemies)[id])
+	for index in BATTLES:
+		var instance := _open(index)
+		instance.player.go_to(instance.player.timeline.duration)
+		RunManager.last_battle = LastBattle.from_battle(instance.battle)
+		var screen: SkillSelection = load("res://Systems/Run/Visuals/SkillSelection/SkillSelection.tscn").instantiate()
+		add_child(screen)
+		for id in [2, 0, 1, 3, 2]:
+			screen.display(RunManager.heroes[id])
+			instance.view.panels[id].show_numbers = true
+			var expected := _get_texts([instance.view.panels[id].get_node("%Numbers")])
+			var shown := _get_texts(screen.get_node("%Numbers").get_children().filter(func(page): return page.visible))
+			if shown != expected or not screen.get_node("%LastBattlePanel").visible:
+				problems.append("battle %d, fighter %d: %s" % [index, id, _find_difference(expected, shown)])
+		instance.free()
+		screen.free()
+	RunManager.last_battle = null
+	var empty: SkillSelection = load("res://Systems/Run/Visuals/SkillSelection/SkillSelection.tscn").instantiate()
+	add_child(empty)
+	empty.display(RunManager.heroes[0])
+	if empty.get_node("%LastBattlePanel").visible:
+		problems.append("it shows a last battle before the first one")
+	empty.free()
+	RunManager.last_battle = kept
+	RunManager.heroes = kept_heroes
+	return problems
+
+## the ends of the field are the sides of the window, and the scenery and the bars have no empty places around them
+func _change_window() -> PackedStringArray:
+	var problems := PackedStringArray()
+	var window := SubViewport.new()
+	add_child(window)
+	window.size = Defines.Visuals.SCREEN_SIZE
+	var instance := BattleInstance.create(TestBattles.get_setup(BATTLES[0]))
+	window.add_child(instance)
+	instance.player.pause()
+	instance.player.go_to(3.0)
+	var view := instance.view
+	for size: Vector2 in [Vector2(2560, 1080), Vector2(3840, 1080), Vector2(1920, 1200), Vector2(1920, 1440), Vector2(1920, 1080)]:
+		window.size = size
+		var picture: Sprite2D = view.get_node("%Scenery/Background")
+		var covered := picture.get_global_transform() * picture.get_rect()
+		if not covered.grow(1.0).encloses(Rect2(Vector2.ZERO, size)):
+			problems.append("%s: the scenery is only in %s" % [size, covered])
+		var ends := [view.field.to_global(Vector2(Defines.LEFT_BOUNDARY, 0)).x, view.field.to_global(Vector2(Defines.RIGHT_BOUNDARY, 0)).x]
+		if absf(ends[0]) > 0.01 or absf(ends[1] - size.x) > 0.01:
+			problems.append("%s: the field goes from %.1f to %.1f" % [size, ends[0], ends[1]])
+		for bar: Control in [view.get_node("%TopPanel/ControlsPanel"), view.get_node("%Panels")]:
+			var place := bar.get_global_rect()
+			if place.position.x != 0.0 or place.end.x != size.x:
+				problems.append("%s: %s is in %s" % [size, bar.name, place])
+		if absf(view.get_node("%Panels").get_global_rect().end.y - size.y) > 1.0:
+			problems.append("%s: the panels aren't at the bottom" % size)
+		for id in view.panels.size():
+			var fighter: Node2D = view.field.find_child("Fighter%d" % id, true, false)
+			var place := fighter.global_position
+			# others can be over it
+			var found := view.field.get_fighter_at(place)
+			if found < id or place.y < size.y * 0.2 or place.y > size.y * 0.6:
+				problems.append("%s: fighter %d is at %s, and the mouse finds %d there" % [size, id, place, found])
+	window.free()
 	return problems
 
 func _open_last_battle() -> LastBattleScreen:

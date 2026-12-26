@@ -94,6 +94,7 @@ const SETTINGS_SAVE_DELAY = 0.5 # seconds after the last change
 # The times are in seconds when the battle goes at speed 1
 const BATTLE_SPEED = 1.0 # speed that battles start at
 const BATTLE_SPEED_KEYS = [0.0, 0.2, 1.0, 5.0] # speed set by the keys 1 to 4. With 0 each press plays a turn
+const SCREEN_SIZE = Vector2(1920, 1080) # the window that the battle is drawn for. In others it stretches
 const FIRST_ROW = 315 # height on the screen of the first fighter of each team
 const ROW_GAP = 60 # from each fighter to the next one
 const FIGHTER_SIZE = Vector2(48, 48) # around the center of a fighter, to know if the mouse is over it
@@ -140,6 +141,7 @@ const STAT_BAR_MAX = 40.0 # attribute that fills a bar
 const MANA_ACTIVE = Color(1, 0.87, 0.45) # text of the mana skills when it's the turn of the fighter
 const MANA_WAITING = Color(0.62, 0.72, 0.82)
 const NUMBER_FONT_SIZES = [18, 17, 16, 15] # the first one that fits in the line
+const LAST_BATTLE_FONT_SIZES = [24, 22, 20, 18] # the same, in the screen of each fighter
 # summary at the end of a battle
 const SUMMARY_DELAY = 1.0 # after the battle ends, to see how it ended
 const SUMMARY_FONT_SIZE = 26

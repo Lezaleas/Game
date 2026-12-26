@@ -1,15 +1,22 @@
 extends VBoxContainer
 class_name SkillSelection
 
-## The skill screen. Shows the skill grid of the team and what one fighter picked on it
+## The skill screen. Shows the skill grid of the team and what one fighter picked on it, with the numbers of
+## that fighter in the last battle
 
 const SKILL_ICON = preload("res://Systems/Run/Visuals/SkillSelection/SkillIcon.tscn")
+const NUMBERS = preload("res://Systems/Battle/UI/FighterNumbers.tscn")
 
 @onready var info_panel: AbilityInfoPanel = %SkillInfoPanel
 @onready var grid: GridContainer = %Grid
 
+var _last_battle: BattleReport # it doesn't change until the next battle, which loads this screen again
+var _is_battle_ready := false
+var _numbers: Dictionary[int, FighterNumbers] = {} # of each fighter that has been shown
+
 func display(hero: HeroState) -> void:
 	info_panel.show_mana_pair(hero)
+	_show_last_battle(RunManager.heroes.find(hero))
 	for cell in grid.get_children():
 		cell.queue_free()
 	grid.columns = RunManager.heroes.size()
@@ -24,3 +31,23 @@ func display(hero: HeroState) -> void:
 				var icon = SKILL_ICON.instantiate()
 				cell.add_child(icon)
 				icon.setup(hero, column, slot, skill)
+
+func _show_last_battle(id: int) -> void:
+	if not _is_battle_ready and RunManager.last_battle:
+		_is_battle_ready = true
+		var battle := RunManager.last_battle.fight()
+		if battle:
+			_last_battle = BattleReport.new(battle)
+		%InfoBox.add(%LastBattleTitle, func(): return "The numbers of this fighter in the last battle, which may have been with another creature and other skills")
+	%LastBattlePanel.visible = _last_battle != null
+	if not _last_battle: return
+	%LastBattleTitle.text = "Last battle, as %s" % _last_battle.setup.fighters[id].creature_id
+	if not id in _numbers:
+		_numbers[id] = NUMBERS.instantiate()
+		_numbers[id].font_sizes = Defines.Visuals.LAST_BATTLE_FONT_SIZES
+		%Numbers.add_child(_numbers[id])
+		_numbers[id].set_anchors_preset(PRESET_FULL_RECT)
+		_numbers[id].start(id, _last_battle, %InfoBox)
+	for x in _numbers:
+		_numbers[x].visible = x == id
+	_numbers[id].show_moment(_last_battle.end)

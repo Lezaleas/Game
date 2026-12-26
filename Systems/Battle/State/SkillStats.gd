@@ -3,8 +3,9 @@ class_name SkillStats
 
 ## What a skill, a generator or an ultimate has done until a moment of a battle. See BattleStats
 
-## sorted by how much they say about a skill
+## sorted by how much they say about a skill. Each skill chooses which one the panels show (see Skill)
 enum Kind {
+	AUTOMATIC = -1, # only to choose: the first one that the skill has in the battle
 	DAMAGE, # of its own attacks, without what other skills change
 	DAMAGE_ADDED, # to any attack
 	DAMAGE_PREVENTED,
@@ -15,6 +16,7 @@ enum Kind {
 	MANA,
 	STRENGTH, # in clashes
 	BUFF, # how many times. detail: which one
+	USES, # only to choose: how many times it was used
 }
 
 var uses: int

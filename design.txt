@@ -253,6 +253,7 @@ needs from it has to be in the setup.
 
 BattleSimulator.simulate_many(battles) fights a list of them on several threads.
 BattleInstance.open(level) fights one, shows it on screen, and gives its result to the run.
+BattleInstance.watch(last_battle) shows one that is over, and changes nothing in the run.
 
 - Skills reach their battle with owner.battle. Handlers and state objects have it too, or
   reach it through their fighter.
@@ -320,17 +321,22 @@ SHOWING A BATTLE
   numbers from BattleStats, so a skill only appears if its events do (see THE LOG).
 - FighterNumbers is the other page of each FighterPanel: the numbers of the fighter and one for
   each skill. The button next to the name changes the page of one panel, and Tab changes all.
-  BattleReport chooses the number of each skill: the first SkillStats.Kind that it does in the
-  whole battle, so the number is about the same thing from the start to the end.
+  Each skill chooses its number with number_shown, a column of the registries of skills, generators
+  and ultimates. If it's AUTOMATIC, it's the first SkillStats.Kind that it does in the whole
+  battle, so the number is about the same thing from the start to the end.
 - BattleSummary opens over the field some time after the battle ends (SUMMARY_DELAY), and closes
   when going back. While it's open, every panel shows its numbers. It only needs a BattleReport,
   so it works without a BattlePlayer. FrontChart is its chart of how far each team got.
 - RematchBox is the part of the summary that says what each skill was worth and what would have
   changed the result. Its answers come from BattleRematch (see WHAT A SKILL IS WORTH).
 - LastBattleScreen shows that summary and the FighterPanels again between battles, over any other
-  screen of the run. LastBattle only keeps the BattleSetup, saved with the run, and fights it
-  again. If it doesn't end the same way, the game has changed since then and it isn't shown.
-  So everything in BattleSetup and FighterSetup that the battle uses needs @export.
+  screen of the run, and the screen of each fighter (SkillSelection) shows its FighterNumbers.
+  LastBattle only keeps the BattleSetup, saved with the run, and fights it again. If it doesn't
+  end the same way, the game has changed since then and it isn't shown. So everything in
+  BattleSetup and FighterSetup that the battle uses needs @export.
+- The battle is drawn for a window of SCREEN_SIZE. In others, BattleView makes the field as wide as
+  the window and the scenery big enough to fill it. To turn a point of the screen into one of the
+  field, use to_local().
 
 Rules for showing something new:
 
@@ -388,8 +394,8 @@ TimelineTests checks when and where the screen shows each thing, without drawing
 after changing BattleAnimator or BattleTimeline.
 
 ScreenTests opens the real battle screen, uses its controls and checks that every moment looks
-the same coming from anywhere. It also checks that the themes and colors of the
-settings change the game, and that the text of every theme can be read.
+the same coming from anywhere. It also checks the last battle, windows of other shapes, that the
+themes and colors of the settings change the game, and that the text of every theme can be read.
 
 CodeTests reads the code to check that the rules and the screen stay apart: the rules can't
 use anything of the screen or of the run, and the screen can't use the state of the battle.

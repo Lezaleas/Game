@@ -3,14 +3,18 @@ class_name BattleControls
 
 ## The buttons that move the battle on screen, and its line
 
-signal leave_requested # after losing
+signal leave_requested # after losing, or at any time of a replay
 signal summary_toggled(open: bool)
 
 var _player: BattlePlayer
+var _is_replay: bool
 var _speed_buttons: Dictionary[float, Button] = {}
 
-func start(player: BattlePlayer, report: BattleReport, info: InfoBox) -> void:
+func start(player: BattlePlayer, report: BattleReport, info: InfoBox, is_replay: bool) -> void:
 	_player = player
+	_is_replay = is_replay
+	if is_replay:
+		%Continue.text = "Back"
 	_add_button(%Restart, info, "Go to the start", player.go_to.bind(0.0))
 	_add_button(%Rewind, info, "Play backwards", func(): player.pause() if player.rewinding else player.rewind())
 	_add_button(%StepBack, info, "Go back one turn (left arrow)", player.step_back)
@@ -49,4 +53,4 @@ func _process(_delta: float) -> void:
 	%Turn.text = "Turn %d of %d" % [_player.timeline.get_turn(_player.time) + 1, _player.timeline.turns.size()]
 	if _player.moment.winner >= 0:
 		%Turn.text = "Victory" if _player.moment.winner == 0 else "Defeat"
-	%Continue.visible = _player.moment.winner == 1
+	%Continue.visible = _is_replay or _player.moment.winner == 1

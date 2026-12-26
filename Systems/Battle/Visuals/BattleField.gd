@@ -41,6 +41,7 @@ func show_time(time: float, speed: float) -> void:
 
 ## the fighter drawn at a point of the screen, or -1
 func get_fighter_at(point: Vector2) -> int:
+	point = to_local(point)
 	var size: Vector2 = Defines.Visuals.FIGHTER_SIZE
 	for id in range(_fighters.get_child_count() - 1, -1, -1): # the last ones are drawn over the others
 		if Rect2(_fighters.get_child(id).position - size / 2.0, size).has_point(point):

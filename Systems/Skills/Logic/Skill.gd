@@ -7,6 +7,8 @@ class_name Skill
 @export var power: float = 0.0
 @export var order: int = 0		# smaller goes first
 @export var mana_cost:int = 0
+## what the number next to it in the panels of the battle is about
+@export var number_shown := SkillStats.Kind.AUTOMATIC
 var show_to_player: bool = true
 var owner: FighterState
 var id: int # its place among all the skills of the battle

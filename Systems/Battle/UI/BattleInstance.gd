@@ -6,16 +6,27 @@ class_name BattleInstance
 
 var battle: Battle
 var level: LevelData
+var is_replay := false # it's only to look at a battle that is over, so it changes nothing in the run
 
 @onready var view: BattleView = %View
 @onready var player: BattlePlayer = %Player
 
 ## fights a level on screen
 static func open(_level: LevelData, player_team := RunManager.heroes) -> void:
-	var instance: BattleInstance = load(Defines.BATTLE_SCENE).instantiate()
+	var instance := create(BattleSetup.from_level(_level, player_team, RunManager.run_seed))
 	instance.level = _level
-	instance.battle = Battle.new(BattleSetup.from_level(_level, player_team, RunManager.run_seed))
 	RunManager.get_tree().change_scene_to_node(instance)
+
+## plays the last battle on screen again
+static func watch(last_battle: LastBattle) -> void:
+	var instance := create(last_battle.setup)
+	instance.is_replay = true
+	RunManager.get_tree().change_scene_to_node(instance)
+
+static func create(setup: BattleSetup) -> BattleInstance:
+	var instance: BattleInstance = load(Defines.BATTLE_SCENE).instantiate()
+	instance.battle = Battle.new(setup)
+	return instance
 
 func _ready() -> void:
 	EventBus.subscribe_many(["1_released", "2_released", "3_released", "4_released", "q_pressed",
@@ -27,6 +38,7 @@ func _ready() -> void:
 		BattleText.new(battle).save(Defines.BATTLE_TEXT_FILE)
 
 	var timeline := BattleAnimator.animate(battle)
+	view.is_replay = is_replay
 	view.capture_requested.connect(_on_capture_requested)
 	view.leave_requested.connect(_leave)
 	player.start(timeline, BattleReport.new(battle))
@@ -50,6 +62,7 @@ func _use_speed_key(key: int) -> void:
 
 ## debug key that wins the battle
 func on_q_pressed() -> void:
+	if is_replay: return
 	view.always_capture = true
 	player.pause()
 	player.go_to(player.timeline.duration)
@@ -63,5 +76,9 @@ func _on_capture_requested(fighter_id: int) -> void:
 	_leave()
 
 func _leave() -> void:
-	RunManager.last_battle = LastBattle.from_battle(battle)
-	get_tree().change_scene_to_file(Defines.RUN_SCENE)
+	var run: Node = load(Defines.RUN_SCENE).instantiate()
+	if is_replay: # goes back to where the player was
+		run.ready.connect(func(): run.get_node("%RunVisuals").last_battle_screen.toggle())
+	else:
+		RunManager.last_battle = LastBattle.from_battle(battle)
+	get_tree().change_scene_to_node(run)

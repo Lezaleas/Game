@@ -5,6 +5,7 @@ class_name BattleSummary
 ## got, who did the most, and what would have changed the result
 
 signal closed
+signal watch_requested
 
 const TEAM_ROW = preload("res://Systems/Battle/UI/TeamRow.tscn")
 const DAMAGE_DESCRIPTION = "Damage that each team did to the other one. Each point pushes a fighter back by 1. What a team does to itself because of a skill of its enemies counts for the enemies."
@@ -22,6 +23,8 @@ func start(report: BattleReport, info: InfoBox) -> void:
 	_info = info
 	info.add(self, func(): return "") # so it doesn't tell about the fighters behind it
 	%Close.pressed.connect(closed.emit)
+	%Watch.pressed.connect(watch_requested.emit)
+	info.add(%Watch, func(): return "Watch this battle again")
 	%Result.text = "Victory" if report.end.winner == 0 else "Defeat"
 	%Length.text = "%d seconds, %d turns" % [roundi(report.end.turn * Defines.TURN_DURATION), report.end.turn]
 	for team in 2:
@@ -32,6 +35,10 @@ func start(report: BattleReport, info: InfoBox) -> void:
 	%Chart.start(report)
 	%Rematch.start(report, info)
 	info.add(%Chart, func(): return %Chart.describe(info.mouse.x - %Chart.global_position.x))
+
+## during the battle it's not there, because the controls can already do it
+func show_watch_button() -> void:
+	%Watch.show()
 
 ## Fighters only move by walking and by getting hit, so the team that did more of both wins
 func _get_reason() -> String:

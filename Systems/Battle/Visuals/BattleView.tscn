@@ -13,7 +13,10 @@
 [node name="BattleView" type="Node2D" unique_id=1678103827]
 script = ExtResource("1_4myeb")
 
-[node name="Background" type="Sprite2D" parent="." unique_id=708904718]
+[node name="Scenery" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="Background" type="Sprite2D" parent="Scenery" unique_id=708904718]
 z_index = -20
 position = Vector2(960, 540)
 scale = Vector2(2.667, 2.25)
@@ -36,12 +39,11 @@ grow_vertical = 2
 
 [node name="TopPanel" type="Panel" parent="UI/Control" unique_id=983605262]
 unique_name_in_owner = true
-layout_mode = 0
-offset_right = 1920.0
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
 grow_horizontal = 2
-grow_vertical = 0
 size_flags_vertical = 0
-metadata/_edit_use_anchors_ = true
 theme_type_variation = &"PlainPanel"
 
 [node name="TeamPanel" type="Panel" parent="UI/Control/TopPanel" unique_id=974208910]
@@ -63,10 +65,11 @@ layout_mode = 2
 
 [node name="BottomPanel" type="Panel" parent="UI/Control" unique_id=856132408]
 unique_name_in_owner = true
-layout_mode = 0
-offset_top = 1080.0
-offset_right = 1920.0
-offset_bottom = 1080.0
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 0
 size_flags_horizontal = 3
@@ -87,27 +90,35 @@ grow_vertical = 0
 [node name="Summary" parent="UI" instance=ExtResource("12_summary")]
 unique_name_in_owner = true
 visible = false
+anchors_preset = 10
+anchor_right = 1.0
 offset_left = 40.0
 offset_top = 62.0
-offset_right = 1880.0
-offset_bottom = 668.0
+offset_right = -40.0
+offset_bottom = 704.0
+grow_horizontal = 2
 
 [node name="InfoBox" parent="UI" instance=ExtResource("11_info")]
 unique_name_in_owner = true
 
 [node name="DebugOverlay" parent="." unique_id=1275913381 instance=ExtResource("3_lsuix")]
 unique_name_in_owner = true
-offset_left = 1645.0
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -275.0
 offset_top = 215.0
-offset_right = 1917.0
+offset_right = -3.0
 offset_bottom = 361.0
-size_flags_horizontal = 0
+grow_horizontal = 0
 
 [node name="Control" type="Control" parent="." unique_id=4479847]
 layout_mode = 3
-anchors_preset = 0
-offset_right = 1920.0
-offset_bottom = 1080.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="BattleObscure" type="PanelContainer" parent="Control" unique_id=622342242]
 unique_name_in_owner = true

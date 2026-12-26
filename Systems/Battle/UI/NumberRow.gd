@@ -4,6 +4,7 @@ class_name NumberRow
 ## A line with a name, its number, and sometimes something else about it, like a percentage. The text gets
 ## smaller when it doesn't fit
 
+var font_sizes := Defines.Visuals.NUMBER_FONT_SIZES
 @onready var _labels: Array[Label] = [%Name, %Number, %Detail]
 
 func _ready() -> void:
@@ -21,7 +22,7 @@ func set_number(number: String, detail: String = "") -> void:
 	_fit()
 
 func _fit() -> void:
-	for font_size: int in Defines.Visuals.NUMBER_FONT_SIZES:
+	for font_size: int in font_sizes:
 		var width := 0.0
 		for label in _labels:
 			if not label.visible: continue

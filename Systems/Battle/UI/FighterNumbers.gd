@@ -5,6 +5,7 @@ class_name FighterNumbers
 
 const ROW = preload("res://Systems/Battle/UI/NumberRow.tscn")
 
+var font_sizes := Defines.Visuals.NUMBER_FONT_SIZES # change it before starting
 var _id: int
 var _report: BattleReport
 var _info: InfoBox
@@ -30,6 +31,7 @@ func start(id: int, report: BattleReport, info: InfoBox) -> void:
 
 func _add_row(box: Control, title: String, describe: Callable) -> NumberRow:
 	var row: NumberRow = ROW.instantiate()
+	row.font_sizes = font_sizes
 	box.add_child(row)
 	row.set_title(title)
 	_info.add(row, describe)

@@ -8,6 +8,8 @@ var _started := false
 
 func _ready() -> void:
 	%Summary.closed.connect(hide)
+	%Summary.watch_requested.connect(func(): BattleInstance.watch(RunManager.last_battle))
+	%Summary.show_watch_button()
 	%CloseMessage.pressed.connect(hide)
 
 func toggle() -> void:
