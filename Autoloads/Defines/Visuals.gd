@@ -58,6 +58,7 @@ const BATTLE_SPEED = 1.0 # speed that battles start at
 const BATTLE_SPEED_KEYS = [0.0, 0.2, 1.0, 5.0] # speed set by the keys 1 to 4. With 0 each press plays a turn
 const FIRST_ROW = 315 # height on the screen of the first fighter of each team
 const ROW_GAP = 60 # from each fighter to the next one
+const FIGHTER_SIZE = Vector2(48, 48) # around the center of a fighter, to know if the mouse is over it
 # what stops the fighters, and for how long. Nothing else does
 const CLASH_DURATION = 0.5 # longer than the three times of the run together
 const ULTIMATE_PAUSE = 0.0
@@ -87,6 +88,15 @@ const ULTIMATE_FONT_SIZE = 30
 const ULTIMATE_HEIGHT = 80.0 # over its fighter
 const ULTIMATE_RISE = 70.0 # how much it goes up until it fades
 const ULTIMATE_DURATION = 1.2
+# controls and line of the battle
+const CONTROL_SYMBOL_SIZE = 14.0
+const MARK_SIZE = Vector2(2, 8) # clashes and ultimates on the line
+const MARK_BLUE = Color(0.35, 0.65, 1)
+const MARK_RED = Color(1, 0.35, 0.3)
+const MARK_NEAR = 4.0 # distance from the mouse to a mark to explain it
+const MARK_MAX_LINES = 12 # of the explanation
+const INFO_OFFSET = Vector2(18, 18) # from the mouse to the box with information
+const INFO_WIDTH = 380.0 # longer lines are split
 # panel of each fighter
 const STAT_BAR_MAX = 40.0 # attribute that fills a bar
 const MANA_ACTIVE = Color(1, 0.87, 0.45) # text of the mana skills when it's the turn of the fighter

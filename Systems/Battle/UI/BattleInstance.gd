@@ -7,8 +7,8 @@ class_name BattleInstance
 var battle: Battle
 var level: LevelData
 
-@onready var view = %View as BattleView
-@onready var player = %Player as BattlePlayer
+@onready var view: BattleView = %View
+@onready var player: BattlePlayer = %Player
 
 ## fights a level on screen
 static func open(_level: LevelData, player_team := RunManager.heroes) -> void:
@@ -27,9 +27,8 @@ func _ready() -> void:
 
 	var timeline := BattleAnimator.animate(battle)
 	view.capture_requested.connect(_on_capture_requested)
-	view.start(battle.setup, timeline)
-	player.finished.connect(_on_finished)
-	player.start(timeline)
+	view.leave_requested.connect(_leave)
+	player.start(timeline, BattleReport.new(battle, timeline))
 
 func on_1_released() -> void: _use_speed_key(0)
 func on_2_released() -> void: _use_speed_key(1)
@@ -48,11 +47,6 @@ func on_q_pressed() -> void:
 	view.always_capture = true
 	player.pause()
 	player.go_to(player.timeline.duration)
-
-func _on_finished() -> void:
-	# when the player wins, the battle stays on screen until a creature is captured
-	if not battle.state.won and not view.always_capture:
-		_leave()
 
 func _on_capture_requested(fighter_id: int) -> void:
 	RunManager.critters.append(Critter.from_enemy(battle.setup.fighters[fighter_id].enemy))

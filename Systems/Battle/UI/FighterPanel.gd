@@ -37,9 +37,21 @@ func _ready() -> void:
 	if not portrait_sprite:
 		push_warning("FighterPanel %d: portrait_sprite not found" % id)
 
-func start(_fighter: FighterSetup) -> void:
-	fighter = _fighter
+func start(player: BattlePlayer, report: BattleReport, info: InfoBox) -> void:
+	fighter = report.setup.fighters[id]
 	_display()
+	info.add(%PanelContainer2, func(): return report.describe_fighter(id, player.moment))
+	info.add(mana_panel, func(): return report.describe_mana(id, player.moment, player.time))
+	var bars := [bar_pwr, bar_spi, bar_wis, bar_agi]
+	for attribute in bars.size():
+		info.add(bars[attribute], func(): return report.describe_attribute(id, attribute, player.moment))
+	var skill_panels := [skill_label_0, skill_label_1, skill_label_2, skill_label_3]
+	var shown := 0
+	for place in fighter.skills.size():
+		if fighter.skills[place].show_to_player and shown < skill_panels.size():
+			var skill := report.setup.get_skill_id(id, place)
+			info.add(skill_panels[shown], func(): return report.describe_skill(id, skill, player.time))
+			shown += 1
 
 func _display() -> void:
 	if not fighter:
@@ -63,8 +75,6 @@ func _display() -> void:
 	var generator := fighter.generator
 	var ultimate := fighter.ultimate
 	mana_pair_label.text = "%s > %s" % [generator.skill_name, ultimate.skill_name]
-	mana_panel.tooltip_text = "%s: %s\n%s: %s" % [generator.skill_name, generator.description,
-		ultimate.skill_name, ultimate.description]
 
 	# --- Skill Labels ---
 	var visible_skills: Array[Skill] = []

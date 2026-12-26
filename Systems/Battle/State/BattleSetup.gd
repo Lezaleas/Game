@@ -8,6 +8,26 @@ var fighters: Array[FighterSetup] = [] # the four of the blue team, and then the
 var stage: int = 0 # sets how fast mana decays
 var rng_seed: int
 
+## the skills of a battle have an id, which the log uses. They go in this order: the skills of every
+## fighter, and then the generator and the ultimate of every fighter
+func get_skill_id(fighter: int, place: int) -> int:
+	for x in fighter:
+		place += fighters[x].skills.size()
+	return place
+
+func get_generator_id(fighter: int) -> int:
+	return get_skill_id(fighters.size(), fighter * 2)
+
+func get_ultimate_id(fighter: int) -> int:
+	return get_generator_id(fighter) + 1
+
+func get_skill(id: int) -> Skill:
+	for fighter in fighters:
+		if id < fighter.skills.size():
+			return fighter.skills[id]
+		id -= fighter.skills.size()
+	return fighters[id / 2].generator if id % 2 == 0 else fighters[id / 2].ultimate
+
 ## a battle between a team and the enemies of a level. Some levels bring their own team for the player
 static func from_level(level: LevelData, team: Array[HeroState], run_seed: int, _rng_seed: int = randi()) -> BattleSetup:
 	var heroes := level.player_team if level.player_team else team

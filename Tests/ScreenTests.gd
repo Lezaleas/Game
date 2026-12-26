@@ -1,0 +1,132 @@
+extends TestScene
+
+## Checks the battle screen and its controls, on the real screen but without a window:
+##   godot --headless --path . res://Tests/ScreenTests.tscn
+
+const BATTLES = [0, 7, 33, 57, 120, 165, 210, 301]
+const MOMENTS = 25 # of each battle
+const FRAME = 1.0 / 60.0
+
+func run() -> void:
+	check("Any moment looks the same, coming from the start or from anywhere else", _compare_moments())
+	check("What it shows at the end is how the battle ended", _compare_ends())
+	check("The controls go where they say", _use_controls())
+	check("The information of each skill is about that skill", _compare_skills())
+
+func _open(index: int) -> BattleInstance:
+	var instance: BattleInstance = load(Defines.BATTLE_SCENE).instantiate()
+	instance.battle = Battle.new(TestBattles.get_setup(index))
+	add_child(instance)
+	instance.player.pause()
+	return instance
+
+func _compare_moments() -> PackedStringArray:
+	var problems := PackedStringArray()
+	var rng := RandomNumberGenerator.new()
+	for index in BATTLES:
+		var instance := _open(index)
+		var player := instance.player
+		var shown := {}
+		for x in MOMENTS:
+			var time := player.timeline.duration * x / (MOMENTS - 1)
+			player.go_to(time)
+			shown[time] = _describe(instance.view)
+		for x in MOMENTS * 2:
+			player.go_to(rng.randf() * player.timeline.duration) # somewhere else
+			var time: float = shown.keys()[rng.randi_range(0, MOMENTS - 1)]
+			player.go_to(time)
+			var difference := _find_difference(shown[time], _describe(instance.view))
+			if difference:
+				problems.append("battle %d at %.2f: %s" % [index, time, difference])
+		instance.free()
+	return problems
+
+## everything that can be seen of a node and the ones under it, one line for each
+func _describe(node: Node) -> PackedStringArray:
+	var lines := PackedStringArray()
+	if "visible" in node and not node.visible or node is DebugOverlay or node is InfoBox:
+		return lines
+	var line := str(node.get_path())
+	for property in ["position", "rotation", "modulate", "text", "animation", "frame", "texture", "fill_ratio", "value"]:
+		if property in node:
+			var value: Variant = node.get(property)
+			line += " %s" % str(snappedf(value, 0.0001) if value is float else value)
+	lines.append(line)
+	for child in node.get_children():
+		lines.append_array(_describe(child))
+	return lines
+
+func _find_difference(a: PackedStringArray, b: PackedStringArray) -> String:
+	for x in mini(a.size(), b.size()):
+		if a[x] != b[x]:
+			return "%s\n               and then %s" % [a[x], b[x]]
+	return "" if a.size() == b.size() else "%d things and then %d" % [a.size(), b.size()]
+
+func _compare_ends() -> PackedStringArray:
+	var problems := PackedStringArray()
+	for index in BATTLES:
+		var instance := _open(index)
+		instance.player.play(5.0)
+		while instance.player.is_playing():
+			instance.player._process(FRAME)
+		var shown := str(instance.player.moment.to_array())
+		var real := str(BattleMoment.from_state(instance.battle.state).to_array())
+		if shown != real:
+			problems.append("battle %d ends like %s,\n               and shows %s" % [index, real, shown])
+		instance.free()
+	return problems
+
+func _use_controls() -> PackedStringArray:
+	var problems := PackedStringArray()
+	var instance := _open(BATTLES[1])
+	var player := instance.player
+	var turns := player.timeline.turns
+	var find := func(button: String) -> Node: return instance.view.get_node("%Controls").get_node("%" + button)
+	var expect := func(what: String, time: float, playing: bool) -> void:
+		if not is_equal_approx(player.time, time) or player.is_playing() != playing:
+			problems.append("%s: at %.2f instead of %.2f, playing: %s" % [what, player.time, time, player.is_playing()])
+
+	player.go_to(turns[5] + 0.05)
+	find.call("StepBack").pressed.emit()
+	expect.call("step back in the middle of a turn", turns[5], false)
+	find.call("StepBack").pressed.emit()
+	expect.call("step back at the start of a turn", turns[4], false)
+	find.call("Step").pressed.emit()
+	_play(player)
+	expect.call("step", turns[5], false)
+	find.call("End").pressed.emit()
+	expect.call("end", player.timeline.duration, false)
+	find.call("Play").pressed.emit()
+	expect.call("play at the end starts again", 0.0, true)
+	player._process(FRAME)
+	expect.call("play", FRAME, true)
+	find.call("Play").pressed.emit()
+	expect.call("stop", FRAME, false)
+	player.go_to(1.0)
+	find.call("Rewind").pressed.emit()
+	player._process(FRAME)
+	expect.call("rewind", 1.0 - FRAME, true)
+	_play(player)
+	expect.call("rewind until the start", 0.0, false)
+	player.go_to(3.0)
+	find.call("Restart").pressed.emit()
+	expect.call("restart", 0.0, false)
+	instance.free()
+	return problems
+
+func _play(player: BattlePlayer) -> void:
+	while player.is_playing():
+		player._process(FRAME)
+
+func _compare_skills() -> PackedStringArray:
+	var problems := PackedStringArray()
+	for index in BATTLES:
+		var battle := Battle.new(TestBattles.get_setup(index))
+		for skill in battle.state.skills.list:
+			var fighter := skill.owner.id
+			var ids := [battle.setup.get_generator_id(fighter), battle.setup.get_ultimate_id(fighter)]
+			for place in battle.setup.fighters[fighter].skills.size():
+				ids.append(battle.setup.get_skill_id(fighter, place))
+			if not skill.id in ids or battle.setup.get_skill(skill.id).skill_name != skill.skill_name:
+				problems.append("battle %d: %s of fighter %d isn't skill %d" % [index, skill, fighter, skill.id])
+	return problems

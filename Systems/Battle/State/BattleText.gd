@@ -29,7 +29,7 @@ func get_fighter_name(id: int) -> String:
 	return "%s (%d)" % [battle.setup.fighters[id].creature_id, id] if id != BattleEvent.NONE else "nobody"
 
 func get_skill_name(id: int) -> String:
-	return battle.state.skills.list[id].skill_name if id != BattleEvent.NONE else ""
+	return battle.setup.get_skill(id).skill_name if id != BattleEvent.NONE else ""
 
 func describe(event: BattleEvent) -> String:
 	var text := _describe_change(event)
@@ -45,7 +45,8 @@ func _describe_change(event: BattleEvent) -> String:
 		BattleEvent.Type.WALKED: return "%s walks %d, to %d" % [target, event.amount, event.after]
 		BattleEvent.Type.MOVED: return "%s moves %d, to %d" % [target, event.amount, event.after]
 		BattleEvent.Type.CLASH_STARTED: return "%s and %s clash" % [source, target]
-		BattleEvent.Type.CLASH_WON: return "%s wins the clash, %d against %d" % [source, event.amount, event.after]
+		BattleEvent.Type.CLASH_WON: return "%s wins the clash against %s, %d to %d" % [
+			source, target, event.amount, event.after]
 		BattleEvent.Type.CLASH_EVADED: return "%s evades the attacks of the clash" % target
 		BattleEvent.Type.CLASH_CRITICAL: return "Critical clash, damage x%.1f" % event.amount
 		BattleEvent.Type.CAST: return "%s attacks %s" % [source, target if event.target != BattleEvent.NONE else "several"]

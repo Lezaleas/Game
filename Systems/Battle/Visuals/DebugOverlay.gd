@@ -1,4 +1,5 @@
 extends Control
+class_name DebugOverlay
 
 @onready var debug_label = $"DebugLabel"
 

@@ -302,6 +302,12 @@ SHOWING A BATTLE
   Nothing in them moves by itself: no tweens, timers or await. That's why any moment can be
   shown, coming from anywhere.
 - Sounds are in the timeline too. BattlePlayer plays them only when going forward.
+- BattleControls has the buttons and the line of the battle (BattleLine). They only call
+  BattlePlayer. The keys 1 to 4 do the same, from BattleInstance.
+- InfoBox shows information about what is under the mouse, written again every frame. To
+  explain something new, call info.add(control, function that gives the text).
+- BattleReport writes those texts: what a fighter or a skill has done until now. It works
+  them out from the log, so a skill only appears if its events do (see THE LOG).
 
 Rules for showing something new:
 
@@ -328,6 +334,9 @@ It also checks that the log of each battle is complete.
 
 TimelineTests checks when and where the screen shows each thing, without drawing it. Run it
 after changing BattleAnimator or BattleTimeline.
+
+ScreenTests opens the real battle screen, uses its controls and checks that every moment looks
+the same coming from anywhere.
 
 CodeTests reads the code to check that the rules and the screen stay apart: the rules can't
 use anything of the screen or of the run, and the screen can't use the state of the battle.
