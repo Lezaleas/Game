@@ -15,6 +15,8 @@ func setup(_hero: HeroState, _column: int, _slot: int, _skill: Skill) -> void:
 	slot = _slot
 	skill = _skill
 	%SkillNameLabel.text = skill.skill_name
+	disabled = not SkillGrid.get_generator(hero).can_go_with(skill)
+	modulate = Defines.Visuals.SKILL_EXCLUSIVE_SHADE if disabled else Color.WHITE
 	mouse_entered.connect(_on_mouse_entered)
 	EventBus.subscribe("skills_changed", self)
 	on_skills_changed(hero)

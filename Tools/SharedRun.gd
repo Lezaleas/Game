@@ -90,7 +90,7 @@ func get_random_fighter(stage: int, number_of_skills: int, rng: RandomNumberGene
 	fighter.skills.clear()
 	while fighter.skills.size() < number_of_skills:
 		var skill: Skill = skills[rng.randi_range(0, skills.size() - 1)]
-		if not skill in fighter.skills:
+		if not skill in fighter.skills and fighter.generator.can_go_with(skill):
 			fighter.skills.append(skill)
 	return fighter
 

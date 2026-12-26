@@ -59,7 +59,9 @@ MANA
   undecayable (given by enemy casts). Both count towards the cost of the ultimate.
 
 GENERATOR
-  The skill that earns a fighter's mana (e.g. "gain mana when damaged").
+  The skill that earns a fighter's mana (e.g. "gain mana when damaged"). Each one has a
+  list of exclusive skills, which are too strong together with it: a fighter with that
+  generator can't use them.
 
 ULTIMATE
   The skill a fighter casts automatically when their mana bar is full.
@@ -387,6 +389,8 @@ After changing the balance on purpose, save the new results by adding "-- save" 
 It also checks that the log of each battle is complete.
 
 StatsTests checks that the numbers the player sees about a battle add up to what happened in it.
+SkillGridTests makes random changes to a team and checks that the rules for picking skills hold
+after each one, also with exclusive skills.
 RematchTests checks the answers of BattleRematch, that they are always the same, and that battles
 take as long as the AdvantageTable says.
 
@@ -491,6 +495,8 @@ MANA (Systems/Mana/)
   Skills, listed in the Generators and Ultimates registries.
   ManaPairing gives each creature its pair from the run seed and the creature id,
   almost always avoiding pairs where the same attribute improves both skills.
+  It never picks a generator that is exclusive with a skill of the creature
+  (GeneratorSkill.exclusive_skills, a column of the Generators registry).
   Relay rules and their numbers live in Defines. Decay depends on LevelData.stage.
 
 PERKS (Systems/Perks/)

@@ -30,7 +30,7 @@ func _display(critter: Critter, user: String, attributes: Array, skills: Array[S
 		%Portrait.texture = critter.sprite.get_frame_texture("default", 0)
 	for row: AttributeRow in %MainAttributes.get_children() + %OtherAttributes.get_children():
 		row.show_value(attributes[row.attribute])
-	var pair := ManaPairing.get_pair(critter.id, RunManager.run_seed)
+	var pair := ManaPairing.get_pair(critter.id, critter.skills, RunManager.run_seed)
 	skills = skills.filter(func(skill): return skill != null)
 	%NoSkillsLabel.visible = skills.is_empty()
 	_show_cards(pair + skills)

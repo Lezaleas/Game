@@ -6,5 +6,4 @@ class_name SkillCard
 func show_skill(skill: Skill, kind: String) -> void:
 	%KindLabel.text = kind
 	%NameLabel.text = skill.skill_name
-	# some descriptions already start with the name
-	%DescriptionLabel.text = skill.description.trim_prefix(skill.skill_name + ": ")
+	%DescriptionLabel.text = skill.get_text()

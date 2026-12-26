@@ -167,6 +167,7 @@ const SKILL_PICKED_BACKGROUND = Color(0.1, 0.5, 0.82)
 const SKILL_PICKED_BORDER = Color(0.55, 0.95, 1)
 const SKILL_FAVORITE_BORDER = Color(0.9329882, 0.8148947, 0.28781402)
 const SKILL_NAME = Color(0.904, 0.9017, 0.7943)
+const SKILL_EXCLUSIVE_SHADE = Color(1, 1, 1, 0.5) # on the ones that can't go with the generator of the fighter
 # equipment
 const ITEM_SELECTED = Color(1.5, 1.5, 1.0) # tint
 const ITEM_ICON = preload("res://Assets/Sprites/Common/ElementalIcons/Grey.tres") # items that don't set one
