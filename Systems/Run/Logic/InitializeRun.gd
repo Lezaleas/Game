@@ -32,6 +32,7 @@ func _load_save() -> void:
 	RunManager.critters = loaded_run.critters
 	RunManager.arena_record = loaded_run.arena_record
 	RunManager.skill_pool = loaded_run.skill_pool
+	RunManager.last_battle = loaded_run.last_battle
 	RunManager.loaded_run = null
 	RunManager.load_mode = RunManager.RunLoadMode.RESUME_RUN
 	EventBus.emit("run_loaded")
@@ -43,6 +44,7 @@ func _start_new_run() -> void:
 	RunManager.skill_pool = SkillPool.new()
 	RunManager.skill_pool.setup(debug_data.skill_pool)
 	RunManager.shrines.assign(Utils.get_entries(Defines.perktrees))
+	RunManager.last_battle = null
 	RunManager.heroes = []
 	for x in range(Defines.TEAM_SIZE):
 		var hero = HeroState.new()

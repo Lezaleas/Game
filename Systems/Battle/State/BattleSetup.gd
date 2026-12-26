@@ -1,12 +1,12 @@
-extends RefCounted
+extends Resource
 class_name BattleSetup
 
 ## Everything that decides how a battle goes: both teams, the stage and the seed. The same setup always
 ## gives the same battle. A battle never looks at the run, so whatever it needs from it goes here
 
-var fighters: Array[FighterSetup] = [] # the four of the blue team, and then the four of the red one
-var stage: int = 0 # sets how fast mana decays
-var rng_seed: int
+@export var fighters: Array[FighterSetup] = [] # the four of the blue team, and then the four of the red one
+@export var stage: int = 0 # sets how fast mana decays
+@export var rng_seed: int
 
 ## the skills of a battle have an id, which the log uses. They go in this order: the skills of every
 ## fighter, and then the generator and the ultimate of every fighter

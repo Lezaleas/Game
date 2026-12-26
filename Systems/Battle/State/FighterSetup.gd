@@ -1,15 +1,15 @@
-extends RefCounted
+extends Resource
 class_name FighterSetup
 
 ## A fighter before the battle starts. The battle doesn't change it
 
-var creature_id: String = ""
-var attributes_base: Array = []
-var attributes_mult: Array = []
-var skills: Array[Skill] = []
-var generator: GeneratorSkill
-var ultimate: UltimateSkill
-var sprite: SpriteFrames
+@export var creature_id: String = ""
+@export var attributes_base: Array = []
+@export var attributes_mult: Array = []
+@export var skills: Array[Skill] = []
+@export var generator: GeneratorSkill
+@export var ultimate: UltimateSkill
+@export var sprite: SpriteFrames
 var enemy: EnemyData # the enemy it comes from, which can be caught. The fighters of the player have none
 
 ## the skills of a fighter depend on the creatures of its whole team

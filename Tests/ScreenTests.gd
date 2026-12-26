@@ -6,6 +6,7 @@ extends TestScene
 const BATTLES = [0, 7, 33, 57, 120, 165, 210, 301]
 const MOMENTS = 25 # of each battle
 const FRAME = 1.0 / 60.0
+const TEMP_FILE = "user://test_last_battle.tres"
 const MIN_CONTRAST = 4.5 # what is recommended for text
 
 func run() -> void:
@@ -14,6 +15,7 @@ func run() -> void:
 	check("The controls go where they say", _use_controls())
 	check("Every panel can change to its numbers and back during the battle", _show_numbers())
 	check("The summary opens when the battle ends, and capturing and leaving still work", _use_summary())
+	check("The last battle shows the same after saving and loading it", _keep_last_battle())
 	check("The information of each skill is about that skill", _compare_skills())
 	check("The themes and colors of the settings change the game, and can go back", _change_colors())
 
@@ -228,6 +230,50 @@ func _use_summary() -> PackedStringArray:
 		problems.append_array(_compare_chart(index, instance))
 		instance.free()
 	return problems
+
+func _keep_last_battle() -> PackedStringArray:
+	var problems := PackedStringArray()
+	var kept := RunManager.last_battle
+	for index in BATTLES:
+		var instance := _open(index)
+		instance.player.go_to(instance.player.timeline.duration)
+		instance.view._process(0.0)
+		var expected := _get_texts([instance.view.get_node("%Summary"), instance.view.get_node("%Panels")])
+		ResourceSaver.save(LastBattle.from_battle(instance.battle), TEMP_FILE)
+		instance.free()
+
+		RunManager.last_battle = ResourceLoader.load(TEMP_FILE, "", ResourceLoader.CACHE_MODE_IGNORE)
+		var screen := _open_last_battle()
+		var shown := _get_texts([screen.get_node("%Summary"), screen.get_node("%Panels")])
+		if shown != expected or not screen.get_node("%Summary").visible or screen.get_node("%Message").visible:
+			problems.append("battle %d: %s" % [index, _find_difference(expected, shown)])
+		screen.get_node("%Summary").get_node("%Close").pressed.emit()
+		if screen.visible:
+			problems.append("battle %d: its last battle doesn't close" % index)
+		screen.free()
+
+		RunManager.last_battle.turns += 1 # as if the game had changed since then
+		screen = _open_last_battle()
+		if screen.get_node("%Summary").visible or not screen.get_node("%Message").visible:
+			problems.append("battle %d: it shows a battle that didn't end like this" % index)
+		screen.free()
+	RunManager.last_battle = kept
+	DirAccess.remove_absolute(TEMP_FILE)
+	return problems
+
+func _open_last_battle() -> LastBattleScreen:
+	var screen: LastBattleScreen = load(Defines.LAST_BATTLE_SCENE).instantiate()
+	screen.visible = false
+	add_child(screen)
+	screen.toggle()
+	return screen
+
+func _get_texts(nodes: Array[Node]) -> PackedStringArray:
+	var texts := PackedStringArray()
+	for node in nodes:
+		for label: Label in node.find_children("*", "Label", true, false):
+			texts.append(label.text)
+	return texts
 
 ## the chart says where each team is in the same turn of the battle
 func _compare_chart(index: int, instance: BattleInstance) -> PackedStringArray:

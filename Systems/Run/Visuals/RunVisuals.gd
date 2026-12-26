@@ -6,6 +6,7 @@ extends Node2D
 @onready var progression_screen := %ProgressionScreen
 @onready var events_screen := %EventsScreen
 @onready var settings_screen := %SettingsScreen
+@onready var last_battle_screen: LastBattleScreen = %LastBattleScreen # over any of the others
 
 @onready var all_screens: Array[Control] = [
 	skill_selection_screen,
@@ -13,13 +14,15 @@ extends Node2D
 	level_selection_screen,
 	progression_screen,
 	events_screen,
-	settings_screen
+	settings_screen,
+	last_battle_screen
 ]
 
 func _ready() -> void:
 	ThemeColors.events.changed.connect(_update_background)
 	_update_background()
 	add_child(ThemePainter.new())
+	%LastBattleButton.disabled = RunManager.last_battle == null
 
 func _update_background() -> void:
 	RenderingServer.set_default_clear_color(ThemeColors.get_color(&"SCREEN_BACKGROUND"))

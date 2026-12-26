@@ -17,6 +17,7 @@ var loaded_run: RunState
 var levels: Array[LevelData] = []
 var critters: Array[Critter] = []
 var arena_record: = 0
+var last_battle: LastBattle # null before the first one
 var skill_pool: SkillPool
 
 @export var skill_pools: Dictionary = {

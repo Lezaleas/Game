@@ -39,7 +39,7 @@ func on_4_released() -> void: _use_speed_key(3)
 func on_play_pause_pressed() -> void: player.toggle()
 func on_step_back_pressed() -> void: player.step_back()
 func on_step_forward_pressed() -> void: player.play_turn()
-func on_numbers_pressed() -> void: view.toggle_numbers()
+func on_numbers_pressed() -> void: view.get_node("%Panels").toggle_numbers()
 
 func _use_speed_key(key: int) -> void:
 	var speed: float = Defines.Visuals.BATTLE_SPEED_KEYS[key]
@@ -63,4 +63,5 @@ func _on_capture_requested(fighter_id: int) -> void:
 	_leave()
 
 func _leave() -> void:
+	RunManager.last_battle = LastBattle.from_battle(battle)
 	get_tree().change_scene_to_file(Defines.RUN_SCENE)

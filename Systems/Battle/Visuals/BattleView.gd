@@ -13,7 +13,7 @@ var _summary_closed := false # by the player. It opens again the next time that 
 var _open_numbers: Array[bool] = [] # which panels had them open before the summary
 
 @onready var field: BattleField = %Field
-@onready var panels := %BottomPanel.find_children("*", "FighterPanel", true, false)
+@onready var panels: Array[Node] = %Panels.list # of each fighter
 @onready var debug = %DebugOverlay
 
 func start(player: BattlePlayer, report: BattleReport) -> void:
@@ -25,15 +25,9 @@ func start(player: BattlePlayer, report: BattleReport) -> void:
 	%Controls.summary_toggled.connect(func(open: bool): _summary_closed = not open)
 	%Summary.start(report, %InfoBox)
 	%Summary.closed.connect(func(): _summary_closed = true)
+	%Panels.start(report, %InfoBox)
 	for panel in panels:
-		panel.start(report, %InfoBox)
 		panel.capture_pressed.connect(func(): capture_requested.emit(panel.id))
-
-## turns every panel to its numbers, or back if they all show them already
-func toggle_numbers() -> void:
-	var show_numbers := panels.any(func(panel): return not panel.show_numbers)
-	for panel in panels:
-		panel.show_numbers = show_numbers
 
 func _process(_delta: float) -> void:
 	if not _player: return
@@ -53,7 +47,7 @@ func _show_summary(open: bool) -> void:
 
 func show_time(player: BattlePlayer) -> void:
 	field.show_time(player.time, player.speed)
+	%Panels.show_moment(player.moment)
 	for panel in panels:
-		panel.show_moment(player.moment)
 		panel.show_capture(player.moment.winner == 0 or always_capture)
 	debug.set_debug_text("FPS: %s\nTurn: %d" % [Engine.get_frames_per_second(), player.moment.turn])

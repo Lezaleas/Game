@@ -3,11 +3,11 @@
 [ext_resource type="Script" uid="uid://d0ocgfwqb4c63" path="res://Systems/Battle/Visuals/BattleView.gd" id="1_4myeb"]
 [ext_resource type="Texture2D" uid="uid://yokx64p4ufm8" path="res://Assets/Sprites/Common/Free-Elven-Land-Game-Battle-Backgrounds4-720x480.webp" id="1_tb0xq"]
 [ext_resource type="PackedScene" uid="uid://bsjh8r2261kmu" path="res://Systems/Battle/Visuals/DebugOverlay.tscn" id="3_lsuix"]
-[ext_resource type="PackedScene" uid="uid://dest1tbuiwekb" path="res://Systems/Battle/UI/FigterPanel.tscn" id="4_3piun"]
 [ext_resource type="PackedScene" uid="uid://cx55o3f4i4oja" path="res://Scenes/Panel.tscn" id="5_mepl8"]
 [ext_resource type="PackedScene" path="res://Systems/Battle/UI/BattleControls.tscn" id="10_controls"]
 [ext_resource type="PackedScene" path="res://Systems/Battle/UI/InfoBox.tscn" id="11_info"]
 [ext_resource type="PackedScene" path="res://Systems/Battle/UI/BattleSummary.tscn" id="12_summary"]
+[ext_resource type="PackedScene" path="res://Systems/Battle/UI/FighterPanels.tscn" id="13_panels"]
 [ext_resource type="Script" path="res://Systems/Battle/Visuals/BattleField.gd" id="9_field"]
 
 [node name="BattleView" type="Node2D" unique_id=1678103827]
@@ -73,7 +73,8 @@ size_flags_horizontal = 3
 size_flags_vertical = 10
 theme_type_variation = &"PlainPanel"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="UI/Control/BottomPanel" unique_id=533627592]
+[node name="Panels" parent="UI/Control/BottomPanel" instance=ExtResource("13_panels")]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -82,77 +83,6 @@ anchor_bottom = 1.0
 offset_top = -305.0
 grow_horizontal = 2
 grow_vertical = 0
-
-[node name="FighterPanel0" parent="UI/Control/BottomPanel/HBoxContainer" unique_id=663922791 instance=ExtResource("5_mepl8")]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 1
-
-[node name="Panel0" parent="UI/Control/BottomPanel/HBoxContainer/FighterPanel0/Content" index="0" unique_id=2009174993 instance=ExtResource("4_3piun")]
-layout_mode = 2
-
-[node name="FighterPanel1" parent="UI/Control/BottomPanel/HBoxContainer" unique_id=767872889 instance=ExtResource("5_mepl8")]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 1
-
-[node name="Panel0" parent="UI/Control/BottomPanel/HBoxContainer/FighterPanel1/Content" index="0" unique_id=354826498 instance=ExtResource("4_3piun")]
-layout_mode = 2
-id = 1
-
-[node name="FighterPanel2" parent="UI/Control/BottomPanel/HBoxContainer" unique_id=574931612 instance=ExtResource("5_mepl8")]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 1
-
-[node name="Panel0" parent="UI/Control/BottomPanel/HBoxContainer/FighterPanel2/Content" index="0" unique_id=1061709232 instance=ExtResource("4_3piun")]
-layout_mode = 2
-id = 2
-
-[node name="FighterPanel3" parent="UI/Control/BottomPanel/HBoxContainer" unique_id=334570328 instance=ExtResource("5_mepl8")]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 1
-
-[node name="Panel0" parent="UI/Control/BottomPanel/HBoxContainer/FighterPanel3/Content" index="0" unique_id=1239607015 instance=ExtResource("4_3piun")]
-layout_mode = 2
-id = 3
-
-[node name="FighterPanel4" parent="UI/Control/BottomPanel/HBoxContainer" unique_id=1686258715 instance=ExtResource("5_mepl8")]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 1
-
-[node name="Panel0" parent="UI/Control/BottomPanel/HBoxContainer/FighterPanel4/Content" index="0" unique_id=381697831 instance=ExtResource("4_3piun")]
-layout_mode = 2
-id = 4
-
-[node name="FighterPanel5" parent="UI/Control/BottomPanel/HBoxContainer" unique_id=1034106701 instance=ExtResource("5_mepl8")]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 1
-
-[node name="Panel0" parent="UI/Control/BottomPanel/HBoxContainer/FighterPanel5/Content" index="0" unique_id=1239243019 instance=ExtResource("4_3piun")]
-layout_mode = 2
-id = 5
-
-[node name="FighterPanel6" parent="UI/Control/BottomPanel/HBoxContainer" unique_id=1717603399 instance=ExtResource("5_mepl8")]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 1
-
-[node name="Panel0" parent="UI/Control/BottomPanel/HBoxContainer/FighterPanel6/Content" index="0" unique_id=171059754 instance=ExtResource("4_3piun")]
-layout_mode = 2
-id = 6
-
-[node name="FighterPanel7" parent="UI/Control/BottomPanel/HBoxContainer" unique_id=894345350 instance=ExtResource("5_mepl8")]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 1
-
-[node name="Panel0" parent="UI/Control/BottomPanel/HBoxContainer/FighterPanel7/Content" index="0" unique_id=1635771178 instance=ExtResource("4_3piun")]
-layout_mode = 2
-id = 7
 
 [node name="Summary" parent="UI" instance=ExtResource("12_summary")]
 unique_name_in_owner = true
@@ -190,17 +120,4 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"PlainPanel"
 
-[editable path="UI/Control/BottomPanel/HBoxContainer/FighterPanel0"]
-[editable path="UI/Control/BottomPanel/HBoxContainer/FighterPanel0/Content/Panel0"]
-[editable path="UI/Control/BottomPanel/HBoxContainer/FighterPanel0/Content/Panel0/VBox/PanelContainer2"]
-[editable path="UI/Control/BottomPanel/HBoxContainer/FighterPanel0/Content/Panel0/VBox/PanelContainer2/Content/HBoxContainer/SmallPanel2"]
-[editable path="UI/Control/BottomPanel/HBoxContainer/FighterPanel0/Content/Panel0/VBox/PanelContainer"]
-[editable path="UI/Control/BottomPanel/HBoxContainer/FighterPanel0/Content/Panel0/VBox/PanelContainer3"]
-[editable path="UI/Control/BottomPanel/HBoxContainer/FighterPanel1"]
-[editable path="UI/Control/BottomPanel/HBoxContainer/FighterPanel2"]
-[editable path="UI/Control/BottomPanel/HBoxContainer/FighterPanel3"]
-[editable path="UI/Control/BottomPanel/HBoxContainer/FighterPanel4"]
-[editable path="UI/Control/BottomPanel/HBoxContainer/FighterPanel5"]
-[editable path="UI/Control/BottomPanel/HBoxContainer/FighterPanel6"]
-[editable path="UI/Control/BottomPanel/HBoxContainer/FighterPanel7"]
 [editable path="UI/Control/TopPanel/ControlsPanel"]

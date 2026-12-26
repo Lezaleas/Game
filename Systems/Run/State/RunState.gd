@@ -16,6 +16,7 @@ class_name RunState
 @export var critters: Array[Critter]
 @export var arena_record: int
 @export var skill_pool: SkillPool
+@export var last_battle: LastBattle
 
 static func save_run() -> RunState:
 	var state = RunState.new()
@@ -33,6 +34,7 @@ static func save_run() -> RunState:
 	state.critters = RunManager.critters.duplicate(true)
 	state.arena_record = RunManager.arena_record
 	state.skill_pool = RunManager.skill_pool.duplicate(true)
+	state.last_battle = RunManager.last_battle # nobody changes it
 	
 	var err = ResourceSaver.save(state, Defines.SAVE_PATH)
 	if err != OK:

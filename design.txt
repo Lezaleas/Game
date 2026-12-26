@@ -325,6 +325,10 @@ SHOWING A BATTLE
 - BattleSummary opens over the field some time after the battle ends (SUMMARY_DELAY), and closes
   when going back. While it's open, every panel shows its numbers. It only needs a BattleReport,
   so it works without a BattlePlayer. FrontChart is its chart of how far each team got.
+- LastBattleScreen shows that summary and the FighterPanels again between battles, over any other
+  screen of the run. LastBattle only keeps the BattleSetup, saved with the run, and fights it
+  again. If it doesn't end the same way, the game has changed since then and it isn't shown.
+  So everything in BattleSetup and FighterSetup that the battle uses needs @export.
 
 Rules for showing something new:
 

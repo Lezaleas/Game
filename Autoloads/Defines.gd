@@ -123,6 +123,7 @@ const STARTING_VILLAGERS = ["Blacksmith", "Soldier", "Mage", "Scholar", "Artisan
 # files
 const RUN_SCENE = "res://Systems/Run/Logic/RunScene.tscn"
 const BATTLE_SCENE = "res://Systems/Battle/UI/BattleInstance.tscn"
+const LAST_BATTLE_SCENE = "res://Systems/Battle/UI/LastBattleScreen.tscn"
 const CRITTERS_FOLDER = "res://Systems/Run/Data/Critters/"
 const ENEMIES_FOLDER = "res://Systems/Enemies/EnemyData/"
 const LEVELS_FOLDER = "res://Systems/Enemies/LevelData/"
