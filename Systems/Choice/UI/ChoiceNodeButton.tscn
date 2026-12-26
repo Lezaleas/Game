@@ -16,6 +16,7 @@ offset_right = 64.0
 offset_bottom = 64.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_type_variation = &"TileButton"
 script = ExtResource("1_cxiso")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=929845540]
@@ -25,6 +26,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+alignment = 1
 
 [node name="Icon" type="TextureRect" parent="HBoxContainer" unique_id=692068812]
 unique_name_in_owner = true

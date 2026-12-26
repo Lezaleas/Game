@@ -6,6 +6,7 @@
 custom_minimum_size = Vector2(120, 48)
 offset_right = 120.0
 offset_bottom = 48.0
+size_flags_horizontal = 3
 script = ExtResource("1_slot")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="."]
@@ -15,6 +16,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+offset_left = 10.0
+offset_top = 0.0
+offset_right = -6.0
+offset_bottom = 0.0
 
 [node name="ItemIcon" type="TextureRect" parent="HBoxContainer"]
 unique_name_in_owner = true

@@ -33,69 +33,73 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="PerkTrees" type="HBoxContainer" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen" unique_id=2141451035]
+[node name="TreesPanel" type="PanelContainer" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen"]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="HSeparator5" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/PerkTrees" unique_id=1725608428]
+[node name="PerkTrees" type="HBoxContainer" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel" unique_id=2141451035]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="HSeparator5" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=1725608428]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="PerkTree0" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/PerkTrees" unique_id=1982336274 instance=ExtResource("2_twi4f")]
+[node name="PerkTree0" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=1982336274 instance=ExtResource("2_twi4f")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
 
-[node name="HSeparator" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/PerkTrees" unique_id=541869637]
+[node name="HSeparator" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=541869637]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="HSeparator6" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/PerkTrees" unique_id=558954295]
+[node name="HSeparator6" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=558954295]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="PerkTree1" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/PerkTrees" unique_id=1536407061 instance=ExtResource("2_twi4f")]
+[node name="PerkTree1" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=1536407061 instance=ExtResource("2_twi4f")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
 id = 1
 
-[node name="HSeparator2" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/PerkTrees" unique_id=533549762]
+[node name="HSeparator2" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=533549762]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="HSeparator7" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/PerkTrees" unique_id=1455258223]
+[node name="HSeparator7" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=1455258223]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="PerkTree2" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/PerkTrees" unique_id=1916052686 instance=ExtResource("2_twi4f")]
+[node name="PerkTree2" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=1916052686 instance=ExtResource("2_twi4f")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
 id = 2
 
-[node name="HSeparator8" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/PerkTrees" unique_id=1113997836]
+[node name="HSeparator8" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=1113997836]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="HSeparator3" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/PerkTrees" unique_id=1101003291]
+[node name="HSeparator3" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=1101003291]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="PerkTree3" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/PerkTrees" unique_id=112487017 instance=ExtResource("2_twi4f")]
+[node name="PerkTree3" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=112487017 instance=ExtResource("2_twi4f")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
 id = 3
 
-[node name="HSeparator4" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/PerkTrees" unique_id=1051686829]
+[node name="HSeparator4" type="HSeparator" parent="CanvasLayer/VBoxContainer/PerkSelectionScreen/TreesPanel/PerkTrees" unique_id=1051686829]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -129,6 +133,11 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+theme_override_constants/separation = 16
 
 [node name="LeftBox" type="VBoxContainer" parent="CanvasLayer/VBoxContainer/ProgressionScreen/HBoxContainer" unique_id=178935372]
 layout_mode = 2
@@ -138,6 +147,7 @@ size_flags_stretch_ratio = 2.0
 [node name="FighterBox" type="HBoxContainer" parent="CanvasLayer/VBoxContainer/ProgressionScreen/HBoxContainer/LeftBox" unique_id=415946241]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_constants/separation = 12
 
 [node name="ScrollContainer" type="ScrollContainer" parent="CanvasLayer/VBoxContainer/ProgressionScreen/HBoxContainer/LeftBox" unique_id=1264611886]
 layout_mode = 2
@@ -149,6 +159,8 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 columns = 4
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
 
 [node name="RightBox" type="VBoxContainer" parent="CanvasLayer/VBoxContainer/ProgressionScreen/HBoxContainer" unique_id=1174023145]
 layout_mode = 2

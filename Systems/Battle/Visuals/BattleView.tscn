@@ -37,12 +37,14 @@ grow_horizontal = 2
 grow_vertical = 0
 size_flags_vertical = 0
 metadata/_edit_use_anchors_ = true
+theme_type_variation = &"PlainPanel"
 
 [node name="TeamPanel" type="Panel" parent="UI/Control/TopPanel" unique_id=974208910]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
 grow_vertical = 2
+theme_type_variation = &"PlainPanel"
 
 [node name="ManaLabel" parent="UI/Control/TopPanel/TeamPanel" unique_id=129947209 instance=ExtResource("3_wyc7p")]
 layout_mode = 0
@@ -56,6 +58,7 @@ grow_horizontal = 2
 grow_vertical = 0
 size_flags_horizontal = 3
 size_flags_vertical = 10
+theme_type_variation = &"PlainPanel"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="UI/Control/BottomPanel" unique_id=533627592]
 layout_mode = 1
@@ -192,6 +195,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_type_variation = &"PlainPanel"
 
 [editable path="UI/Control/BottomPanel/HBoxContainer/FighterPanel0"]
 [editable path="UI/Control/BottomPanel/HBoxContainer/FighterPanel0/Content/Panel0"]

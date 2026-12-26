@@ -23,6 +23,7 @@ layout_mode = 2
 theme_override_constants/separation = -7
 
 [node name="PanelContainer4" type="PanelContainer" parent="VBox" unique_id=1454286329]
+theme_type_variation = &"PlainPanel"
 layout_mode = 2
 
 [node name="CaptureButton" type="Button" parent="VBox/PanelContainer4" unique_id=2108788237]

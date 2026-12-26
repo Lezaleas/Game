@@ -54,6 +54,7 @@ folder_colors={
 [gui]
 
 theme/default_font_multichannel_signed_distance_field=true
+theme/custom="res://Assets/Themes/game_theme.tres"
 
 [input]
 
@@ -104,3 +105,4 @@ toggle_fullscreen={
 
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.02, 0.07, 0.13, 1)
