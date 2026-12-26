@@ -7,4 +7,5 @@
 script = ExtResource("2_0tkdd")
 skill_name = "Teleport"
 description = "Uses magic instead of agility to move"
+power = 1.0
 metadata/_custom_type_script = "uid://dxxt77xcdxyyv"
