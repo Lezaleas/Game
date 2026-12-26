@@ -73,7 +73,8 @@ func _check_places(index: int, battle: Battle, timeline: BattleTimeline) -> void
 			for x in moment.fighters.size():
 				var team := BattleMoment.get_team(x)
 				var missing: float = (moment.fighters[x].position_x - drawn[x]) * (1 if team == 0 else -1)
-				if absf(missing) < NEAR: continue
+				# numbers this big have fewer decimals, and a fighter can end very far away
+				if absf(missing) < maxf(NEAR, absf(drawn[x]) * 0.000001): continue
 				if event.type == BattleEvent.Type.CLASH_STARTED and absf(drawn[x] - fronts[team]) < NEAR:
 					held[x] = true
 				if missing < 0.0 or not x in held:

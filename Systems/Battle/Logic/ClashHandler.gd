@@ -33,10 +33,9 @@ func _fight() -> void:
 	#endregion
 	blue_clasher.clash_fought += 1
 	red_clasher.clash_fought += 1
-	var blue_clashing_strength = (blue_clasher.attributes[Defines.ATTRIBUTE.Pwr].current + clash_event.blue_strength_bonus) * blue_clasher.stamina as float
-	var red_clashing_strength = (red_clasher.attributes[Defines.ATTRIBUTE.Pwr].current + clash_event.red_strength_bonus) * red_clasher.stamina as float
-	
-	_decide_winner(blue_clashing_strength, red_clashing_strength, clash_event.changes)
+	var blue_strength: float = (blue_clasher.attributes[Defines.ATTRIBUTE.Pwr].current + clash_event.blue_strength_bonus) * blue_clasher.stamina
+	var red_strength: float = (red_clasher.attributes[Defines.ATTRIBUTE.Pwr].current + clash_event.red_strength_bonus) * red_clasher.stamina
+	_decide_winner(blue_strength, red_strength, clash_event.changes)
 
 func _decide_winner(blue_strength: float, red_strength: float, changes: Array[CmdEvent.Change]) -> void:
 	var winner := _get_winner(blue_strength, red_strength)
@@ -44,17 +43,18 @@ func _decide_winner(blue_strength: float, red_strength: float, changes: Array[Cm
 
 	winner.clash_won += 1
 	battle.events.open(battle.events.add(BattleEvent.Type.CLASH_WON, winner, loser,
-		maxi(blue_strength, red_strength), mini(blue_strength, red_strength)))
+		maxi(roundi(blue_strength), roundi(red_strength)), mini(roundi(blue_strength), roundi(red_strength))))
 	_log_changes(winner, blue_strength, red_strength, changes)
-	if int(blue_strength) == int(red_strength):
+	if roundi(blue_strength) == roundi(red_strength):
 		tiebreaker = not tiebreaker
 	_apply_victory(winner, loser)
 	battle.events.close()
 
-func _get_winner(blue_strength: int, red_strength: int) -> FighterState:
-	if blue_strength == red_strength:
+## compares whole numbers, so a tiny difference in how the computer adds them up is still a tie
+func _get_winner(blue_strength: float, red_strength: float) -> FighterState:
+	if roundi(blue_strength) == roundi(red_strength):
 		return blue_clasher if tiebreaker else red_clasher
-	return blue_clasher if blue_strength > red_strength else red_clasher
+	return blue_clasher if roundi(blue_strength) > roundi(red_strength) else red_clasher
 
 ## writes how much strength each skill gave, and if someone else would have won without it
 func _log_changes(winner: FighterState, blue_strength: float, red_strength: float, changes: Array[CmdEvent.Change]) -> void:

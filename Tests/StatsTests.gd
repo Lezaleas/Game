@@ -47,7 +47,7 @@ func _find_wrong_change(event: BattleEvent, results: Array[BattleEvent], moment:
 				var strength: float = get_attribute.call(id, Defines.ATTRIBUTE.Pwr) * moment.fighters[id].stamina \
 					+ _add_changes(results, BattleEvent.Type.STRENGTH_CHANGED, id)
 				var written := event.amount if id == event.source else event.after
-				if written > strength + 0.001 or written < strength - 1.001: # the rules cut the decimals
+				if absf(written - strength) > 0.501: # the rules round it
 					return "the strength of fighter %d is %f instead of %f" % [id, strength, written]
 	return ""
 

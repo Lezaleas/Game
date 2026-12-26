@@ -24,8 +24,8 @@ func setup():
 	buffs = BuffsState.new(self)
 	mana = ManaState.new(self)
 	var slot: = id - parent.id * Defines.TEAM_SIZE
-	position_x = Defines.TEAM_START[parent.id] + slot * Defines.FIGHTER_START_GAP
 	direction = parent.direction
+	position_x = Defines.TEAM_START[parent.id] + slot * Defines.FIGHTER_START_GAP * direction
 
 func load_setup(data: FighterSetup) -> void:
 	for x in range(attributes.size()):
