@@ -120,7 +120,7 @@ BATTLE FLOW
 - WinHandler checks the win condition each tick (defined in WinHandler.gd).
 - BattleSimulator drives the main loop (tick-based), as fast as it can.
 - On screen, the whole battle is fought before showing anything. The screen then plays
-  its log, and TurnTimer controls how fast.
+  its log (see SHOWING A BATTLE).
 
 
 --------------------------------------------------------------------------------
@@ -285,17 +285,46 @@ with every event under the one that caused it. Use it to see why something happe
 
 
 --------------------------------------------------------------------------------
+SHOWING A BATTLE
+--------------------------------------------------------------------------------
+
+  Battle -> BattleLog -> BattleAnimator -> BattleTimeline -> BattlePlayer -> BattleField
+  (rules)   (what)       (how and when)    (at any time)     (the clock)     (draws it)
+
+- BattleAnimator reads the whole log once and decides when each event is shown and how. All
+  the decisions about how a battle looks are there, and the numbers are in Defines.Visuals.
+- BattleTimeline is the result: when each turn starts and each event is shown, where every
+  fighter is, and what else is on screen (cues: projectiles, clashes, names of ultimates).
+- BattlePlayer has the clock. Playing, pausing, changing the speed and going back only
+  change the time of that clock.
+- BattleField puts everything where it has to be at a time. Nothing in it moves by itself:
+  no tweens, timers or await. That's why any moment can be shown, coming from anywhere.
+
+Rules for showing something new:
+
+- Fighters walk without stopping. Only a clash stops them, and ultimates if ULTIMATE_PAUSE
+  isn't 0. Don't stop them for attacks or skills.
+- An event is shown when what caused it reaches its target, never before. A projectile
+  always ends where its target is drawn, because both come from the timeline.
+- Everyone has to be in place when a clash starts and when the battle ends.
+
+
+--------------------------------------------------------------------------------
 TESTS
 --------------------------------------------------------------------------------
 
-Tests/BattleTests.tscn fights 320 battles that are always the same (TestBattles.gd) and
-compares their results with Tests/battle_reference.txt. Run the scene from the editor, or:
+The scenes in Tests/ use 320 battles that are always the same (TestBattles.gd). Run them from
+the editor, or without a window:
 
   godot --headless --path . res://Tests/BattleTests.tscn
 
-Run it after changing battle code: if the change wasn't meant to affect the balance, every
-result has to stay the same. After changing the balance on purpose, save the new results by
-adding "-- save" at the end. It also checks that the log of each battle is complete.
+BattleTests compares the results with Tests/battle_reference.txt. Run it after changing battle
+code: if the change wasn't meant to affect the balance, every result has to stay the same.
+After changing the balance on purpose, save the new results by adding "-- save" at the end.
+It also checks that the log of each battle is complete.
+
+TimelineTests checks when and where the screen shows each thing, without drawing it. Run it
+after changing BattleAnimator or BattleTimeline.
 
 
 --------------------------------------------------------------------------------
@@ -343,7 +372,7 @@ SYSTEMS
 BATTLE (Systems/Battle/)
   Drives the auto-battle simulation. Logic scripts process clashes, attacks,
   movement, and win conditions each tick. State scripts store the live battle
-  data. UI/Visuals scripts display the battle and handle speed controls.
+  data. UI/Visuals scripts display its log.
 
 SKILLS (Systems/Skills/)
   Skills are passive abilities that intercept battle command objects (Cmd*).

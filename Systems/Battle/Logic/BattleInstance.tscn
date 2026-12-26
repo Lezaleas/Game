@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://cnu5dkcfse3mh" path="res://Systems/Battle/Visuals/BattleView.tscn" id="2_fghij"]
 [ext_resource type="Script" uid="uid://b1spw7yifmbk" path="res://Systems/Battle/Logic/TurnTimer.gd" id="3_jcy1f"]
 [ext_resource type="Script" uid="uid://gs2lfxhvgime" path="res://Systems/Battle/Logic/InputHandler.gd" id="4_kgc7g"]
+[ext_resource type="Script" path="res://Systems/Battle/Visuals/BattlePlayer.gd" id="5_player"]
 
 [node name="BattleInstance" type="Node" unique_id=2132144356]
 script = ExtResource("1_abcde")
@@ -18,3 +19,8 @@ script = ExtResource("3_jcy1f")
 
 [node name="View" parent="." unique_id=145897963 instance=ExtResource("2_fghij")]
 unique_name_in_owner = true
+
+[node name="Player" type="Node" parent="." node_paths=PackedStringArray("view")]
+unique_name_in_owner = true
+script = ExtResource("5_player")
+view = NodePath("../View")

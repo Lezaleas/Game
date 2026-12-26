@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://gbsaxm7tkvjg" path="res://Systems/Battle/Visuals/ClashVisuals.tscn" id="6_8dxy3"]
 [ext_resource type="Script" uid="uid://2oanpg57jk47" path="res://Systems/Battle/Visuals/AttackVisuals.gd" id="7_jiex7"]
 [ext_resource type="Script" path="res://Systems/Mana/UI/UltimateVisuals.gd" id="8_mana"]
+[ext_resource type="Script" path="res://Systems/Battle/Visuals/BattleField.gd" id="9_field"]
 
 [node name="BattleView" type="Node2D" unique_id=1678103827]
 script = ExtResource("1_4myeb")
@@ -17,6 +18,10 @@ z_index = -20
 position = Vector2(960, 540)
 scale = Vector2(2.667, 2.25)
 texture = ExtResource("1_tb0xq")
+
+[node name="Field" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("9_field")
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=1007930481]
 unique_name_in_owner = true

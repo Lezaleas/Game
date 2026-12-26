@@ -10,8 +10,8 @@ enum Type {
 	TURN_STARTED,
 	WALKED, # amount: distance, after: position
 	MOVED, # any other movement of its own. amount: distance, after: position
-	CLASH_STARTED, # source: blue, target: red, amount: strength of blue, after: strength of red
-	CLASH_WON, # source: winner, target: loser
+	CLASH_STARTED, # source: blue, target: red
+	CLASH_WON, # source: winner, target: loser, amount: strength of the winner, after: strength of the loser
 	CLASH_EVADED, # source: winner, target: loser
 	CLASH_CRITICAL, # source: winner, target: loser, amount: damage multiplier
 	CAST, # an attack that starts. target: only when it's a single one, extra: element

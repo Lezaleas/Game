@@ -6,7 +6,7 @@ var fill_ratio: float = 0.5:
 	set(value):
 		value = clamp(value, 0.0, 1.0)
 
-		if is_equal_approx(fill_ratio, value):
+		if fill_ratio == value:
 			return
 
 		fill_ratio = value
@@ -47,14 +47,12 @@ func _update_fill():
 		return
 
 	var full_width := size.x
+	var width := roundf(full_width * fill_ratio)
 
 	clipper.position = Vector2.ZERO
-	clipper.set_deferred("size", Vector2(
-		round(full_width * fill_ratio),
-		size.y
-	))
+	clipper.set_deferred("size", Vector2(width, size.y))
 
-	var distance := full_width - clipper.size.x
+	var distance := full_width - width
 	var target_radius = max(0, Defines.Visuals.BAR_SMALL_RADIUS - distance)
 
 	if target_radius != _last_radius:

@@ -8,6 +8,8 @@ signal battle_ended(winner_team: int)
 var battle: Battle
 var moment: BattleMoment # what is on screen now. The battle itself is already over
 var fighter_views: Array[FighterView] = []
+
+@onready var field: BattleField = %Field
 var turn_timer: TurnTimer
 
 @onready var debug = %DebugOverlay
@@ -26,6 +28,19 @@ func _on_clash_started(event: BattleEvent) -> void:
 	var clash_visual = clash_visuals_list[next_clash_index]
 	clash_visual.start_clash(event)
 	next_clash_index = (next_clash_index + 1) % clash_visuals_list.size()
+
+## prepares the screen for a battle that BattlePlayer is going to show
+func start(_battle: Battle, timeline: BattleTimeline) -> void:
+	battle = _battle
+	moment = battle.events.start
+	field.start(timeline, battle.setup)
+	for node in _get_refreshed():
+		node.refresh_battle_started(self)
+	set_process(true)
+
+func show_time(player: BattlePlayer) -> void:
+	moment = player.moment
+	field.show_time(player.time, player.speed)
 
 func start_battle(_battle: Battle, _turn_timer: TurnTimer) -> void:
 	battle = _battle
@@ -51,7 +66,7 @@ func start_battle(_battle: Battle, _turn_timer: TurnTimer) -> void:
 func show_event(event: BattleEvent) -> void:
 	moment.apply(event)
 	match event.type:
-		BattleEvent.Type.CLASH_STARTED: _on_clash_started(event)
+		BattleEvent.Type.CLASH_WON: _on_clash_started(event)
 		BattleEvent.Type.CAST: %AttackVisuals.on_cast(event)
 		BattleEvent.Type.ULTIMATE_CAST: %UltimateVisuals.on_ultimate_cast(event)
 		BattleEvent.Type.BATTLE_ENDED: battle_ended.emit(event.extra)

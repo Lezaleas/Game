@@ -18,7 +18,12 @@ func _engage_range_detect():
 		return true
 	return false
 
-func _resolve_clash():
+func _resolve_clash() -> void:
+	battle.events.open(battle.events.add(BattleEvent.Type.CLASH_STARTED, blue_clasher, red_clasher))
+	_fight()
+	battle.events.close()
+
+func _fight() -> void:
 	#region Clash Start Event
 	var clash_event = CmdClashStart.new(blue_clasher, red_clasher)
 	clash_event = battle.resolve(clash_event)
@@ -31,11 +36,8 @@ func _resolve_clash():
 	var blue_clashing_strength = (blue_clasher.attributes[Defines.ATTRIBUTE.Pwr].current + clash_event.blue_strength_bonus) * blue_clasher.stamina as float
 	var red_clashing_strength = (red_clasher.attributes[Defines.ATTRIBUTE.Pwr].current + clash_event.red_strength_bonus) * red_clasher.stamina as float
 	
-	battle.events.open(battle.events.add(BattleEvent.Type.CLASH_STARTED, blue_clasher, red_clasher,
-		blue_clashing_strength, red_clashing_strength))
 	_decide_winner(blue_clasher, red_clasher, blue_clashing_strength, red_clashing_strength)
-	battle.events.close()
-	
+
 func _decide_winner(_blue_clasher, _red_clasher, blue_strength: int, red_strength: int) -> void:
 	var winner = null
 	if blue_strength == red_strength:
@@ -46,7 +48,8 @@ func _decide_winner(_blue_clasher, _red_clasher, blue_strength: int, red_strengt
 	var loser = red_clasher if winner == blue_clasher else blue_clasher
 
 	winner.clash_won += 1
-	battle.events.open(battle.events.add(BattleEvent.Type.CLASH_WON, winner, loser))
+	battle.events.open(battle.events.add(BattleEvent.Type.CLASH_WON, winner, loser,
+		maxf(blue_strength, red_strength), minf(blue_strength, red_strength)))
 	_apply_victory(winner, loser)
 	battle.events.close()
 

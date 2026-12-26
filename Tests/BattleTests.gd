@@ -1,4 +1,4 @@
-extends Node
+extends TestScene
 
 ## Checks the battles without showing them. Run the scene from the editor, or without a window with
 ##   godot --headless --path . res://Tests/BattleTests.tscn
@@ -7,30 +7,17 @@ extends Node
 ## balance on purpose they are different, so save them again by adding "-- save" at the end
 
 const REFERENCE = "res://Tests/battle_reference.txt"
-const MAX_SHOWN = 5 # how many problems of each check are printed
 
-var failed := false
-
-func _ready() -> void:
+func run() -> void:
 	if "save" in OS.get_cmdline_user_args():
 		_save_reference()
 	else:
-		_check("Same results as the reference", _compare_with_reference())
-		_check("The same setup gives the same battle", _compare_repeated())
-		_check("The log is enough to rebuild every battle", _compare_with_log())
-		_check("Every event comes after its cause", _find_wrong_causes())
-		_check("Writing the log doesn't change the battle", _compare_without_log())
-		_check("Battles at the same time don't affect each other", _compare_threads())
-		print("TESTS ", "FAILED" if failed else "passed")
-	get_tree().quit(1 if failed else 0)
-
-func _check(title: String, problems: PackedStringArray) -> void:
-	print("%s  %s" % ["ok    " if problems.is_empty() else "FAILED", title])
-	for problem in problems.slice(0, MAX_SHOWN):
-		print("          ", problem)
-	if problems.size() > MAX_SHOWN:
-		print("          and %d more" % (problems.size() - MAX_SHOWN))
-	failed = failed or not problems.is_empty()
+		check("Same results as the reference", _compare_with_reference())
+		check("The same setup gives the same battle", _compare_repeated())
+		check("The log is enough to rebuild every battle", _compare_with_log())
+		check("Every event comes after its cause", _find_wrong_causes())
+		check("Writing the log doesn't change the battle", _compare_without_log())
+		check("Battles at the same time don't affect each other", _compare_threads())
 
 func _save_reference() -> void:
 	var file := FileAccess.open(REFERENCE, FileAccess.WRITE)
@@ -81,13 +68,22 @@ func _compare_with_log() -> PackedStringArray:
 	return problems
 
 func _find_difference(from_log: BattleMoment, real: BattleMoment) -> String:
-	if from_log.turn != real.turn or from_log.active != real.active or from_log.winner != real.winner:
-		return "the log says %s" % [[from_log.turn, from_log.active, from_log.winner]]
+	if _are_equal(from_log.to_array(), real.to_array()):
+		return ""
 	for x in real.fighters.size():
-		if from_log.fighters[x].to_array() != real.fighters[x].to_array():
+		if not _are_equal(from_log.fighters[x].to_array(), real.fighters[x].to_array()):
 			return "fighter %d is %s,\n               the log says %s" % [
 				x, real.fighters[x].to_array(), from_log.fighters[x].to_array()]
-	return ""
+	return "the log says %s" % [[from_log.turn, from_log.active, from_log.winner]]
+
+## the log adds up changes, so a number can have a tiny difference
+func _are_equal(a: Variant, b: Variant) -> bool:
+	if a is Array:
+		if a.size() != b.size(): return false
+		for x in a.size():
+			if not _are_equal(a[x], b[x]): return false
+		return true
+	return absf(a - b) < 0.0001 if a is float else a == b
 
 ## an event has to come after its cause, in the same turn
 func _find_wrong_causes() -> PackedStringArray:

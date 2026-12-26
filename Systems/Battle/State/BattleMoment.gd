@@ -2,7 +2,10 @@ extends RefCounted
 class_name BattleMoment
 
 ## How a battle is at one moment. Start from the one in a BattleLog and apply its events in order to get
-## to any other moment, without the rules or the state of the battle
+## to any other moment, without the rules or the state of the battle.
+##
+## Events add their change instead of setting the new value. So it also works in the order of a
+## BattleTimeline, where a slow attack can land after something that the rules did later
 
 var turn: int = 0
 var fighters: Array[FighterMoment] = []
@@ -39,24 +42,23 @@ func apply(event: BattleEvent) -> void:
 			for fighter in fighters:
 				fighter.attributes = fighter.next_attributes.duplicate()
 		BattleEvent.Type.WALKED, BattleEvent.Type.MOVED:
-			target.position_x = event.after
-		BattleEvent.Type.CLASH_STARTED:
-			source.clashes_fought += 1
-			target.clashes_fought += 1
+			target.position_x += event.amount
 		BattleEvent.Type.CLASH_WON:
 			source.clashes_won += 1
+			source.clashes_fought += 1
+			target.clashes_fought += 1
 		BattleEvent.Type.HIT:
-			target.position_x = event.after
+			target.position_x -= event.amount * (1 if get_team(event.target) == 0 else -1)
 			target.damage_received += event.amount
 			source.damage_dealt += event.amount
 		BattleEvent.Type.STAMINA_CHANGED:
-			target.stamina = int(event.after)
+			target.stamina += int(event.amount)
 		BattleEvent.Type.ATTRIBUTE_CHANGED:
-			target.next_attributes[event.extra] = event.after
+			target.next_attributes[event.extra] += event.amount
 		BattleEvent.Type.MANA_CHANGED:
-			target.mana = event.after
+			target.mana += event.amount
 		BattleEvent.Type.UNDECAYABLE_MANA_CHANGED:
-			target.undecayable_mana = event.after
+			target.undecayable_mana += event.amount
 		BattleEvent.Type.RELAY_MOVED:
 			active[get_team(event.target)] = event.target
 		BattleEvent.Type.ULTIMATE_CAST:

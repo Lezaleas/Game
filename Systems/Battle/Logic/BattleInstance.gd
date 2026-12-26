@@ -14,6 +14,7 @@ var _showing := false # a turn that isn't over
 @onready var view = %View as BattleView
 @onready var turn_timer = %TurnTimer as TurnTimer
 @onready var input = %InputHandler as InputHandler
+@onready var player = %Player as BattlePlayer
 
 ## changes the scene to a battle between the player's team and a level
 static func open(_level: LevelData, player_team := RunManager.heroes) -> void:
@@ -32,20 +33,35 @@ func _ready():
 		BattleText.new(battle).save(Defines.BATTLE_TEXT_FILE)
 	view.battle_ended.connect(_on_battle_ended)
 	view.capture_requested.connect(_on_capture_requested)
+	if Defines.Visuals.PLAY_TIMELINE:
+		var timeline := BattleAnimator.animate(battle)
+		view.start(battle, timeline)
+		player.finished.connect(func(): view.battle_ended.emit(0 if battle.state.won else 1))
+		player.start(timeline)
+		return
 	turn_timer.turn_started.connect(_show_turn)
 	turn_timer.set_game_speed(Defines.Visuals.BATTLE_SPEED)
 
 	view.start_battle(battle, turn_timer)
 	turn_timer.start_battle()
 
-func on_1_released(): turn_timer.set_game_speed(Defines.Visuals.BATTLE_SPEED_KEYS[0])
-func on_2_released(): turn_timer.set_game_speed(Defines.Visuals.BATTLE_SPEED_KEYS[1])
-func on_3_released(): turn_timer.set_game_speed(Defines.Visuals.BATTLE_SPEED_KEYS[2])
-func on_4_released(): turn_timer.set_game_speed(Defines.Visuals.BATTLE_SPEED_KEYS[3])
+func on_1_released(): _set_speed(Defines.Visuals.BATTLE_SPEED_KEYS[0])
+func on_2_released(): _set_speed(Defines.Visuals.BATTLE_SPEED_KEYS[1])
+func on_3_released(): _set_speed(Defines.Visuals.BATTLE_SPEED_KEYS[2])
+func on_4_released(): _set_speed(Defines.Visuals.BATTLE_SPEED_KEYS[3])
+
+func _set_speed(speed: float) -> void:
+	if not Defines.Visuals.PLAY_TIMELINE:
+		turn_timer.set_game_speed(speed)
+	elif speed == 0.0:
+		player.play_turn()
+	else:
+		player.play(speed)
 
 ## debug key that wins the battle
 func on_q_pressed():
 	_next_event = battle.events.events.size()
+	player.pause()
 	view.battle_ended.emit(0)
 
 ## shows the next turn, stopping after each clash until it's over

@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 var view: BattleView
+var _bar: ProgressBar
 
 @onready var label_blue = %LabelBlue
 @onready var label_red = %LabelRed
@@ -10,17 +11,45 @@ const CLASH_BAR_SCENE = preload("res://Systems/Battle/Visuals/ClashBar.tscn")
 func _ready() -> void:
 	visible = false
 
+## shows the strengths of a clash between both fighters
+func show_clash(cue: BattleTimeline.Cue, timeline: BattleTimeline) -> void:
+	var blue_won := BattleMoment.get_team(cue.event.source) == 0
+	var blue := cue.event.source if blue_won else cue.event.target
+	var red := cue.event.target if blue_won else cue.event.source
+	var blue_strength := cue.event.amount if blue_won else cue.event.after
+	var red_strength := cue.event.after if blue_won else cue.event.amount
+	var blue_position := timeline.tracks[blue].get_position(cue.start)
+	var red_position := timeline.tracks[red].get_position(cue.start)
+
+	label_blue.text = "%d" % blue_strength
+	label_red.text = "%d" % red_strength
+	label_blue.position = blue_position + Defines.Visuals.CLASH_STRENGTH_OFFSET * Vector2(-1, 1)
+	label_red.position = red_position + Defines.Visuals.CLASH_STRENGTH_OFFSET
+
+	if not _bar:
+		_bar = CLASH_BAR_SCENE.instantiate()
+		add_child(_bar)
+	var from := blue_position + Vector2(Defines.Visuals.CLASH_BAR_GAP, 0)
+	var to := red_position - Vector2(Defines.Visuals.CLASH_BAR_GAP, 0)
+	_bar.size = Vector2(from.distance_to(to), Defines.Visuals.CLASH_BAR_HEIGHT)
+	_bar.pivot_offset = Vector2(0, Defines.Visuals.CLASH_BAR_HEIGHT / 2.0) # center of its left side
+	_bar.rotation = (to - from).angle()
+	_bar.position = from - _bar.pivot_offset
+	var total := blue_strength + red_strength
+	_bar.value = blue_strength / total if total > 0.0 else 0.5
+
 func start_clash(event: BattleEvent) -> void:
-	var blue_str := event.amount
-	var red_str := event.after
+	var blue_won := BattleMoment.get_team(event.source) == 0
+	var blue_str := event.amount if blue_won else event.after
+	var red_str := event.after if blue_won else event.amount
 
 	# Setup UI
 	label_blue.text = "%d" % blue_str
 	label_red.text = "%d" % red_str
 	visible = true
 	
-	var blue_view := view.fighter_views[event.source]
-	var red_view := view.fighter_views[event.target]
+	var blue_view := view.fighter_views[event.source if blue_won else event.target]
+	var red_view := view.fighter_views[event.target if blue_won else event.source]
 
 	blue_view.play_clashing_animation()
 	red_view.play_clashing_animation()

@@ -56,10 +56,13 @@ const SEPARATOR = Color(0.02, 0.6, 1, 0.6)
 # The times are in seconds when the battle goes at speed 1
 const BATTLE_SPEED = 1.0 # speed that battles start at
 const BATTLE_SPEED_KEYS = [0.0, 0.2, 1.0, 5.0] # speed set by the keys 1 to 4. With 0 each press plays a turn
+const PLAY_TIMELINE = true # false shows battles with the old animations, to compare
 const FIRST_ROW = 315 # height on the screen of the first fighter of each team
 const ROW_GAP = 60 # from each fighter to the next one
+# what stops the fighters, and for how long. Nothing else does
+const CLASH_DURATION = 0.5 # longer than the three times of the run together
+const ULTIMATE_PAUSE = 0.0
 # clashes
-const CLASH_DURATION = 0.5 # how long the battle stops for each clash. Longer than the next three together
 const CLASH_DASH_IN = 0.2 # the winner runs to the loser
 const CLASH_HIT = 0.1 # stays there
 const CLASH_DASH_OUT = 0.1 # and goes back
@@ -73,6 +76,8 @@ const AFTERIMAGE_INTERVAL = 0.03
 const AFTERIMAGE_DURATION = 0.2
 const AFTERIMAGE_COLOR = Color(1, 1, 1, 0.6)
 # attacks
+const PROJECTILE_DURATION = 0.2 # from the caster to the target, no matter how far it is
+const PUSH_DURATION = 0.2 # for pushes, jumps and teleports
 const PROJECTILE_SPEED = 5.0 # the time to reach the target is 1 / this, no matter how far it is
 const HIT_COLOR = Color.RED # tint of a fighter that gets hit
 const HIT_FADE = 0.1 # time to get the tint, and the same again to lose it
