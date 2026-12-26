@@ -1,11 +1,17 @@
-[gd_resource type="Theme" format=3 uid="uid://dnjknafw1w6fu"]
+[gd_resource type="Theme" script_class="GameTheme" format=3 uid="uid://dnjknafw1w6fu"]
 
 [ext_resource type="Texture2D" uid="uid://it2kjmhisjh1" path="res://Assets/Themes/BlueUI/frame.png" id="frame"]
+[ext_resource type="Script" uid="uid://dfm374p5cky6s" path="res://Assets/Themes/GameTheme.gd" id="game_theme"]
 [ext_resource type="Texture2D" uid="uid://vxrr3viyfm5i" path="res://Assets/Themes/BlueUI/inset.png" id="inset"]
 [ext_resource type="Texture2D" uid="uid://dtt1prms74v7a" path="res://Assets/Themes/BlueUI/plate.png" id="plate"]
+[ext_resource type="Script" uid="uid://cjnuvrdwe0jn1" path="res://Assets/Themes/ThemeBox.gd" id="theme_box"]
 
 [sub_resource type="StyleBoxFlat" id="bare"]
 draw_center = false
+
+[sub_resource type="StyleBoxFlat" id="buildings"]
+script = ExtResource("theme_box")
+background = &"BUILDINGS_BACKGROUND"
 
 [sub_resource type="StyleBoxTexture" id="button_disabled"]
 content_margin_left = 8.0
@@ -29,11 +35,12 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.26, 0.84, 1, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
+script = ExtResource("theme_box")
+border = &"BUTTON_FOCUS"
 
 [sub_resource type="StyleBoxTexture" id="button_hover"]
 content_margin_left = 8.0
@@ -85,25 +92,32 @@ expand_margin_bottom = 7.0
 [sub_resource type="StyleBoxFlat" id="grabber"]
 content_margin_left = 4.0
 content_margin_right = 4.0
-bg_color = Color(0.02, 0.6, 1, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
+script = ExtResource("theme_box")
+background = &"SCROLLBAR"
 
 [sub_resource type="StyleBoxFlat" id="track"]
 content_margin_left = 4.0
 content_margin_right = 4.0
-bg_color = Color(0, 0.08, 0.17, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
+script = ExtResource("theme_box")
+background = &"SCROLLBAR_TRACK"
 
 [sub_resource type="StyleBoxFlat" id="line"]
 content_margin_top = 1.0
 content_margin_bottom = 1.0
-bg_color = Color(0.02, 0.6, 1, 0.6)
+script = ExtResource("theme_box")
+background = &"SEPARATOR"
+
+[sub_resource type="StyleBoxFlat" id="highlight"]
+script = ExtResource("theme_box")
+background = &"MENU_HIGHLIGHT"
 
 [sub_resource type="StyleBoxTexture" id="inset"]
 content_margin_left = 10.0
@@ -132,11 +146,20 @@ expand_margin_right = 5.0
 expand_margin_bottom = 7.0
 
 [sub_resource type="StyleBoxFlat" id="legacy"]
-bg_color = Color(0.1, 0.1, 0.1, 0.6)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
+script = ExtResource("theme_box")
+background = &"PLAIN_PANEL_BACKGROUND"
+
+[sub_resource type="StyleBoxFlat" id="screen"]
+script = ExtResource("theme_box")
+background = &"SCREEN_BACKGROUND"
+
+[sub_resource type="StyleBoxFlat" id="shade"]
+script = ExtResource("theme_box")
+background = &"SKILL_POOLS_SHADE"
 
 [sub_resource type="StyleBoxTexture" id="tile_disabled"]
 content_margin_left = 12.0
@@ -209,6 +232,8 @@ BareButton/styles/hover = SubResource("bare")
 BareButton/styles/hover_pressed = SubResource("bare")
 BareButton/styles/normal = SubResource("bare")
 BareButton/styles/pressed = SubResource("bare")
+BuildingsPanel/base_type = &"Panel"
+BuildingsPanel/styles/panel = SubResource("buildings")
 Button/colors/font_color = Color(0.92, 0.96, 1, 1)
 Button/colors/font_disabled_color = Color(0.55, 0.6, 0.68, 1)
 Button/colors/font_focus_color = Color(1, 1, 1, 1)
@@ -220,11 +245,19 @@ Button/styles/hover = SubResource("button_hover")
 Button/styles/hover_pressed = SubResource("button_pressed")
 Button/styles/normal = SubResource("button")
 Button/styles/pressed = SubResource("button_pressed")
+DescriptionLabel/base_type = &"Label"
+DescriptionLabel/colors/font_color = Color(0.8, 0.8, 0.8, 1)
+DetailText/base_type = &"RichTextLabel"
+DetailText/colors/default_color = Color(0.7, 0.7, 0.7, 1)
 HScrollBar/styles/grabber = SubResource("grabber")
 HScrollBar/styles/grabber_highlight = SubResource("grabber")
 HScrollBar/styles/grabber_pressed = SubResource("grabber")
 HScrollBar/styles/scroll = SubResource("track")
 HSeparator/styles/separator = SubResource("line")
+HighlightPanel/base_type = &"Panel"
+HighlightPanel/styles/panel = SubResource("highlight")
+HintLabel/base_type = &"Label"
+HintLabel/colors/font_color = Color(0.6, 0.6, 0.6, 1)
 InsetPanel/base_type = &"PanelContainer"
 InsetPanel/styles/panel = SubResource("inset")
 Label/colors/font_color = Color(0.92, 0.96, 1, 1)
@@ -233,7 +266,17 @@ PanelContainer/styles/panel = SubResource("frame")
 PlainPanel/base_type = &"PanelContainer"
 PlainPanel/styles/panel = SubResource("legacy")
 PopupPanel/styles/panel = SubResource("frame")
+PressureLabel/base_type = &"Label"
+PressureLabel/colors/font_color = Color(0, 0.8, 1, 1)
+ResultsLabel/base_type = &"Label"
+ResultsLabel/colors/font_color = Color(1, 0.8, 0, 1)
+ScreenPanel/base_type = &"Panel"
+ScreenPanel/styles/panel = SubResource("screen")
 ScrollContainer/styles/panel = SubResource("inset")
+ShadePanel/base_type = &"Panel"
+ShadePanel/styles/panel = SubResource("shade")
+SkillNameLabel/base_type = &"Label"
+SkillNameLabel/colors/font_color = Color(0.904, 0.9017, 0.7943, 1)
 TileButton/base_type = &"Button"
 TileButton/styles/disabled = SubResource("tile_disabled")
 TileButton/styles/hover = SubResource("tile_hover")
@@ -249,3 +292,26 @@ VScrollBar/styles/grabber = SubResource("grabber")
 VScrollBar/styles/grabber_highlight = SubResource("grabber")
 VScrollBar/styles/grabber_pressed = SubResource("grabber")
 VScrollBar/styles/scroll = SubResource("track")
+script = ExtResource("game_theme")
+colors = Dictionary[String, StringName]({
+"Button/colors/font_color": &"TEXT",
+"Button/colors/font_disabled_color": &"TEXT_DISABLED",
+"Button/colors/font_focus_color": &"TEXT_BRIGHT",
+"Button/colors/font_hover_color": &"TEXT_BRIGHT",
+"Button/colors/font_pressed_color": &"TEXT_TITLE",
+"Button/styles/disabled:modulate_color": &"BUTTON_DISABLED",
+"Button/styles/hover:modulate_color": &"BUTTON_HOVER",
+"Button/styles/pressed:modulate_color": &"BUTTON_PRESSED",
+"DescriptionLabel/colors/font_color": &"BUILDINGS_DESCRIPTION",
+"DetailText/colors/default_color": &"TEXT_DETAIL",
+"HintLabel/colors/font_color": &"TEXT_HINT",
+"Label/colors/font_color": &"TEXT",
+"PressureLabel/colors/font_color": &"BUILDINGS_PRESSURE",
+"ResultsLabel/colors/font_color": &"BUILDINGS_RESULTS",
+"SkillNameLabel/colors/font_color": &"SKILL_NAME",
+"TileButton/styles/disabled:modulate_color": &"BUTTON_DISABLED",
+"TileButton/styles/hover:modulate_color": &"BUTTON_HOVER",
+"TileButton/styles/pressed:modulate_color": &"TILE_PRESSED",
+"TitleLabel/colors/font_color": &"TEXT_TITLE",
+"TitleLabel/colors/font_outline_color": &"TEXT_TITLE_OUTLINE"
+})

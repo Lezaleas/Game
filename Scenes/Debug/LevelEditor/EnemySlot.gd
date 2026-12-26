@@ -36,30 +36,7 @@ func get_info_text(data: EnemyData) -> String:
 	
 	var role_str = Defines.ENEMY_ROLES.keys()[data.role]
 	
-	var path = data.resource_path
-	var stage_idx = 0
-	if path.find("Stage") != -1:
-		var stage_str = path.get_base_dir().get_file().replace("Stage", "")
-		if stage_str.is_valid_int():
-			stage_idx = stage_str.to_int()
-			
-	var mult = pow(2.0, stage_idx)
-	var profs = []
-	for i in range(4):
-		var base_val = data.attributes_base[i] / mult
-		var rounded = round(base_val)
-		if rounded <= 5: profs.append(1)
-		elif rounded <= 7: profs.append(2)
-		elif rounded <= 10: profs.append(3)
-		elif rounded <= 14: profs.append(4)
-		else: profs.append(5)
-		
-	var colors = ["red", "lightblue", "green", "yellow"]
-	var stats_str = ""
-	for i in range(4):
-		stats_str += "[color=%s]%d[/color]" % [colors[i], profs[i]]
-		
-	return "[center]%s %s[/center]" % [role_str, stats_str]
+	return "[center]%s %s[/center]" % [role_str, EnemyGrades.get_text(EnemyGrades.get_grades(data))]
 
 func _on_mouse_entered() -> void:
 	if enemy_data:
@@ -82,8 +59,8 @@ func _get_drag_data(at_position: Vector2) -> Variant:
 	var preview = TextureRect.new()
 	preview.texture = enemy_data.icon
 	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	preview.custom_minimum_size = Vector2(64, 64)
-	preview.modulate.a = 0.5
+	preview.custom_minimum_size = Defines.Visuals.DRAG_SIZE
+	preview.modulate.a = Defines.Visuals.DRAG_ALPHA
 	set_drag_preview(preview)
 	
 	# Clear out the slot since we are dragging it away

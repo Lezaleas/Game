@@ -21,13 +21,13 @@ func refresh() -> void:
 	var equipped_items := get_equipped_items()
 	
 	# Update Hero Panels
-	for i in range(min(RunManager.heroes.size(), 4)):
+	for i in range(min(RunManager.heroes.size(), hero_panels.size())):
 		hero_panels[i].hero = RunManager.heroes[i]
 		hero_panels[i].update()
 	
 	# Filter inventory to skip equipped items
 	var available_equipment = RunManager.equipment.filter(func(e): return e not in equipped_items)
-	inventory_grid.populate(available_equipment, 16)
+	inventory_grid.populate(available_equipment, Defines.INVENTORY_SLOTS)
 
 func get_equipped_items() -> Array[EquipmentState]:
 	var result: Array[EquipmentState] = []

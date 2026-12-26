@@ -3,10 +3,9 @@
 [ext_resource type="Script" uid="uid://bo1tmsidf3hfl" path="res://Systems/Run/Visuals/SkillSelection/SkillIcon.gd" id="1_vu1mm"]
 [ext_resource type="SpriteFrames" uid="uid://cqb5710humle3" path="res://Assets/Sprite_frames/Stage1/Airdramon.tres" id="2_j5vj2"]
 [ext_resource type="PackedScene" uid="uid://cx55o3f4i4oja" path="res://Scenes/Panel.tscn" id="3_j5vj2"]
+[ext_resource type="Script" uid="uid://cjnuvrdwe0jn1" path="res://Assets/Themes/ThemeBox.gd" id="theme_box"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_03e2s"]
-bg_color = Color(0, 0.1, 0.22, 1)
-border_color = Color(0.02, 0.45, 0.75, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
@@ -16,6 +15,9 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 shadow_size = 2
+script = ExtResource("theme_box")
+background = &"SKILL_BACKGROUND"
+border = &"SKILL_BORDER"
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1naqv"]
 draw_center = false
@@ -23,16 +25,15 @@ border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.9329882, 0.8148947, 0.28781402, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 shadow_size = 2
+script = ExtResource("theme_box")
+border = &"SKILL_FAVORITE_BORDER"
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_iuvwu"]
-bg_color = Color(0.1, 0.5, 0.82, 1)
-border_color = Color(0.55, 0.95, 1, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
@@ -42,6 +43,9 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 shadow_size = 2
+script = ExtResource("theme_box")
+background = &"SKILL_PICKED_BACKGROUND"
+border = &"SKILL_PICKED_BORDER"
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j5vj2"]
 content_margin_left = 0.0
@@ -131,7 +135,7 @@ theme_override_constants/margin_bottom = 2
 
 [node name="SkillNameLabel" type="Label" parent="."]
 unique_name_in_owner = true
-modulate = Color(0.98262495, 0.9392948, 0.7942943, 1)
+theme_type_variation = &"SkillNameLabel"
 texture_filter = 1
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 0

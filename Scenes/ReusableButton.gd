@@ -3,7 +3,7 @@ class_name ReusableButton
 
 @export var item_id: ButtonHandler.ITEM_IDS
 @export var tooltip_data: Dictionary
-@onready var highlight: ColorRect = $Highlight
+@onready var highlight: Panel = $Highlight
 
 func _ready():
 	focus_entered.connect(_on_focus_entered)

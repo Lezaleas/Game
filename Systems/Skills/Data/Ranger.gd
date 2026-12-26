@@ -4,7 +4,7 @@ class_name Ranger
 # Ranger: the lower your stamina is, gain magic%
 
 func SelfAttack(command: CmdAttack) -> CmdAttack:
-	var missing_stamina = 100 - owner.stamina
+	var missing_stamina = Defines.MAX_STAMINA - owner.stamina
 	var bonus_mult = missing_stamina * power
 	
 	if bonus_mult > 0:

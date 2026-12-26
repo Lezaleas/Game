@@ -1,6 +1,6 @@
 extends Node2D
 
-var speed = 5.0 # Speed factor. Higher means the projectile reaches the destination faster.
+var speed = Defines.Visuals.PROJECTILE_SPEED # Speed factor. Higher means the projectile reaches the destination faster.
 var adjusted_speed := false
 var target_node: Node2D
 var callback: Callable

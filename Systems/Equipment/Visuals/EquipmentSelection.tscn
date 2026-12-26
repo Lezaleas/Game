@@ -14,14 +14,14 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_ut6lr")
 
-[node name="ColorRect" type="ColorRect" parent="." unique_id=1539921598]
+[node name="Background" type="Panel" parent="." unique_id=1539921598]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.07, 0.13, 1)
+theme_type_variation = &"ScreenPanel"
 
 [node name="MainLayout" type="VBoxContainer" parent="." unique_id=1071038699]
 layout_mode = 1
@@ -129,7 +129,7 @@ offset_right = -10.0
 offset_bottom = -10.0
 grow_horizontal = 0
 grow_vertical = 0
-theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
+theme_type_variation = &"HintLabel"
 theme_override_font_sizes/font_size = 13
 text = "Right-click an item to discard it"
 horizontal_alignment = 2

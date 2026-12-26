@@ -29,7 +29,6 @@ layout_mode = 2
 horizontal_alignment = 1
 autowrap_mode = 2
 theme_override_constants/outline_size = 4
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 
 [node name="SkillsLabel" type="RichTextLabel" parent="VBoxContainer"]
 layout_mode = 2
@@ -37,5 +36,5 @@ bbcode_enabled = true
 fit_content = true
 scroll_active = false
 autowrap_mode = 2
-theme_override_colors/default_color = Color(0.7, 0.7, 0.7, 1)
+theme_type_variation = &"DetailText"
 theme_override_font_sizes/normal_font_size = 11

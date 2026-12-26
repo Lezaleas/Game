@@ -1,20 +1,12 @@
 extends Node
 
-const MAGIC = preload("res://Assets/Sfx/Ice4.ogg")
-const DAMAGED = preload("res://Assets/Sfx/damaged.wav")
-
 @onready var players = get_children()
 
 func play_sound(sound_name: String) -> void:
-	var stream: AudioStream
-	match sound_name:
-		"magic":
-			stream = MAGIC
-		"damaged":
-			stream = DAMAGED
-		_:
-			push_warning("AudioBus: Unknown sound name '%s'" % sound_name)
-			return
+	var stream: AudioStream = Defines.Visuals.SOUNDS.get(sound_name)
+	if not stream:
+		push_warning("AudioBus: Unknown sound name '%s'" % sound_name)
+		return
 
 	# Find a free player
 	for player in players:

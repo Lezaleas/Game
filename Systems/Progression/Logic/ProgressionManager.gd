@@ -172,7 +172,7 @@ func produce_items() -> Array[String]:
 		var item = generate_item_via_pipeline(building, global_mods)
 		RunManager.equipment.append(item)
 		var tags_str = ""
-		for tag_id in range(8):
+		for tag_id in range(Defines.PROG_TAG.size()):
 			tags_str += str(last_calculated_tags.get(tag_id, 0.0)) + ","
 		var skill_name = item.skill.skill_name if item.skill else "None"
 		var result = "%s produced: %s (Weight: %s, Skill: %s) [%s]" % [building.building_name, item.display_name, str(item.weight), skill_name, tags_str]

@@ -12,10 +12,9 @@ class_name EnemyTemplate
 @export var id_3: String
 
 ## defines the power level for each attribute
-## the list holds how much to multiply the base stage level power for
+## Defines.ENEMY_ATTRIBUTE_MULT holds how much to multiply the base stage level power for, and
+## Defines.ENEMY_STAGE_POWER the power of each stage
 ## so for example a stage 2 enemy with low spi attribute would have 40 * 0.7 spirit
-const STAGE_BASE_POWER = [10,20,40,80]
-const ATTRIBUTE_MULTIPLIER = [0.5,0.7,1,1.4,2.0]
 @export var attribute_pow: Defines.ENEMY_ATTRIBUTE = Defines.ENEMY_ATTRIBUTE.Medium
 @export var attribute_spi: Defines.ENEMY_ATTRIBUTE = Defines.ENEMY_ATTRIBUTE.Medium
 @export var attribute_wis: Defines.ENEMY_ATTRIBUTE = Defines.ENEMY_ATTRIBUTE.Medium

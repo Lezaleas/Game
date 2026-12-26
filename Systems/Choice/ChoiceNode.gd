@@ -14,4 +14,4 @@ var tags : Array[String] = []
 
 var data := {}
 
-var texture: = preload("res://Assets/Sprites/Common/ElementalIcons/White.tres")
+var texture: = Defines.Visuals.CHOICE_ICON

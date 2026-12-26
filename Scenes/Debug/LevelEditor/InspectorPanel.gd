@@ -38,7 +38,7 @@ func display(enemy_data: EnemyData) -> void:
 			var desc_lbl = Label.new()
 			desc_lbl.text = skill.description
 			desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			desc_lbl.add_theme_color_override("font_color", Color(0.7, 0.7, 0.7))
+			desc_lbl.add_theme_color_override("font_color", Defines.Visuals.TEXT_DETAIL)
 			
 			skills_list.add_child(skill_lbl)
 			skills_list.add_child(desc_lbl)

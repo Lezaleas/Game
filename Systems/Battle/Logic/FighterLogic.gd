@@ -11,7 +11,7 @@ func walk_forward(fighter: FighterState) -> void:
 	distance = cmd_walk.distance
 	#endregion
 	if fighter.buffs.get_buff_state(Defines.BUFF.Freeze):
-		distance /= 2
+		distance /= Defines.FREEZE_SLOW
 	fighter.position_x += distance
 
 func process_turn(fighter: FighterState) -> void:

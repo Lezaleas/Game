@@ -34,7 +34,7 @@ func _on_level_hovered(data: LevelData) -> void:
 func _on_level_selected(data: LevelData) -> void:
 	Situation.level_data = data
 	Situation.player_team_data = RunManager.heroes
-	get_tree().change_scene_to_file("res://Systems/Battle/Logic/BattleInstance.tscn")
+	get_tree().change_scene_to_file(Defines.BATTLE_SCENE)
 
 func _on_randomize_rewards_pressed() -> void:
 	ProgressionManager.produce_items()
@@ -68,7 +68,7 @@ func _on_increase_quality_pressed() -> void:
 	var count = 0
 	for building in RunManager.buildings:
 		if building:
-			building.quality += 1.0
+			building.quality += Defines.BUILDING_QUALITY_UP
 			print("Increased quality of %s to %f" % [building.building_name, building.quality])
 			count += 1
 	

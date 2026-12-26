@@ -10,9 +10,9 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="Shade" type="Panel" parent="."]
 layout_mode = 2
-color = Color(0, 0, 0, 0.8)
+theme_type_variation = &"ShadePanel"
 
 [node name="CenterContainer" type="CenterContainer" parent="."]
 layout_mode = 2

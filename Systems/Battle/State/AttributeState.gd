@@ -4,9 +4,9 @@ class_name AttributeState
 var id: int
 var parent: FighterState
 
-var base: float = 10
+var base: float = Defines.ATTRIBUTE_STARTING
 var mult: float = 1
-var current: float = 10
+var current: float = Defines.ATTRIBUTE_STARTING
 var up_to_date: float = false
 
 ## updates the attribute current value

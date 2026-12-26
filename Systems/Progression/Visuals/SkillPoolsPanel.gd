@@ -24,7 +24,7 @@ func refresh() -> void:
 		
 		var title = Label.new()
 		title.text = "--- " + Defines.PROG_TAG.keys()[tag_id] + " ---"
-		title.add_theme_color_override("font_color", Color(1.0, 0.8, 0.2))
+		title.add_theme_color_override("font_color", Defines.Visuals.SKILL_POOLS_TITLE)
 		cat_box.add_child(title)
 		
 		var skills_box = HFlowContainer.new()
@@ -33,7 +33,7 @@ func refresh() -> void:
 		if pool.is_empty():
 			var empty_lbl = Label.new()
 			empty_lbl.text = "No skills"
-			empty_lbl.add_theme_color_override("font_color", Color(0.5, 0.5, 0.5))
+			empty_lbl.add_theme_color_override("font_color", Defines.Visuals.SKILL_POOLS_EMPTY)
 			skills_box.add_child(empty_lbl)
 		else:
 			for skill in pool:

@@ -29,7 +29,7 @@ func populate(items: Array[EquipmentState], fixed_size: int = -1) -> void:
 			item = items[i]
 		
 		# If it's a "hero slot" grid, assign type restriction
-		if fixed_size == 4:
+		if fixed_size == Defines.EQUIP_TYPE.size():
 			slot.equip_type_restriction = i # 0: Weapon, 1: Helmet, 2: Armor, 3: Accessory
 
 		slot.set_equipment(item)

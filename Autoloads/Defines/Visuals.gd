@@ -1,0 +1,139 @@
+extends RefCounted
+## How the game looks, moves and sounds. Use these constants as Defines.Visuals.NAME
+##
+## To change a color of the theme, change it here and run the game. The theme and the panel scenes ask
+## for the colors by name (see ThemeBox.gd and GameTheme.gd in Assets/Themes), so if you rename one,
+## rename it there too
+
+# ----------------------------
+# Theme
+# ----------------------------
+const SCREEN_BACKGROUND = Color(0.02, 0.07, 0.13) # behind everything
+# big panels
+const PANEL_BACKGROUND = Color(0, 0.25882354, 0.45490196) # also inside small panels, buttons and bars
+const PANEL_BORDER = Color(0.012920001, 0.6507289, 1) # line that glows around the background
+const PANEL_BORDER_EDGE = Color(0, 0.12582114, 0.24165773) # dark line around the one that glows
+const PANEL_FRAME = Color(0.39215687, 0.43137255, 0.50980395, 0.45490196) # metal frame around both
+const PANEL_FRAME_SHINE = Color(0.5418828, 0.59422946, 0.6989228) # corners of the frame and line under it
+# small panels and buttons. Bars and portraits have the same borders
+const SMALL_PANEL_BORDER = Color(0.018783314, 0.59601384, 0.9999861)
+const SMALL_PANEL_BORDER_EDGE = Color(0, 0.1764706, 0.37254903)
+# sunken panels: lists, tooltips and the space for the bars
+const INSET_BACKGROUND = Color(0, 0.235, 0.43)
+const INSET_BORDER = Color(0.014161607, 0.20548022, 0.35441586)
+# panels without the blue style
+const PLAIN_PANEL_BACKGROUND = Color(0.1, 0.1, 0.1, 0.6)
+# bars
+const BAR_BORDER = Color(8.1822276e-07, 0.28475982, 0.5725693) # around the empty bar
+const BAR_FILL_EDGE = Color(0.61339027, 0.61339027, 0.61339027) # around the filled part
+const BAR_FILL_TIP = Color(0.25882354, 0.8352941, 1) # where the filled part ends
+const BAR_RADIUS = 6 # of the corners
+const BAR_SMALL_RADIUS = 8
+const BAR_DRAW_SCALE = 2.0 # some bars are drawn this many times bigger and then shrunk, to look sharper
+# text
+const TEXT = Color(0.92, 0.96, 1)
+const TEXT_BRIGHT = Color(1, 1, 1) # buttons under the mouse or with the focus
+const TEXT_DISABLED = Color(0.55, 0.6, 0.68)
+const TEXT_TITLE = Color(1, 0.9, 0.55) # also buttons while pressed
+const TEXT_TITLE_OUTLINE = Color(0, 0.08, 0.17)
+const TEXT_HINT = Color(0.6, 0.6, 0.6)
+const TEXT_DETAIL = Color(0.7, 0.7, 0.7)
+# tints that buttons get. Above 1 they get brighter
+const BUTTON_HOVER = Color(1.3, 1.3, 1.3)
+const BUTTON_PRESSED = Color(0.7, 0.75, 0.8)
+const BUTTON_DISABLED = Color(0.45, 0.45, 0.5)
+const TILE_PRESSED = Color(0.75, 0.8, 0.85) # buttons as big as a panel
+const BUTTON_FOCUS = Color(0.26, 0.84, 1) # border of the button with the focus
+const MENU_HIGHLIGHT = Color(1, 1, 1, 0.1764706) # over the button of the bottom menu with the focus
+# others
+const SCROLLBAR = Color(0.02, 0.6, 1)
+const SCROLLBAR_TRACK = Color(0, 0.08, 0.17)
+const SEPARATOR = Color(0.02, 0.6, 1, 0.6)
+
+# ----------------------------
+# Battle
+# ----------------------------
+# The times are in seconds when the battle goes at speed 1
+const BATTLE_SPEED = 1.0 # speed that battles start at
+const BATTLE_SPEED_KEYS = [0.0, 0.2, 1.0, 5.0] # speed set by the keys 1 to 4. With 0 each press plays a turn
+const FIRST_ROW = 315 # height on the screen of the first fighter of each team
+const ROW_GAP = 60 # from each fighter to the next one
+# clashes
+const CLASH_DURATION = 0.5 # how long the battle stops for each clash. Longer than the next three together
+const CLASH_DASH_IN = 0.2 # the winner runs to the loser
+const CLASH_HIT = 0.1 # stays there
+const CLASH_DASH_OUT = 0.1 # and goes back
+const CLASH_INFO_DURATION = 0.3 # how long the strengths and the bar are shown, at any battle speed
+const CLASH_STRENGTH_OFFSET = Vector2(200, -20) # from each fighter to its strength, away from the other one
+const CLASH_BAR_GAP = 20 # from the bar to each fighter
+const CLASH_BAR_HEIGHT = 10
+const CLASH_BAR_BLUE = Color(0, 0, 0.8)
+const CLASH_BAR_RED = Color(0.8, 0, 0)
+const AFTERIMAGE_INTERVAL = 0.03
+const AFTERIMAGE_DURATION = 0.2
+const AFTERIMAGE_COLOR = Color(1, 1, 1, 0.6)
+# attacks
+const PROJECTILE_SPEED = 5.0 # the time to reach the target is 1 / this, no matter how far it is
+const HIT_COLOR = Color.RED # tint of a fighter that gets hit
+const HIT_FADE = 0.1 # time to get the tint, and the same again to lose it
+# name shown when an ultimate is cast
+const ULTIMATE_COLOR = Color(1, 0.87, 0.45)
+const ULTIMATE_OUTLINE_COLOR = Color.BLACK
+const ULTIMATE_OUTLINE = 8
+const ULTIMATE_FONT_SIZE = 30
+const ULTIMATE_LAYER = 10 # over the fighters
+const ULTIMATE_HEIGHT = 80.0 # over its fighter
+const ULTIMATE_RISE = 70.0 # how much it goes up until it fades
+const ULTIMATE_DURATION = 1.2
+# panel of each fighter
+const STAT_BAR_MAX = 40.0 # attribute that fills a bar
+const MANA_ACTIVE = Color(1, 0.87, 0.45) # text of the mana skills when it's the turn of the fighter
+const MANA_WAITING = Color(0.62, 0.72, 0.82)
+
+# ----------------------------
+# Screens
+# ----------------------------
+# pictures under the mouse while dragging something
+const DRAG_SIZE = Vector2(64, 64)
+const DRAG_ALPHA = 0.5
+# skills
+const SKILL_GAP = 14 # between the skills of the same cell
+const SKILL_BACKGROUND = Color(0, 0.1, 0.22)
+const SKILL_BORDER = Color(0.02, 0.45, 0.75)
+const SKILL_PICKED_BACKGROUND = Color(0.1, 0.5, 0.82)
+const SKILL_PICKED_BORDER = Color(0.55, 0.95, 1)
+const SKILL_FAVORITE_BORDER = Color(0.9329882, 0.8148947, 0.28781402)
+const SKILL_NAME = Color(0.904, 0.9017, 0.7943)
+# equipment
+const ITEM_SELECTED = Color(1.5, 1.5, 1.0) # tint
+const ITEM_ICON = preload("res://Assets/Sprites/Common/ElementalIcons/Grey.tres") # items that don't set one
+const EQUIP_ICONS = [ # by EQUIP_TYPE
+	preload("res://Assets/Sprites/Common/ElementalIcons/Red.tres"),
+	preload("res://Assets/Sprites/Common/ElementalIcons/Blue.tres"),
+	preload("res://Assets/Sprites/Common/ElementalIcons/Green.tres"),
+	preload("res://Assets/Sprites/Common/ElementalIcons/Yellow.tres")]
+# events
+const CHOICE_ICON = preload("res://Assets/Sprites/Common/ElementalIcons/White.tres")
+# buildings
+const BUILDINGS_BACKGROUND = Color(0.1, 0.1, 0.12, 0.95)
+const BUILDINGS_PRESSURE = Color(0, 0.8, 1)
+const BUILDINGS_RESULTS = Color(1, 0.8, 0)
+const BUILDINGS_DESCRIPTION = Color(0.8, 0.8, 0.8)
+const VILLAGER_SELECTED = Color(1.5, 1.5, 1.5) # tint
+const VILLAGER_TAGS = Color.AQUAMARINE
+const SKILL_POOLS_SHADE = Color(0, 0, 0, 0.8) # over the screen behind the list
+const SKILL_POOLS_TITLE = Color(1.0, 0.8, 0.2)
+const SKILL_POOLS_EMPTY = Color(0.5, 0.5, 0.5)
+# level editor and debug text
+const EDITOR_MARGIN = 5
+const EDITOR_ENEMY_GAP = Vector2i(25, 15)
+const EDITOR_LEVEL_GAP = 10
+const ATTRIBUTE_COLORS = [Color.RED, Color.LIGHT_BLUE, Color.GREEN, Color.YELLOW] # by Defines.MAIN_ATTRIBUTES
+const DEBUG_TEXT_POSITION = Vector2(10, 10)
+
+# ----------------------------
+# Sounds
+# ----------------------------
+const SOUNDS = {
+	"magic": preload("res://Assets/Sfx/Ice4.ogg"),
+	"damaged": preload("res://Assets/Sfx/damaged.wav")}

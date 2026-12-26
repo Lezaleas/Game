@@ -13,7 +13,7 @@ func _ready():
 	Situation.attack_handler = %AttackHandler
 	Situation.mana_handler = %ManaHandler
 	Situation.battle.battle_type = Situation.level_data.battle_type
-	turn_timer.set_game_speed(1.0)
+	turn_timer.set_game_speed(Defines.Visuals.BATTLE_SPEED)
 	
 	if not Situation.level_data.player_team:
 		Situation.level_data.player_team = RunManager.heroes
@@ -21,17 +21,11 @@ func _ready():
 	# Load informaiton from the run heroes and apply them to the in combat fighters
 	for x in range(Situation.player_team_data.size()):
 		Utils.HeroToFighter(Situation.level_data.player_team[x], Situation.fighters[x])
-	for x in range(4, 8):
-		match x:
-			4:
-				Utils.EnemyToFighter(Situation.level_data.enemy0, Situation.fighters[x])
-			5:
-				Utils.EnemyToFighter(Situation.level_data.enemy1, Situation.fighters[x])
-			6:
-				Utils.EnemyToFighter(Situation.level_data.enemy2, Situation.fighters[x])
-			7:
-				Utils.EnemyToFighter(Situation.level_data.enemy3, Situation.fighters[x])
-	
+	var level: = Situation.level_data
+	var enemies: = [level.enemy0, level.enemy1, level.enemy2, level.enemy3]
+	for x in range(enemies.size()):
+		Utils.EnemyToFighter(enemies[x], Situation.teams[1].fighters[x])
+
 	# Load skills from intermission data
 	for fighter in Situation.fighters:
 		if fighter.skills:
@@ -43,7 +37,7 @@ func _ready():
 	Log.entry("BattleInstance Ready. Initial logic state created.")
 	EventBus.emit("battle_started")
 
-func on_1_released(): turn_timer.set_game_speed(0.0)
-func on_2_released(): turn_timer.set_game_speed(0.2)
-func on_3_released(): turn_timer.set_game_speed(1.0)
-func on_4_released(): turn_timer.set_game_speed(5.0)
+func on_1_released(): turn_timer.set_game_speed(Defines.Visuals.BATTLE_SPEED_KEYS[0])
+func on_2_released(): turn_timer.set_game_speed(Defines.Visuals.BATTLE_SPEED_KEYS[1])
+func on_3_released(): turn_timer.set_game_speed(Defines.Visuals.BATTLE_SPEED_KEYS[2])
+func on_4_released(): turn_timer.set_game_speed(Defines.Visuals.BATTLE_SPEED_KEYS[3])

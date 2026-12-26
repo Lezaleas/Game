@@ -6,7 +6,7 @@ class_name Critter
 
 @export var id: String
 @export var skills: Array[Skill] = [null,null,null,null] # one per slot, empty slots are null
-@export var attributes: = [0,0,0,0, 1,1,1,1,1,1,1,]
+@export var attributes: = Defines.CRITTER_ATTRIBUTES
 @export var sprite: SpriteFrames
 
 ## returns the creature the player gets by catching an enemy
@@ -15,8 +15,9 @@ static func from_enemy(enemy: EnemyData) -> Critter:
 	critter.id = enemy.id
 	critter.skills = enemy.skills.duplicate()
 	critter.sprite = enemy.sprite
-	for x in range(4): # hardcoded stats size
-		critter.attributes[x] = enemy.attributes_base[x] / 2
+	critter.attributes = Defines.CRITTER_ATTRIBUTES.duplicate()
+	for x in Defines.MAIN_ATTRIBUTES:
+		critter.attributes[x] = enemy.attributes_base[x] / Defines.CRITTER_WEAKENING
 	return critter
 
 ## returns the skill on a slot, or null if the creature has none there

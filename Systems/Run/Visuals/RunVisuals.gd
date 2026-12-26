@@ -15,7 +15,8 @@ extends Node2D
 ]
 
 func _ready() -> void:
-	pass
+	RenderingServer.set_default_clear_color(Defines.Visuals.SCREEN_BACKGROUND)
+	add_child(ThemePainter.new())
 
 func hide_all_screens() -> void:
 	for screen in all_screens:

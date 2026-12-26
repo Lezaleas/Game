@@ -2,7 +2,7 @@ extends Resource
 class_name LevelData
 
 @export var id: String = "Level"
-@export_range(0, 3) var stage: int = 0 # sets how fast mana decays
+@export_range(0, Defines.NUMBER_OF_STAGES - 1) var stage: int = 0 # sets how fast mana decays
 @export var enemy0: EnemyData
 @export var enemy1: EnemyData
 @export var enemy2: EnemyData
@@ -17,7 +17,7 @@ func _to_string() -> String:
 	return "LevelData: %s" % ", ".join(ids)
 
 func array_to_enemies(enemies: Array[EnemyData]) -> void:
-	assert(enemies.size() == 4, "array_to_enemies requires exactly 4 enemies")
+	assert(enemies.size() == Defines.TEAM_SIZE, "array_to_enemies requires a full team of enemies")
 	enemy0 = enemies[0]
 	enemy1 = enemies[1]
 	enemy2 = enemies[2]

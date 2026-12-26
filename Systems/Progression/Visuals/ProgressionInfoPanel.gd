@@ -39,7 +39,7 @@ func show_villager_info(villager: Villager) -> void:
 	
 	var tags_header = Label.new()
 	tags_header.text = "\nTags:"
-	tags_header.modulate = Color.AQUAMARINE
+	tags_header.modulate = Defines.Visuals.VILLAGER_TAGS
 	details_vbox.add_child(tags_header)
 	
 	for tag in villager.tags:

@@ -22,7 +22,7 @@ func setup(p_villager: Villager) -> void:
 
 func _get_drag_data(_at_position: Vector2) -> Variant:
 	var preview = self.duplicate()
-	preview.modulate.a = 0.5
+	preview.modulate.a = Defines.Visuals.DRAG_ALPHA
 	set_drag_preview(preview)
 	
 	# Return the villager object as drag data
@@ -52,9 +52,9 @@ func _gui_input(event: InputEvent) -> void:
 func set_selected(p_selected: bool) -> void:
 	selected = p_selected
 	if selected:
-		modulate = Color(1.5, 1.5, 1.5) # Slight highlight
+		modulate = Defines.Visuals.VILLAGER_SELECTED
 	else:
-		modulate = Color(1, 1, 1)
+		modulate = Color.WHITE
 
 func _on_mouse_entered() -> void:
 	EventBus.emit("progression_hover", villager)

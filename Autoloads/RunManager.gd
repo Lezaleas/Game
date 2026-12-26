@@ -31,23 +31,7 @@ var skill_pool: SkillPool
 }
 
 func _ready() -> void:
-	equipment = [
-	load("res://Systems/Equipment/Data/Sword_1.tres").duplicate(true),
-	load("res://Systems/Equipment/Data/Sword_2.tres").duplicate(true),
-	load("res://Systems/Equipment/Data/Sword_3.tres").duplicate(true),
-	load("res://Systems/Equipment/Data/Sword_4.tres").duplicate(true),
-	load("res://Systems/Equipment/Data/Staff_1.tres").duplicate(true),
-	load("res://Systems/Equipment/Data/Staff_2.tres").duplicate(true),
-	load("res://Systems/Equipment/Data/Staff_3.tres").duplicate(true),
-	load("res://Systems/Equipment/Data/Staff_4.tres").duplicate(true),
-	load("res://Systems/Equipment/Data/Armor_1.tres").duplicate(true),
-	load("res://Systems/Equipment/Data/Armor_2.tres").duplicate(true),
-	load("res://Systems/Equipment/Data/Armor_3.tres").duplicate(true),
-	load("res://Systems/Equipment/Data/Armor_4.tres").duplicate(true),
-	load("res://Systems/Equipment/Data/Boots_1.tres").duplicate(true),
-	load("res://Systems/Equipment/Data/Boots_2.tres").duplicate(true),
-	load("res://Systems/Equipment/Data/Boots_3.tres").duplicate(true),
-	load("res://Systems/Equipment/Data/Boots_4.tres").duplicate(true)]
+	equipment.assign(_load_copies(Defines.EQUIPMENT_FOLDER, Defines.STARTING_EQUIPMENT))
 
 	if levels.is_empty():
 		reset_levels()
@@ -69,85 +53,26 @@ func _ready() -> void:
 		reset_critters()
 
 func reset_levels() -> void:
-	levels = [
-		(load("res://Systems/Enemies/LevelData/Stage0/11.tres") as LevelData).duplicate(true),
-		(load("res://Systems/Enemies/LevelData/Stage0/12.tres") as LevelData).duplicate(true),
-		(load("res://Systems/Enemies/LevelData/Stage0/13.tres") as LevelData).duplicate(true),
-		(load("res://Systems/Enemies/LevelData/Stage0/14.tres") as LevelData).duplicate(true),
-		(load("res://Systems/Enemies/LevelData/Stage1/21.tres") as LevelData).duplicate(true),
-		(load("res://Systems/Enemies/LevelData/Stage1/22.tres") as LevelData).duplicate(true),
-		(load("res://Systems/Enemies/LevelData/Stage1/23.tres") as LevelData).duplicate(true),
-		(load("res://Systems/Enemies/LevelData/Stage1/24.tres") as LevelData).duplicate(true),
-		(load("res://Systems/Enemies/LevelData/Stage2/31.tres") as LevelData).duplicate(true),
-		(load("res://Systems/Enemies/LevelData/Stage2/32.tres") as LevelData).duplicate(true),
-		(load("res://Systems/Enemies/LevelData/Stage2/33.tres") as LevelData).duplicate(true),
-		(load("res://Systems/Enemies/LevelData/Stage2/34.tres") as LevelData).duplicate(true),
-		(load("res://Systems/Enemies/LevelData/Stage3/41.tres") as LevelData).duplicate(true),
-		(load("res://Systems/Enemies/LevelData/Stage3/42.tres") as LevelData).duplicate(true),
-		(load("res://Systems/Enemies/LevelData/Stage3/43.tres") as LevelData).duplicate(true),
-		(load("res://Systems/Enemies/LevelData/Stage3/44.tres") as LevelData).duplicate(true)
-	]
+	levels.assign(_load_copies(Defines.LEVELS_FOLDER, Defines.STARTING_LEVELS))
 
 func reset_critters() -> void:
-	critters.clear()
-	var base_path = "res://Systems/Run/Data/Critters/"
-	critters.append(load(base_path + "Agumon_Stage0.tres").duplicate(true))
-	critters.append(load(base_path + "Elecmon_Stage0.tres").duplicate(true))
-	critters.append(load(base_path + "Gazimon_Stage0.tres").duplicate(true))
-	critters.append(load(base_path + "Gomamon_Stage0.tres").duplicate(true))
-	critters.append(load(base_path + "Penguinmon_Stage0.tres").duplicate(true))
-	critters.append(load(base_path + "Salamon_Stage0.tres").duplicate(true))
-	critters.append(load(base_path + "Tentomon_Stage0.tres").duplicate(true))
-	critters.append(load(base_path + "ToyAgumon_Stage0.tres").duplicate(true))
+	critters.assign(_load_copies(Defines.CRITTERS_FOLDER, Defines.STARTING_COLLECTION))
 
 func reset_skill_pools() -> void:
-	for tag in skill_pools.keys():
-		skill_pools[tag].clear()
-	
-	skill_pools[Defines.PROG_TAG.Smithing] = [load("res://Systems/Skills/Data/FrostShield.tres")] as Array[Skill]
-	skill_pools[Defines.PROG_TAG.Warfare] = [load("res://Systems/Skills/Data/Berserk.tres"), load("res://Systems/Skills/Data/Anger.tres")] as Array[Skill]
-	skill_pools[Defines.PROG_TAG.Arcane] = [load("res://Systems/Skills/Data/Focus.tres"), load("res://Systems/Skills/Data/ShadowCast.tres")] as Array[Skill]
-	skill_pools[Defines.PROG_TAG.Learning] = [load("res://Systems/Skills/Data/Monk.tres")] as Array[Skill]
-	skill_pools[Defines.PROG_TAG.Crafting] = [load("res://Systems/Skills/Data/Block.tres")] as Array[Skill]
-	skill_pools[Defines.PROG_TAG.Stewardry] = [load("res://Systems/Skills/Data/Sergeant.tres")] as Array[Skill]
-	skill_pools[Defines.PROG_TAG.Charisma] = [load("res://Systems/Skills/Data/Charm.tres")] as Array[Skill]
-	skill_pools[Defines.PROG_TAG.Wildcraft] = [load("res://Systems/Skills/Data/Ranger.tres"), load("res://Systems/Skills/Data/Rogue.tres")] as Array[Skill]
+	for tag in skill_pools:
+		skill_pools[tag].assign(_load_files(Defines.SKILLS_FOLDER, Defines.STARTING_SKILL_POOLS[tag]))
 
 func reset_progression_data() -> void:
-	buildings.clear()
+	buildings.assign(_load_copies(Defines.BUILDINGS_FOLDER, Defines.STARTING_BUILDINGS.keys()))
+	for x in range(buildings.size()):
+		buildings[x].rooms.assign(_load_copies(Defines.ROOMS_FOLDER, Defines.STARTING_BUILDINGS.values()[x]))
 	villagers.clear()
-	reserve_villagers.clear()
-	
-	var base_path = "res://Systems/Progression/Data/InitialState/"
-	
-	# Load Buildings
-	var forge = load(base_path + "Buildings/Forge.tres").duplicate(true) as Building
-	var atelier = load(base_path + "Buildings/Atelier.tres").duplicate(true) as Building
-	var armoury = load(base_path + "Buildings/Armoury.tres").duplicate(true) as Building
-	var outfitter = load(base_path + "Buildings/Outfitter.tres").duplicate(true) as Building
-	
-	# Load and assign Rooms
-	forge.rooms = [
-		load(base_path + "Rooms/AnvilArea.tres").duplicate(true),
-		load(base_path + "Rooms/SmeltingFurnace.tres").duplicate(true)
-	] as Array[Room]
-	atelier.rooms = [
-		load(base_path + "Rooms/RitualAltar.tres").duplicate(true),
-		load(base_path + "Rooms/EnchantingCircle.tres").duplicate(true)
-	] as Array[Room]
-	armoury.rooms = [
-		load(base_path + "Rooms/AssemblyBench.tres").duplicate(true),
-		load(base_path + "Rooms/PlatingStation.tres").duplicate(true)
-	] as Array[Room]
-	outfitter.rooms = [
-		load(base_path + "Rooms/LeatherTannery.tres").duplicate(true),
-		load(base_path + "Rooms/SewingLoom.tres").duplicate(true)
-	] as Array[Room]
-	
-	buildings.append_array([forge, atelier, armoury, outfitter])
-	
-	# Load Villagers
-	var v_names = ["Blacksmith", "Soldier", "Mage", "Scholar", "Artisan", "Steward", "Innkeeper", "Ranger"]
-	for v in v_names:
-		var vil = load(base_path + "Villagers/" + v + ".tres").duplicate(true)
-		reserve_villagers.append(vil)
+	reserve_villagers.assign(_load_copies(Defines.VILLAGERS_FOLDER, Defines.STARTING_VILLAGERS))
+
+## returns the resources with these names from a folder
+func _load_files(folder: String, names: Array) -> Array:
+	return names.map(func(file_name): return load(folder + file_name + ".tres"))
+
+## same, but the run can change what it gets
+func _load_copies(folder: String, names: Array) -> Array:
+	return _load_files(folder, names).map(func(resource): return resource.duplicate(true))

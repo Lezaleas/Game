@@ -1,9 +1,6 @@
 extends Resource
 class_name RunState
 
-const SAVE_PATH = "user://run.tres"
-const VERSION = 2 # raise it when a change makes older saves unusable
-
 @export var version: int = 0
 @export var heroes: Array[HeroState]
 @export var shrines: Array[PerkTree]
@@ -22,7 +19,7 @@ const VERSION = 2 # raise it when a change makes older saves unusable
 
 static func save_run() -> RunState:
 	var state = RunState.new()
-	state.version = VERSION
+	state.version = Defines.SAVE_VERSION
 	state.run_seed = RunManager.run_seed
 	state.rng_state = RunManager.run_rng.state
 	state.heroes = RunManager.heroes.duplicate(true)
@@ -37,7 +34,7 @@ static func save_run() -> RunState:
 	state.arena_record = RunManager.arena_record
 	state.skill_pool = RunManager.skill_pool.duplicate(true)
 	
-	var err = ResourceSaver.save(state, SAVE_PATH)
+	var err = ResourceSaver.save(state, Defines.SAVE_PATH)
 	if err != OK:
 		push_warning("Failed to save run: %s" % err)
 		print("Error Code: ", err)
@@ -45,12 +42,12 @@ static func save_run() -> RunState:
 
 ## returns the saved run, or null if there is none that can be continued
 static func load_run() -> RunState:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(Defines.SAVE_PATH):
 		push_warning("There is no saved run")
 		return null
 	# without the cache, or loading twice would return the first load with the changes made since
-	var state = ResourceLoader.load(SAVE_PATH, "", ResourceLoader.CACHE_MODE_IGNORE) as RunState
-	if not state or state.version != VERSION:
+	var state = ResourceLoader.load(Defines.SAVE_PATH, "", ResourceLoader.CACHE_MODE_IGNORE) as RunState
+	if not state or state.version != Defines.SAVE_VERSION:
 		push_warning("The saved run is from another version of the game and can't be continued")
 		return null
 	return state

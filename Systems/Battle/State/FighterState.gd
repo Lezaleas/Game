@@ -5,7 +5,7 @@ var id: int
 var parent: TeamState
 var attributes: Array[AttributeState]
 var skills = [] as Array[Skill]
-var stamina: int = 100
+var stamina: int = Defines.MAX_STAMINA
 var position_x: float = 0.0
 var position_y: int = 0
 var direction: int = 1
@@ -25,12 +25,13 @@ var creature_id: String = "" # decides the generator and ultimate
 func setup():
 	buffs = BuffsState.new(self)
 	mana = ManaState.new(self)
-	position_x = 480 + 760 * parent.id + id * 50
-	position_y = 315 + 60 * (id - parent.id * 4)
+	var slot: = id - parent.id * Defines.TEAM_SIZE
+	position_x = Defines.TEAM_START[parent.id] + slot * Defines.FIGHTER_START_GAP
+	position_y = Defines.Visuals.FIRST_ROW + slot * Defines.Visuals.ROW_GAP
 	direction = parent.direction
 	
 func gain_stamina(amount: float):
-	stamina = clamp(stamina + amount, 0, 100)
+	stamina = clamp(stamina + amount, 0, Defines.MAX_STAMINA)
 	
 func jump(amount: float):
 	position_x += amount * direction

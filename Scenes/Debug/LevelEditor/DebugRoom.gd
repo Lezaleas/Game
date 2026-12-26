@@ -14,7 +14,7 @@ func _ready() -> void:
 	_load_levels()
 
 func _load_enemies() -> void:
-	var enemy_data_dir = "res://Systems/Enemies/EnemyData/"
+	var enemy_data_dir = Defines.ENEMIES_FOLDER
 	var dir = DirAccess.open(enemy_data_dir)
 	if dir:
 		dir.list_dir_begin()
@@ -31,10 +31,8 @@ func _create_stage_tab(stage_path: String, stage_name: String) -> void:
 	scroll.name = stage_name
 	
 	var margin = MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 5)
-	margin.add_theme_constant_override("margin_top", 5)
-	margin.add_theme_constant_override("margin_right", 5)
-	margin.add_theme_constant_override("margin_bottom", 5)
+	for side in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
+		margin.add_theme_constant_override(side, Defines.Visuals.EDITOR_MARGIN)
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.add_child(margin)
@@ -42,8 +40,8 @@ func _create_stage_tab(stage_path: String, stage_name: String) -> void:
 	var flow = HFlowContainer.new()
 	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	flow.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	flow.add_theme_constant_override("h_separation", 25)
-	flow.add_theme_constant_override("v_separation", 15)
+	flow.add_theme_constant_override("h_separation", Defines.Visuals.EDITOR_ENEMY_GAP.x)
+	flow.add_theme_constant_override("v_separation", Defines.Visuals.EDITOR_ENEMY_GAP.y)
 	margin.add_child(flow)
 	
 	stage_tabs.add_child(scroll)
@@ -64,7 +62,7 @@ func _create_stage_tab(stage_path: String, stage_name: String) -> void:
 			file_name = dir.get_next()
 
 func _load_levels() -> void:
-	var level_data_dir = "res://Systems/Enemies/LevelData/"
+	var level_data_dir = Defines.LEVELS_FOLDER
 	var dir = DirAccess.open(level_data_dir)
 	if dir:
 		dir.list_dir_begin()
@@ -79,17 +77,15 @@ func _create_level_tab(stage_path: String, stage_name: String) -> void:
 	scroll.name = stage_name
 	
 	var margin = MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 5)
-	margin.add_theme_constant_override("margin_top", 5)
-	margin.add_theme_constant_override("margin_right", 5)
-	margin.add_theme_constant_override("margin_bottom", 5)
+	for side in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
+		margin.add_theme_constant_override(side, Defines.Visuals.EDITOR_MARGIN)
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.add_child(margin)
 	
 	var vbox = VBoxContainer.new()
 	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vbox.add_theme_constant_override("separation", 10)
+	vbox.add_theme_constant_override("separation", Defines.Visuals.EDITOR_LEVEL_GAP)
 	margin.add_child(vbox)
 	
 	level_tabs.add_child(scroll)

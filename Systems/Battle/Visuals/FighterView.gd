@@ -34,8 +34,8 @@ func refresh(_delta):
 			if move_tween: move_tween.kill()
 			move_tween = create_tween()
 			move_tween.set_speed_scale(current_speed)
-			# Duration set to match roughly one turn or a quick slide. 0.2 is the default turn duration.
-			move_tween.tween_property(self, "position:x", target_x, 0.2)
+			# Duration set to match roughly one turn or a quick slide.
+			move_tween.tween_property(self, "position:x", target_x, Defines.TURN_DURATION)
 
 func lock_movement() -> void:
 	lock_count += 1
@@ -64,8 +64,8 @@ func play_damaged_animation() -> void:
 	if hit_flash_tween: hit_flash_tween.kill()
 	hit_flash_tween = create_tween()
 	hit_flash_tween.set_speed_scale(current_speed)
-	hit_flash_tween.tween_property(sprite, "modulate", Color.RED, 0.1)
-	hit_flash_tween.tween_property(sprite, "modulate", Color.WHITE, 0.1)
+	hit_flash_tween.tween_property(sprite, "modulate", Defines.Visuals.HIT_COLOR, Defines.Visuals.HIT_FADE)
+	hit_flash_tween.tween_property(sprite, "modulate", Color.WHITE, Defines.Visuals.HIT_FADE)
 	
 func play_clashing_animation() -> void:
 	if sprite.sprite_frames.has_animation("clashing"):

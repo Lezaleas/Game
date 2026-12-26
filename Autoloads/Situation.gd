@@ -3,7 +3,6 @@ extends Node
 var player_team_data: Array[HeroState] = []
 var level_data: LevelData
 
-var skill_library: SkillLibrary = load("res://Data/Libraries/SkillLibrary.tres")
 var attack_handler: AttackHandler
 var mana_handler: ManaHandler
 var battle: BattleState
@@ -17,9 +16,9 @@ var turn_timer: Timer
 func new_state():
 	battle = BattleState.new()
 	skills = SkillsState.new()
-	for _a in range(2):
+	for _a in range(Defines.NUMBER_OF_TEAMS):
 		var team = _new_state_unit(TeamState, battle, teams, battle.teams)
-		for _b in range(4):
+		for _b in range(Defines.TEAM_SIZE):
 			var fighter = _new_state_unit(FighterState, team, fighters, team.fighters)
 			for _c in range(Defines.ATTRIBUTE.size()):
 				var _attribute = _new_state_unit(AttributeState, fighter, attributes, fighter.attributes)
@@ -50,4 +49,4 @@ func start_battle(level:LevelData, player:Array[HeroState]=RunManager.heroes) ->
 	Situation.clear_state_generic()
 	Situation.level_data = level
 	Situation.player_team_data = player
-	get_tree().change_scene_to_file("res://Systems/Battle/Logic/BattleInstance.tscn")
+	get_tree().change_scene_to_file(Defines.BATTLE_SCENE)

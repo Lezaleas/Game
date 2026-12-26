@@ -18,7 +18,7 @@ func display(hero: HeroState) -> void:
 			var cell = HBoxContainer.new()
 			cell.alignment = BoxContainer.ALIGNMENT_CENTER
 			cell.size_flags_horizontal = SIZE_EXPAND_FILL
-			cell.add_theme_constant_override("separation", 14)
+			cell.add_theme_constant_override("separation", Defines.Visuals.SKILL_GAP)
 			grid.add_child(cell)
 			for skill in SkillGrid.get_options(hero, column, slot):
 				var icon = SKILL_ICON.instantiate()

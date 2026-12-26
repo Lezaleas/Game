@@ -52,7 +52,7 @@ layout_mode = 2
 
 [node name="Label" type="Label" parent="VBoxContainer/Slots/SumPanel/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
+theme_type_variation = &"HintLabel"
 text = "Sums"
 horizontal_alignment = 1
 

@@ -3,7 +3,6 @@ extends EditorScript
 
 # Set this to the path of the template you want to generate enemies from
 const TEMPLATE_PATH = "res://Systems/Enemies/EnemyCreator/8.tres"
-const TARGET_DIR = "res://Systems/Enemies/EnemyData/"
 
 func _run():
 	var template = ResourceLoader.load(TEMPLATE_PATH) as EnemyTemplate
@@ -12,7 +11,7 @@ func _run():
 		print("Failed to load template at ", TEMPLATE_PATH)
 		return
 		
-	for stage in range(4):
+	for stage in range(Defines.NUMBER_OF_STAGES):
 		_generate_stage_enemy(template, stage)
 
 func _generate_stage_enemy(template: EnemyTemplate, stage: int):
@@ -22,12 +21,12 @@ func _generate_stage_enemy(template: EnemyTemplate, stage: int):
 		print("Skipping stage %d because id is empty" % stage)
 		return
 		
-	var target_dir = TARGET_DIR + "Stage" + str(stage) + "/"
+	var target_dir = Defines.ENEMIES_FOLDER + "Stage" + str(stage) + "/"
 	# Ensure the directory exists
-	var dir = DirAccess.open(TARGET_DIR)
+	var dir = DirAccess.open(Defines.ENEMIES_FOLDER)
 	if dir == null:
-		push_warning("Failed to open target directory: " + TARGET_DIR)
-		print("Failed to open target directory: " + TARGET_DIR)
+		push_warning("Failed to open target directory: " + Defines.ENEMIES_FOLDER)
+		print("Failed to open target directory: " + Defines.ENEMIES_FOLDER)
 		return
 		
 	if not dir.dir_exists("Stage" + str(stage)):
@@ -47,21 +46,17 @@ func _generate_stage_enemy(template: EnemyTemplate, stage: int):
 	enemy.sprite = template.get("sprite_" + str(stage))
 	
 	# Calculate attributes
-	var base_power = template.STAGE_BASE_POWER[stage]
-	var attr_pow_mult = template.ATTRIBUTE_MULTIPLIER[template.attribute_pow]
-	var attr_spi_mult = template.ATTRIBUTE_MULTIPLIER[template.attribute_spi]
-	var attr_wis_mult = template.ATTRIBUTE_MULTIPLIER[template.attribute_wis]
-	var attr_agi_mult = template.ATTRIBUTE_MULTIPLIER[template.attribute_agi]
+	var base_power = Defines.ENEMY_STAGE_POWER[stage]
+	var mults = Defines.ENEMY_ATTRIBUTE_MULT
 	
-	if enemy.attributes_base.size() < 11:
-		enemy.attributes_base.resize(11)
+	if enemy.attributes_base.size() < Defines.ATTRIBUTE.size():
+		enemy.attributes_base.resize(Defines.ATTRIBUTE.size())
 		enemy.attributes_base.fill(0)
 		
-	# Based on Defines.ATTRIBUTE: Pwr = 0, Spi = 1, Wis = 2, Agi = 3
-	enemy.attributes_base[0] = int(base_power * attr_pow_mult)
-	enemy.attributes_base[1] = int(base_power * attr_spi_mult)
-	enemy.attributes_base[2] = int(base_power * attr_wis_mult)
-	enemy.attributes_base[3] = int(base_power * attr_agi_mult)
+	enemy.attributes_base[Defines.ATTRIBUTE.Pwr] = int(base_power * mults[template.attribute_pow])
+	enemy.attributes_base[Defines.ATTRIBUTE.Spi] = int(base_power * mults[template.attribute_spi])
+	enemy.attributes_base[Defines.ATTRIBUTE.Wis] = int(base_power * mults[template.attribute_wis])
+	enemy.attributes_base[Defines.ATTRIBUTE.Agi] = int(base_power * mults[template.attribute_agi])
 	
 	# Gather skills and passives for this stage
 	var active_skills: Array[Skill] = []
@@ -76,17 +71,9 @@ func _generate_stage_enemy(template: EnemyTemplate, stage: int):
 		if passive != null:
 			passives.append(passive)
 			
-	# Pad arrays to exactly 4 slots to match EnemyData's expected size
-	while active_skills.size() < 4:
-		active_skills.append(null)
-	while passives.size() < 4:
-		passives.append(null)
-		
-	# Truncate if there are more than 4 skills for some reason
-	if active_skills.size() > 4:
-		active_skills.resize(4)
-	if passives.size() > 4:
-		passives.resize(4)
+	# Pad arrays with empty slots to match EnemyData's expected size
+	active_skills.resize(Defines.SKILL_SLOTS)
+	passives.resize(Defines.SKILL_SLOTS)
 		
 	enemy.skills = active_skills
 	enemy.passives = passives

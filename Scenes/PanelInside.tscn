@@ -1,4 +1,6 @@
-[gd_scene load_steps=4 format=3 uid="uid://yxjq3qg62p4x"]
+[gd_scene load_steps=5 format=3 uid="uid://yxjq3qg62p4x"]
+
+[ext_resource type="Script" uid="uid://cjnuvrdwe0jn1" path="res://Assets/Themes/ThemeBox.gd" id="theme_box"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_l50d4"]
 content_margin_left = 0.0
@@ -26,13 +28,11 @@ content_margin_left = 0.0
 content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
-bg_color = Color(0.1, 0.1, 0.1, 0.6)
 draw_center = false
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.014161607, 0.20548022, 0.35441586, 1)
 border_blend = true
 corner_radius_top_left = 3
 corner_radius_top_right = 3
@@ -42,6 +42,8 @@ corner_detail = 5
 shadow_color = Color(1, 1, 1, 0.30588236)
 shadow_size = 1
 anti_aliasing = false
+script = ExtResource("theme_box")
+border = &"INSET_BORDER"
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qsudf"]
 content_margin_left = 0.0

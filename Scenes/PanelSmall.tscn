@@ -1,6 +1,7 @@
-[gd_scene load_steps=11 format=3 uid="uid://chdioylxfky3d"]
+[gd_scene load_steps=12 format=3 uid="uid://chdioylxfky3d"]
 
 [ext_resource type="Shader" uid="uid://cs4x6d3122lfg" path="res://Assets/Shaders/DefaultBorder2.gdshader" id="1_pcb2s"]
+[ext_resource type="Script" uid="uid://cjnuvrdwe0jn1" path="res://Assets/Themes/ThemeBox.gd" id="theme_box"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0c07c"]
 content_margin_left = 0.0
@@ -27,7 +28,6 @@ content_margin_left = 0.0
 content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
-bg_color = Color(0, 0.25882354, 0.45490196, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
@@ -39,6 +39,8 @@ corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 corner_detail = 20
 anti_aliasing = false
+script = ExtResource("theme_box")
+background = &"PANEL_BACKGROUND"
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_pcb2s"]
 
@@ -54,7 +56,6 @@ content_margin_left = 0.0
 content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
-bg_color = Color(0, 0.25882354, 0.45490196, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
@@ -67,6 +68,8 @@ corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 corner_detail = 20
 anti_aliasing = false
+script = ExtResource("theme_box")
+background = &"PANEL_BACKGROUND"
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ejise"]
 shader = ExtResource("1_pcb2s")
@@ -85,7 +88,6 @@ border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-border_color = Color(0.018783314, 0.59601384, 0.9999861, 1)
 border_blend = true
 corner_radius_top_left = 3
 corner_radius_top_right = 3
@@ -93,25 +95,27 @@ corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 corner_detail = 20
 anti_aliasing = false
+script = ExtResource("theme_box")
+border = &"SMALL_PANEL_BORDER"
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r2204"]
 content_margin_left = 0.0
 content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
-bg_color = Color(0.1, 0.1, 0.1, 0.6)
 draw_center = false
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 2
-border_color = Color(0, 0.1764706, 0.37254903, 1)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 corner_detail = 20
 anti_aliasing = false
+script = ExtResource("theme_box")
+border = &"SMALL_PANEL_BORDER_EDGE"
 
 [node name="SmallPanel" type="PanelContainer"]
 offset_right = 393.0

@@ -5,7 +5,7 @@ var debug_label: Label
 func _ready() -> void:
 	debug_label = Label.new()
 	debug_label.visible = true
-	debug_label.position = Vector2(10, 10) # top-left corner
+	debug_label.position = Defines.Visuals.DEBUG_TEXT_POSITION
 	add_child(debug_label)
 
 ## debug function
@@ -35,7 +35,7 @@ func start_arena():
 func win():
 	if Situation.teams:
 		for fighter in Situation.teams[0].fighters:
-			fighter.position_x = 3000
+			fighter.position_x = Defines.DEBUG_WIN_POSITION
 		
 ## Returns a number between 1 and max_value inclusive.
 ## Pass the RNG instance you want to use.
@@ -90,8 +90,7 @@ func _on_reduce_stats_pressed() -> void:
 	for hero in RunManager.heroes:
 		if not hero:
 			continue
-		var attrs = [Defines.ATTRIBUTE.Pwr, Defines.ATTRIBUTE.Spi, Defines.ATTRIBUTE.Wis, Defines.ATTRIBUTE.Agi]
-		for attr in attrs:
+		for attr in Defines.MAIN_ATTRIBUTES:
 			var new_val = hero.critter.attributes[attr] - 1
 			if new_val < 0:
 				push_warning("Hero %s attribute %s would go below 0; clamped to 0" % [hero.id, attr])

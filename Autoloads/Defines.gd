@@ -1,30 +1,39 @@
 extends Node
+## All the constants of the game: every number, list or path that decides how it plays goes here
+## instead of inside the scripts that use it. How it looks, moves and sounds has its own module,
+## Defines.Visuals
+const Visuals = preload("res://Autoloads/Defines/Visuals.gd")
 
 # ----------------------------
 # Constants
 # ----------------------------
+# battle
+const NUMBER_OF_TEAMS = 2 # blue and red
 const TEAM_SIZE = 4 # how many fighters do we expect per team
-const MOVE_SPEED = 3 # multiplier for movespeed when the turn starts
-const ATTACK_MULT = 100 # multiplier for all attacks
-const CLASH_ENGAGE_RANGE = 100 # if whithin this distance, fighters engage in a clash
+const TURN_DURATION = 0.2 # seconds of battle time that a turn lasts
 const LEFT_BOUNDARY = 0 #
-const WIN_TRESHOLD_BLUE = 1440 # percentage of the map to control to win
 const RIGHT_BOUNDARY = 1920
+const WIN_TRESHOLD_BLUE = 1440 # percentage of the map to control to win
 const WIN_TRESHOLD_RED = 480
-const NUMBER_OF_ELEMENTS = 4 # red, blue, yellow, green
+const TEAM_START = [480, 1440] # where the first fighter of each team starts the battle
+const FIGHTER_START_GAP = 50 # distance from each fighter to the next one when the battle starts
+const MOVE_SPEED = 3 # multiplier for movespeed when the turn starts
+const CLASH_ENGAGE_RANGE = 100 # if whithin this distance, fighters engage in a clash
+const CLASH_CRIT_MULT = 2.0 # damage multiplier of the links after a critical clash
+const ATTACK_MULT = 100 # multiplier for all attacks
+const ATTACK_CRIT_MULT = 2.0 # damage multiplier of a critical attack
+const MAX_STAMINA = 100 # fighters start the battle with this much
 const STAMINA_LOSS_VICTORY = 25 # stamina to lose after winning a clash
 const STAMINA_GAIN_TURN = 2 # how much stamina to regen each turn
-const TIERS_PER_PERK_TREE = 4
+const DEBUG_WIN_POSITION = 3000 # where the debug key that wins the battle sends the blue team
+# attributes
 const ATTRIBUTE_STARTING = 10 # base attribute level
-const MAX_WEIGHT = 100
-const ARENA_OFFSET = 3
-const ARENA_DROPS = 8
-const ARENA_TIME_LIMIT = 120.0 # seconds the player has to win a wave before losing it
-const ARENA_TEAM_ATTEMPTS = 100 # random enemy teams to try before accepting one with missing roles
-const TURN_DURATION = 0.2 # seconds of battle time that a turn lasts
-# skill grid
-const SKILL_SLOTS = 4 # skills a creature can have, one per row of the grid
-const STARTING_CRITTERS = ["Agumon", "Gazimon", "Elecmon", "Tentomon"] # creature of each fighter when a run starts
+const MAIN_ATTRIBUTES = [ATTRIBUTE.Pwr, ATTRIBUTE.Spi, ATTRIBUTE.Wis, ATTRIBUTE.Agi]
+const NUMBER_OF_ELEMENTS = 4 # red, blue, yellow, green
+# buffs. Each one can change these two in its own data
+const BUFF_TRIGGER = 100.0 # how much of a buff a fighter has to receive for it to take effect
+const BUFF_DURATION = 3 # turns
+const FREEZE_SLOW = 2 # frozen fighters walk this many times slower
 # mana relay
 const MANA_ULTIMATE_COST = 100.0 # mana needed to cast an ultimate
 const MANA_DECAY = [5.0, 10.0, 15.0, 20.0] # mana the active fighter loses per second, by level stage
@@ -33,6 +42,96 @@ const MANA_TIME_LIMIT = 30.0 # seconds a fighter has to cast before losing the t
 const MANA_CLEAN_PAIR_CHANCE = 5.0 # percent chance of a generator and ultimate that use the same attribute
 const VANGUARD_JUMP = 10.0 # how far ahead of the team's front fighter Vanguard lands
 const VANGUARD_MAX_REDUCTION = 0.8 # Vanguard can't reduce damage by more than this
+# skills. The rest of their numbers are in the data of each skill
+const SKILL_SLOTS = 4 # skills a creature can have, one per row of the grid
+const SKILL_POOL_WEIGHT = 1.0 # how likely each skill is to be drawn for an item, compared to the others
+const COUNTER_POTENCY = 1.0 # strength of the attacks made by Bloodmage, Counter, Monk and Reprisal
+const JUMP_COOLDOWN = 25 # turns
+const SHADOW_CAST_COOLDOWN = 50 # turns
+const SNIPER_DISTANCE = 1000 # distance to the target that gives Sniper its whole bonus
+# creatures
+const CRITTER_ATTRIBUTES = [0,0,0,0, 1,1,1,1,1,1,1] # a creature before it gets the main ones from an enemy
+const CRITTER_WEAKENING = 2 # the main attributes of an enemy are divided by this when it's caught
+# enemies
+const NUMBER_OF_STAGES = 4
+const ENEMY_ATTRIBUTES = [10,10,10,10, 0,0,0,0,0,0,0] # a new enemy before it gets its own
+const ENEMY_STAGE_POWER = [10, 20, 40, 80] # main attributes of a medium enemy, by stage
+const ENEMY_ATTRIBUTE_MULT = [0.5, 0.7, 1, 1.4, 2.0] # multiplies the power of the stage, by ENEMY_ATTRIBUTE
+# equipment
+const MAX_WEIGHT = 100
+const ITEM_WEIGHT = 10 # items that don't set one
+const INVENTORY_SLOTS = 16 # how many items the equipment screen shows
+const ITEM_WEIGHT_CHANCES = {10: 25, 20: 25, 30: 25, 40: 25} # chance of each weight
+const ITEM_NORMAL_WEIGHT = 25 # the attribute of an item with this weight is equal to its quality
+# arena
+const ARENA_OFFSET = 3
+const ARENA_WAVES_PER_STAGE = 5
+const ARENA_REWARDS = [6,7.5,9,10.5,12,15,18,21,24,30,36,42,48,60,72,84,96] # quality of the drops, by wave
+const ARENA_DROPS = 4
+const ARENA_SKILL_ODDS = 4 # one in this many drops has a skill
+const ARENA_TIME_LIMIT = 120.0 # seconds the player has to win a wave before losing it
+const ARENA_TEAM_ATTEMPTS = 100 # random enemy teams to try before accepting one with missing roles
+const ARENA_NEEDED_ROLES = [ # an enemy team needs at least one from each list
+	[ENEMY_ROLES.F, ENEMY_ROLES.FM, ENEMY_ROLES.FT, ENEMY_ROLES.FR],
+	[ENEMY_ROLES.M, ENEMY_ROLES.FM, ENEMY_ROLES.MT, ENEMY_ROLES.MR],
+	[ENEMY_ROLES.T, ENEMY_ROLES.R, ENEMY_ROLES.FT, ENEMY_ROLES.FR, ENEMY_ROLES.MT, ENEMY_ROLES.MR]]
+# expeditions
+const DRAFT_ORDER = [0, 1, 0] # team that picks a creature on each turn of the draft
+# buildings
+const BUILDING_QUALITY = 10.0
+const BUILDING_QUALITY_UP = 1.0 # quality gained with each upgrade
+const TAG_PRESSURE_MULT = 100
+const PRECISE_SMITHING_PRESSURE = 10.0 # smithing pressure that Precise Smithing needs to work
+const PRECISE_SMITHING_BONUS = 15.0
+const HEAVY_ARMOR_BONUS = 25.0
+const HEAVYWEIGHT_BONUS = 100
+# perks
+const TIERS_PER_PERK_TREE = 4
+const PERK_COST = 1
+const PERK_UNLOCKED_TIER = 3
+# what a new run starts with, by the names of the files
+const STARTING_CRITTERS = ["Agumon", "Gazimon", "Elecmon", "Tentomon"] # creature of each fighter when a run starts
+const STARTING_COLLECTION = ["Agumon_Stage0", "Elecmon_Stage0", "Gazimon_Stage0", "Gomamon_Stage0",
+	"Penguinmon_Stage0", "Salamon_Stage0", "Tentomon_Stage0", "ToyAgumon_Stage0"] # creatures the player has
+const STARTING_EQUIPMENT = [
+	"Sword_1", "Sword_2", "Sword_3", "Sword_4",
+	"Staff_1", "Staff_2", "Staff_3", "Staff_4",
+	"Armor_1", "Armor_2", "Armor_3", "Armor_4",
+	"Boots_1", "Boots_2", "Boots_3", "Boots_4"]
+const STARTING_LEVELS = [
+	"Stage0/11", "Stage0/12", "Stage0/13", "Stage0/14",
+	"Stage1/21", "Stage1/22", "Stage1/23", "Stage1/24",
+	"Stage2/31", "Stage2/32", "Stage2/33", "Stage2/34",
+	"Stage3/41", "Stage3/42", "Stage3/43", "Stage3/44"]
+const STARTING_SKILL_POOLS = {
+	PROG_TAG.Smithing: ["FrostShield"],
+	PROG_TAG.Warfare: ["Berserk", "Anger"],
+	PROG_TAG.Arcane: ["Focus", "ShadowCast"],
+	PROG_TAG.Learning: ["Monk"],
+	PROG_TAG.Crafting: ["Block"],
+	PROG_TAG.Stewardry: ["Sergeant"],
+	PROG_TAG.Charisma: ["Charm"],
+	PROG_TAG.Wildcraft: ["Ranger", "Rogue"]}
+const STARTING_BUILDINGS = { # with their rooms
+	"Forge": ["AnvilArea", "SmeltingFurnace"],
+	"Atelier": ["RitualAltar", "EnchantingCircle"],
+	"Armoury": ["AssemblyBench", "PlatingStation"],
+	"Outfitter": ["LeatherTannery", "SewingLoom"]}
+const STARTING_VILLAGERS = ["Blacksmith", "Soldier", "Mage", "Scholar", "Artisan", "Steward", "Innkeeper", "Ranger"]
+# files
+const RUN_SCENE = "res://Systems/Run/Logic/RunScene.tscn"
+const BATTLE_SCENE = "res://Systems/Battle/Logic/BattleInstance.tscn"
+const SKILLS_FOLDER = "res://Systems/Skills/Data/"
+const CRITTERS_FOLDER = "res://Systems/Run/Data/Critters/"
+const ENEMIES_FOLDER = "res://Systems/Enemies/EnemyData/"
+const LEVELS_FOLDER = "res://Systems/Enemies/LevelData/"
+const EQUIPMENT_FOLDER = "res://Systems/Equipment/Data/"
+const BUILDINGS_FOLDER = "res://Systems/Progression/Data/InitialState/Buildings/"
+const ROOMS_FOLDER = "res://Systems/Progression/Data/InitialState/Rooms/"
+const VILLAGERS_FOLDER = "res://Systems/Progression/Data/InitialState/Villagers/"
+const SAVE_PATH = "user://run.tres"
+const SAVE_VERSION = 2 # raise it when a change makes older saves unusable
+
 # ----------------------------
 # Enums
 # ----------------------------

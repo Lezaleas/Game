@@ -5,19 +5,9 @@ extends Node
 static func generate_item(quality_budget: float, type: Defines.EQUIP_TYPE, get_skill:bool) -> EquipmentState:
 	var item = EquipmentState.new()
 	item.type = type
-	# Assign default icon based on type
-	match type:
-		Defines.EQUIP_TYPE.Sword:
-			item.icon = load("res://Assets/Sprites/Common/ElementalIcons/Red.tres")
-		Defines.EQUIP_TYPE.Staff:
-			item.icon = load("res://Assets/Sprites/Common/ElementalIcons/Blue.tres")
-		Defines.EQUIP_TYPE.Armor:
-			item.icon = load("res://Assets/Sprites/Common/ElementalIcons/Green.tres")
-		Defines.EQUIP_TYPE.Boots:
-			item.icon = load("res://Assets/Sprites/Common/ElementalIcons/Yellow.tres")
-		_:
-			item.icon = load("res://Assets/Sprites/Common/ElementalIcons/White.tres")
-	
+	if type < Defines.Visuals.EQUIP_ICONS.size():
+		item.icon = Defines.Visuals.EQUIP_ICONS[type]
+
 	# 1. Roll Weight (Weighted Bell Curve)
 	item.weight = get_weighted_weight()
 	
@@ -26,7 +16,7 @@ static func generate_item(quality_budget: float, type: Defines.EQUIP_TYPE, get_s
 	var attr_idx := type # hardcoded stats size
 	
 	# 3. Adjudicate Budget to that Attribute order
-	item.attributes[attr_idx] = int(round(float(quality_budget * item.weight) / 25.0))
+	item.attributes[attr_idx] = int(round(float(quality_budget * item.weight) / Defines.ITEM_NORMAL_WEIGHT))
 	
 	item.display_name = str(item.attributes[attr_idx]) + " - " + str(item.weight)
 	
@@ -67,16 +57,15 @@ static func generate_item(quality_budget: float, type: Defines.EQUIP_TYPE, get_s
 	return item
 
 static func get_weighted_weight() -> int:
-	var values = [10, 20, 30, 40]
-	var chances = [25, 25, 25, 25]
+	var chances: = Defines.ITEM_WEIGHT_CHANCES
+
 	var total_chance = 0
-	for c in chances: total_chance += c
-	
+	for weight in chances: total_chance += chances[weight]
+
 	var roll = RunManager.run_rng.randi() % total_chance
 	var current_sum = 0
-	for i in range(values.size()):
-		current_sum += chances[i]
+	for weight in chances:
+		current_sum += chances[weight]
 		if roll < current_sum:
-			return values[i]
-			
-	return 25 # Fallback
+			return weight
+	return Defines.ITEM_NORMAL_WEIGHT # Fallback

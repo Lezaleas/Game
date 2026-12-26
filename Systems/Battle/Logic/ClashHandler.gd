@@ -14,7 +14,7 @@ func process_clash():
 		else:
 			EventBus.emit("request_pause", true)
 			_resolve_clash()
-			await get_tree().create_timer(0.50 / Situation.anim_speed).timeout
+			await get_tree().create_timer(Defines.Visuals.CLASH_DURATION / Situation.anim_speed).timeout
 			EventBus.emit("request_pause", false)
 
 func _engage_range_detect():

@@ -5,7 +5,7 @@ class_name Perk
 @export var display_name: String
 @export_multiline var description: String
 @export var icon: Texture2D
-@export var cost: int = 1
+@export var cost: int = Defines.PERK_COST
 @export var effects: Array[PerkEffect] = []
 @export var perk_points: int = 0
 @export var unlocked: = false

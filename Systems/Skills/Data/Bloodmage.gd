@@ -15,7 +15,7 @@ func Attack(command: CmdAttack) -> CmdAttack:
 			entry("blood boiled after receiving %s attacks, counterattacking %s!" % [received_attacks, command.attacker])
 			
 			# Trigger counterattack
-			Situation.attack_handler.cast(owner, element, 1.0, Defines.TARGETING_TYPE.Choose, command.attacker, [AttackHandler.Tag.COUNTER])
+			Situation.attack_handler.cast(owner, element, Defines.COUNTER_POTENCY, Defines.TARGETING_TYPE.Choose, command.attacker, [AttackHandler.Tag.COUNTER])
 			
 			received_attacks = 0
 	return command

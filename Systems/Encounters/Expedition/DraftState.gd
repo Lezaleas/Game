@@ -1,7 +1,7 @@
 extends Resource
 class_name DraftState
 
-@export var turn_order = [0, 1, 0]
+@export var turn_order = Defines.DRAFT_ORDER
 var player_team: Array[HeroState]
 var enemy_team: Array[EnemyData]
 var player_pool: Array[HeroState]

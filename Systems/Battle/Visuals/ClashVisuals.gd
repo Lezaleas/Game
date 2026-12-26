@@ -4,10 +4,6 @@ extends CanvasLayer
 @onready var label_red = %LabelRed
 
 const CLASH_BAR_SCENE = preload("res://Systems/Battle/Visuals/ClashBar.tscn")
-const DASH_IN_DURATION = 0.2
-const DASH_OUT_DURATION = 0.1
-const HIT_FREEZE_DURATION = 0.1
-const DASH_DISTANCE = 100.0
 
 func _ready() -> void:
 	visible = false
@@ -34,20 +30,20 @@ func start_clash(data: Dictionary) -> void:
 	elif data.red_str > data.blue_str:
 		_dash_winner(red_view, blue_view, -1)
 	
-	label_blue.position = blue_view.position + Vector2(-200, -20)
-	label_red.position = red_view.position + Vector2(200, -20)
+	label_blue.position = blue_view.position + Defines.Visuals.CLASH_STRENGTH_OFFSET * Vector2(-1, 1)
+	label_red.position = red_view.position + Defines.Visuals.CLASH_STRENGTH_OFFSET
 	
 	var bar = CLASH_BAR_SCENE.instantiate()
 	add_child(bar)
 	
 	# Calculate vector between fighters
-	var start_pos = blue_view.position + Vector2(20, 0)
-	var end_pos = red_view.position + Vector2(-20, 0)
+	var start_pos = blue_view.position + Vector2(Defines.Visuals.CLASH_BAR_GAP, 0)
+	var end_pos = red_view.position - Vector2(Defines.Visuals.CLASH_BAR_GAP, 0)
 	var diff = end_pos - start_pos
 	
 	# Setup bar dimensions and rotation
-	bar.size = Vector2(diff.length(), 10)
-	bar.pivot_offset = Vector2(0, 5) # Pivot at vertical center left
+	bar.size = Vector2(diff.length(), Defines.Visuals.CLASH_BAR_HEIGHT)
+	bar.pivot_offset = Vector2(0, Defines.Visuals.CLASH_BAR_HEIGHT / 2.0) # Pivot at vertical center left
 	bar.rotation = diff.angle()
 	bar.position = start_pos - bar.pivot_offset
 	
@@ -55,7 +51,7 @@ func start_clash(data: Dictionary) -> void:
 	bar.value = float(data.blue_str) / float(total_str) if total_str > 0 else 0.5
 	
 	# Wait - slightly longer than the DASH durations to ensure sequence completes
-	await get_tree().create_timer(0.3).timeout
+	await get_tree().create_timer(Defines.Visuals.CLASH_INFO_DURATION).timeout
 	visible = false
 	bar.queue_free()
 
@@ -73,23 +69,23 @@ func _dash_winner(winner_view: FighterView, loser_view:FighterView, blue_won: in
 	
 	# Dash in
 	tween.tween_property(winner_view, "position", dash_to,
-		DASH_IN_DURATION / Situation.anim_speed) \
+		Defines.Visuals.CLASH_DASH_IN / Situation.anim_speed) \
 		.set_trans(Tween.TRANS_BACK) \
 		.set_ease(Tween.EASE_IN)
 	
 	await get_tree().create_timer(
-	DASH_IN_DURATION / Situation.anim_speed + HIT_FREEZE_DURATION / Situation.anim_speed).timeout
+	Defines.Visuals.CLASH_DASH_IN / Situation.anim_speed + Defines.Visuals.CLASH_HIT / Situation.anim_speed).timeout
 	winner_view.spawn_afterimages = false
 	if tween: tween.kill()
 	tween = create_tween()
 	
 	# Return with elasticity
 	tween.tween_property(winner_view, "position", orig_pos,
-		DASH_OUT_DURATION / Situation.anim_speed) \
+		Defines.Visuals.CLASH_DASH_OUT / Situation.anim_speed) \
 		.set_trans(Tween.TRANS_SINE) \
 		.set_ease(Tween.EASE_IN_OUT)
 		
-	await get_tree().create_timer(DASH_OUT_DURATION / Situation.anim_speed).timeout
+	await get_tree().create_timer(Defines.Visuals.CLASH_DASH_OUT / Situation.anim_speed).timeout
 		
 	for fighter in Situation.fighters:
 		fighter.view.unlock_movement()

@@ -3,8 +3,6 @@ extends MarginContainer
 var fighter: FighterState
 @export var id: int = 0
 
-# Max value used to normalise the stat bars (fill_ratio 0..1)
-const STAT_MAX := 40.0
 
 # Top section — portrait node found by path after ready (instanced sub-scene)
 var portrait_sprite: AnimatedSprite2D
@@ -17,8 +15,6 @@ var portrait_sprite: AnimatedSprite2D
 @onready var bar_agi: Control = %Control4
 
 # Mana section
-const ACTIVE_COLOR := Color(1, 0.87, 0.45)
-const WAITING_COLOR := Color(0.62, 0.72, 0.82)
 @onready var mana_panel: Control = %ManaPanel
 @onready var mana_bar: Control = %ManaBar
 @onready var mana_pair_label: Label = %ManaPairLabel
@@ -66,7 +62,7 @@ func _display() -> void:
 	for i in range(bars.size()):
 		var bar = bars[i]
 		if bar and fighter.attributes.size() > i:
-			bar.fill_ratio = clamp(fighter.attributes[i].current / STAT_MAX, 0.0, 1.0)
+			bar.fill_ratio = clamp(fighter.attributes[i].current / Defines.Visuals.STAT_BAR_MAX, 0.0, 1.0)
 
 	# --- Generator and ultimate ---
 	var generator := fighter.mana.generator
@@ -100,11 +96,11 @@ func refresh(_delta) -> void:
 
 	var is_active := fighter.parent.relay.get_active() == fighter
 	mana_bar.fill_ratio = fighter.mana.total() / Defines.MANA_ULTIMATE_COST
-	mana_pair_label.modulate = ACTIVE_COLOR if is_active else WAITING_COLOR
+	mana_pair_label.modulate = Defines.Visuals.MANA_ACTIVE if is_active else Defines.Visuals.MANA_WAITING
 
 	# Update bars live each frame
 	var bars = [bar_pwr, bar_spi, bar_wis, bar_agi]
 	for i in range(bars.size()):
 		var bar = bars[i]
 		if bar and fighter.attributes.size() > i:
-			bar.fill_ratio = clamp(fighter.attributes[i].current / STAT_MAX, 0.0, 1.0)
+			bar.fill_ratio = clamp(fighter.attributes[i].current / Defines.Visuals.STAT_BAR_MAX, 0.0, 1.0)

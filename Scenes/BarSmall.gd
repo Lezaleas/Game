@@ -1,8 +1,6 @@
 @tool
 extends Control
 
-const BORDER_RADIUS := 8
-
 @export_range(0.0, 1.0, 0.01)
 var fill_ratio: float = 0.5:
 	set(value):
@@ -57,7 +55,7 @@ func _update_fill():
 	))
 
 	var distance := full_width - clipper.size.x
-	var target_radius = max(0, BORDER_RADIUS - distance)
+	var target_radius = max(0, Defines.Visuals.BAR_SMALL_RADIUS - distance)
 
 	if target_radius != _last_radius:
 		_last_radius = target_radius

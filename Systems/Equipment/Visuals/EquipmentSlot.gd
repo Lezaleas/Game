@@ -11,9 +11,9 @@ var equip_type_restriction: int = -1 # -1 means no restriction, otherwise from D
 
 func set_selected(selected: bool) -> void:
 	if selected:
-		modulate = Color(1.5, 1.5, 1.0) # Brighten slightly
+		modulate = Defines.Visuals.ITEM_SELECTED
 	else:
-		modulate = Color(1, 1, 1)
+		modulate = Color.WHITE
 
 func set_equipment(item: EquipmentState) -> void:
 	equipment = item

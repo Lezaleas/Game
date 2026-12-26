@@ -7,7 +7,7 @@ extends Resource
 func setup(skills:Array[Skill]) -> void:
 	_skills = skills.duplicate()
 	for skill in _skills:
-		_weights[skill] = 1.0
+		_weights[skill] = Defines.SKILL_POOL_WEIGHT
 
 func draw_skill() -> Skill:
 	if _skills.is_empty():
@@ -24,7 +24,7 @@ func draw_skill() -> Skill:
 			return skill
 	return _skills.back()
 
-func add_skill(skill:Skill, weight:float = 1.0) -> void:
+func add_skill(skill:Skill, weight:float = Defines.SKILL_POOL_WEIGHT) -> void:
 	if skill == null:
 		return
 	if skill in _skills:

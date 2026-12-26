@@ -2,19 +2,14 @@
 extends EditorScript
 
 func _run() -> void:
-	var base_path = "res://Systems/Enemies/EnemyData/"
-	var out_path = "res://Systems/Run/Data/Critters/"
-	
 	# ensure output directory exists
-	var dir = DirAccess.open("res://")
-	if not dir.dir_exists("Systems/Run/Data/Critters"):
-		dir.make_dir_recursive("Systems/Run/Data/Critters")
-
-	var stages = ["Stage0", "Stage1", "Stage2", "Stage3"]
+	DirAccess.make_dir_recursive_absolute(Defines.CRITTERS_FOLDER)
+	
 	var count = 0
 	
-	for stage in stages:
-		var stage_path = base_path + stage
+	for x in range(Defines.NUMBER_OF_STAGES):
+		var stage = "Stage%d" % x
+		var stage_path = Defines.ENEMIES_FOLDER + stage
 		var stage_dir = DirAccess.open(stage_path)
 		if stage_dir:
 			stage_dir.list_dir_begin()
@@ -25,7 +20,7 @@ func _run() -> void:
 					if enemy:
 						var critter = Critter.from_enemy(enemy)
 						
-						var save_path = out_path + file_name.replace(".tres", "_" + stage + ".tres")
+						var save_path = Defines.CRITTERS_FOLDER + file_name.replace(".tres", "_" + stage + ".tres")
 						var err = ResourceSaver.save(critter, save_path)
 						if err == OK:
 							count += 1

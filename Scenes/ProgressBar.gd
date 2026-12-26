@@ -1,8 +1,6 @@
 @tool
 extends Control
 
-const BORDER_RADIUS := 6
-
 @export_range(0.0, 1.0, 0.01)
 var fill_ratio: float = 0.5:
 	set(value):
@@ -44,7 +42,7 @@ func _update_fill():
 	# Convert into radius
 	var target_radius = max(
 		0,
-		BORDER_RADIUS - distance
+		Defines.Visuals.BAR_RADIUS - distance
 	)
 
 	# Unique stylebox instance

@@ -44,4 +44,4 @@ func is_active() -> bool:
 	return remaining_turns > 0
 
 func _to_string() -> String:
-	return "%s (%s/100, S:%s, T:%s)" % [data.display_name, progress, stacks, remaining_turns]
+	return "%s (%s/%d, S:%s, T:%s)" % [data.display_name, progress, data.trigger_threshold, stacks, remaining_turns]

@@ -178,9 +178,16 @@ AUTOLOADS
 				 Prefer this over direct signal connections between systems.
 
   Defines      — All game constants (CLASH_ENGAGE_RANGE, STAMINA_LOSS_VICTORY,
-				 MANA_DECAY, etc.) and references to loaded libraries
-				 (SkillLibrary, PerkTreeLibrary, IconLibrary) from Data/Libraries/.
-				 This is the single source of truth for ruleset values.
+				 MANA_DECAY, what a new run starts with, file paths, etc.) and
+				 references to loaded libraries (SkillLibrary, PerkTreeLibrary,
+				 IconLibrary) from Data/Libraries/.
+				 This is the single source of truth for ruleset values: never
+				 write a constant inside another script. The numbers of a single
+				 skill, enemy or item stay in its own .tres file.
+
+  Defines.Visuals — Module of Defines (Autoloads/Defines/Visuals.gd) with the
+				 constants of how the game looks, moves and sounds: animation
+				 times, battle speeds, colors, icons and sounds.
 
   RunManager   — Stores and manages the state of the current roguelike run
 				 (the team and its skill picks, the creatures and items the
@@ -228,7 +235,7 @@ Godot's ResourceSaver and ResourceLoader.
 This applies to: fighter run data, creatures, PerkController, equipment loadouts,
 and any other object that represents the player's persistent run progress.
 
-Raise RunState.VERSION when a change makes older saves unusable. load_run() refuses
+Raise Defines.SAVE_VERSION when a change makes older saves unusable. load_run() refuses
 saves from another version instead of loading them half broken.
 
 Transient/computed data (e.g. PerkTree.build() results, battle simulation
@@ -276,6 +283,15 @@ PERKS (Systems/Perks/)
   On hold: the data and the logic are kept for later but they have no screen.
   PerkController still answers "request_perk_unlock" and "request_perk_remove".
   Skills from perks go to HeroState.granted_skills, apart from the skill grid.
+
+THEME (Assets/Themes/)
+  game_theme.tres is the theme of every screen. Its colors are in Defines.Visuals,
+  and the theme and the panel scenes ask for them by name:
+	- ThemeBox is a StyleBoxFlat that takes its background and border by name
+	- GameTheme is the theme itself, with a list of names for everything else
+  Panels and buttons use textures that are pictures of Panel, PanelSmall and
+  PanelInside (Scenes/). ThemePainter paints them again by itself the next time the
+  game runs from the editor after one of those scenes or colors changes.
 
 RUN (Systems/Run/)
   Manages the roguelike run loop: tracks run progress, applies rewards, and

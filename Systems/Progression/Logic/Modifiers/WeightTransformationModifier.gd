@@ -1,13 +1,13 @@
 # WeightTransformationModifier.gd
-# Description: If assigned to a Fire room, increase generated item weight by 100.
-# A concrete Modifier that increases the final item's weight by 100
+# Description: If assigned to a Fire room, increase generated item weight.
+# A concrete Modifier that increases the final item's weight
 # when the hosting villager is assigned to a Fire room.
 class_name WeightTransformationModifier
 extends Modifier
 
 func _init() -> void:
 	modifier_name = "Heavyweight Infusion"
-	desc = "If assigned to a Fire room, increase generated item weight by 100."
+	desc = "If assigned to a Fire room, increase generated item weight by %d." % Defines.HEAVYWEIGHT_BONUS
 	priority = -50 # Low priority
 
 func execute(hook: Defines.ModifierHook, context: GenerationContext) -> void:
@@ -29,5 +29,5 @@ func execute(hook: Defines.ModifierHook, context: GenerationContext) -> void:
 				break
 				
 	if active:
-		context.generated_item.weight += 100
-		print("WeightTransformationModifier: Added +100 weight. New weight: ", context.generated_item.weight)
+		context.generated_item.weight += Defines.HEAVYWEIGHT_BONUS
+		print("WeightTransformationModifier: Added +", Defines.HEAVYWEIGHT_BONUS, " weight. New weight: ", context.generated_item.weight)

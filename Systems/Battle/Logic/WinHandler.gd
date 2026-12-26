@@ -39,7 +39,7 @@ func _finish_battle(team_id: int) -> void:
 				reward.apply_reward()
 
 	Situation.clear_state_generic()
-	get_tree().change_scene_to_file("res://Systems/Run/Logic/RunScene.tscn")
+	get_tree().change_scene_to_file(Defines.RUN_SCENE)
 	
 func on_capture_requested(fighter_id: int) -> void:
 	_capture_fighter(fighter_id)

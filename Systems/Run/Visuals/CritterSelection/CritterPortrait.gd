@@ -33,7 +33,7 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	var tex = TextureRect.new()
 	if critter_state.sprite and critter_state.sprite.get_frame_count("default") > 0:
 		tex.texture = critter_state.sprite.get_frame_texture("default", 0)
-	tex.custom_minimum_size = Vector2(64, 64)
+	tex.custom_minimum_size = Defines.Visuals.DRAG_SIZE
 	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	preview.add_child(tex)
