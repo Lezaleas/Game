@@ -50,7 +50,7 @@ func finish() -> void:
 		_totals.append(total)
 
 func get_position(time: float) -> Vector2:
-	return Vector2(_get_x(time), row) + _get_dash(time)
+	return Vector2(_get_x(time), row) + get_dash(time)
 
 func _get_x(time: float) -> float:
 	var next := _starts.bsearch(time, false)
@@ -61,7 +61,8 @@ func _get_x(time: float) -> float:
 		x += _distances[next] * minf((time - _starts[next]) / _durations[next], 1.0)
 	return x + (_totals[next - 1] if next > 0 else start_x)
 
-func _get_dash(time: float) -> Vector2:
+## how far it is from its place because of a run
+func get_dash(time: float) -> Vector2:
 	var last := _dash_starts.bsearch(time, false) - 1
 	if last < 0: return Vector2.ZERO
 	var elapsed := time - _dash_starts[last]

@@ -18,7 +18,8 @@ static func open(_level: LevelData, player_team := RunManager.heroes) -> void:
 	RunManager.get_tree().change_scene_to_node(instance)
 
 func _ready() -> void:
-	EventBus.subscribe_many(["1_released", "2_released", "3_released", "4_released", "q_pressed"], [self])
+	EventBus.subscribe_many(["1_released", "2_released", "3_released", "4_released", "q_pressed",
+		"play_pause_pressed", "step_back_pressed", "step_forward_pressed"], [self])
 	battle.simulator.simulate(Defines.BATTLE_SAFETY_LIMIT)
 	if battle.state.turn >= Defines.seconds_to_turns(Defines.BATTLE_SAFETY_LIMIT):
 		push_error("This battle never ends")
@@ -34,6 +35,10 @@ func on_1_released() -> void: _use_speed_key(0)
 func on_2_released() -> void: _use_speed_key(1)
 func on_3_released() -> void: _use_speed_key(2)
 func on_4_released() -> void: _use_speed_key(3)
+
+func on_play_pause_pressed() -> void: player.toggle()
+func on_step_back_pressed() -> void: player.step_back()
+func on_step_forward_pressed() -> void: player.play_turn()
 
 func _use_speed_key(key: int) -> void:
 	var speed: float = Defines.Visuals.BATTLE_SPEED_KEYS[key]

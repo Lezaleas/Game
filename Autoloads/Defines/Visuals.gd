@@ -61,9 +61,9 @@ const ROW_GAP = 60 # from each fighter to the next one
 const FIGHTER_SIZE = Vector2(48, 48) # around the center of a fighter, to know if the mouse is over it
 # what stops the fighters, and for how long. Nothing else does
 const CLASH_DURATION = 0.5 # longer than the three times of the run together
-const ULTIMATE_PAUSE = 0.0
+const ULTIMATE_PAUSE = 0.5
 # clashes
-const CLASH_DASH_IN = 0.2 # the winner runs to the loser
+const CLASH_DASH_IN = 0.2 # the winner runs to the loser, or both to the middle with the same strength
 const CLASH_HIT = 0.1 # stays there
 const CLASH_DASH_OUT = 0.1 # and goes back
 const CLASH_INFO_DURATION = 0.3 # how long the strengths and the bar are shown, at any battle speed

@@ -10,6 +10,8 @@ var _problems: Dictionary[String, PackedStringArray] = {
 	"Nothing is shown before what caused it": [],
 	"Only clashes and ultimates stop the fighters": [],
 	"Everyone is in place when a clash starts and when the battle ends": [],
+	"Nobody walks past the enemies before a clash": [],
+	"The winner of a clash runs to the loser, and both meet in the middle after a tie": [],
 	"Projectiles start at the caster and end at the target": [],
 	"Every attack, clash and ultimate is on screen": [],
 	"Fighters never jump from one place to another": [],
@@ -55,16 +57,28 @@ func _check_turns(index: int, battle: Battle, timeline: BattleTimeline) -> void:
 		if not is_right:
 			_fail("Only clashes and ultimates stop the fighters", index, "turn %d lasts %.3f" % [x, length])
 
-## compares where the fighters are drawn with where the log says they are
+## compares where the fighters are drawn with where the log says they are. The ones that walked too far
+## before a clash are held where both teams met until they walk again
 func _check_places(index: int, battle: Battle, timeline: BattleTimeline) -> void:
 	var moment := battle.events.start.copy()
+	var held := {}
 	for event in battle.events.events:
+		if event.type == BattleEvent.Type.WALKED:
+			held.erase(event.target)
 		if event.type == BattleEvent.Type.CLASH_STARTED or event.type == BattleEvent.Type.BATTLE_ENDED:
+			var drawn := timeline.tracks.map(func(track): return track.get_position(timeline.times[event.id]).x)
+			var fronts := [drawn.slice(0, Defines.TEAM_SIZE).max(), drawn.slice(Defines.TEAM_SIZE).min()]
+			if event.type == BattleEvent.Type.CLASH_STARTED and fronts[1] - fronts[0] < Defines.CLASH_ENGAGE_RANGE - NEAR:
+				_fail("Nobody walks past the enemies before a clash", index, "%.2f and %.2f, %s" % [fronts[0], fronts[1], event])
 			for x in moment.fighters.size():
-				var drawn := timeline.tracks[x].get_position(timeline.times[event.id]).x
-				if absf(drawn - moment.fighters[x].position_x) > NEAR:
+				var team := BattleMoment.get_team(x)
+				var missing: float = (moment.fighters[x].position_x - drawn[x]) * (1 if team == 0 else -1)
+				if absf(missing) < NEAR: continue
+				if event.type == BattleEvent.Type.CLASH_STARTED and absf(drawn[x] - fronts[team]) < NEAR:
+					held[x] = true
+				if missing < 0.0 or not x in held:
 					_fail("Everyone is in place when a clash starts and when the battle ends", index,
-						"fighter %d is drawn at %.2f and is at %.2f, %s" % [x, drawn, moment.fighters[x].position_x, event])
+						"fighter %d is drawn at %.2f and is at %.2f, %s" % [x, drawn[x], moment.fighters[x].position_x, event])
 		moment.apply(event)
 
 func _check_cues(index: int, battle: Battle, timeline: BattleTimeline) -> void:
@@ -87,6 +101,21 @@ func _check_cues(index: int, battle: Battle, timeline: BattleTimeline) -> void:
 		if timeline.get_projectile_position(cue, cue.start).distance_to(from) > NEAR \
 				or timeline.get_projectile_position(cue, cue.end).distance_to(to) > NEAR:
 			_fail("Projectiles start at the caster and end at the target", index, str(cue.event))
+
+	for clash in timeline.clashes.cues:
+		var paths := []
+		for x in [clash.event.source, clash.event.target]:
+			var track := timeline.tracks[x]
+			paths.append(track.get_dash(clash.start + Defines.Visuals.CLASH_DASH_IN))
+		var gap := timeline.tracks[clash.event.target].get_position(clash.start) \
+			- timeline.tracks[clash.event.source].get_position(clash.start)
+		var expected_paths := [gap, Vector2.ZERO]
+		if clash.event.is_tie(): # they stop side by side
+			var half := (gap - Vector2(Defines.Visuals.FIGHTER_SIZE.x * signf(gap.x), 0)) / 2.0
+			expected_paths = [half, -half]
+		if paths[0].distance_to(expected_paths[0]) > NEAR or paths[1].distance_to(expected_paths[1]) > NEAR:
+			_fail("The winner of a clash runs to the loser, and both meet in the middle after a tie", index,
+				"they run %s instead of %s, %s" % [paths, expected_paths, clash.event])
 
 ## an instant later, a fighter has to be in almost the same place
 func _check_movement(index: int, timeline: BattleTimeline) -> void:

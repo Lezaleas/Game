@@ -67,7 +67,7 @@ func _show_clashes(time: float, speed: float) -> void:
 		_clashes.get_child(x).show_clash(active[x], _timeline)
 	_show_afterimages(time)
 
-## the winner of a clash leaves copies of itself behind when it runs
+## the fighters that run in a clash leave copies of themselves behind
 func _show_afterimages(time: float) -> void:
 	var count := 0
 	var run := Defines.Visuals.CLASH_DASH_IN + Defines.Visuals.CLASH_HIT
@@ -76,11 +76,12 @@ func _show_afterimages(time: float) -> void:
 			var start := clash.start + x * Defines.Visuals.AFTERIMAGE_INTERVAL
 			var fade := (time - start) / Defines.Visuals.AFTERIMAGE_DURATION
 			if fade < 0.0 or fade >= 1.0: continue
-			count += 1
-			_prepare(_afterimages, count, _new_afterimage)
-			var image: Sprite2D = _afterimages.get_child(count - 1)
-			_fighters.get_child(clash.event.source).copy_to(image, _timeline.tracks[clash.event.source], start)
-			image.modulate.a = Defines.Visuals.AFTERIMAGE_COLOR.a * (1.0 - fade)
+			for runner in [clash.event.source, clash.event.target] if clash.event.is_tie() else [clash.event.source]:
+				count += 1
+				_prepare(_afterimages, count, _new_afterimage)
+				var image: Sprite2D = _afterimages.get_child(count - 1)
+				_fighters.get_child(runner).copy_to(image, _timeline.tracks[runner], start)
+				image.modulate.a = Defines.Visuals.AFTERIMAGE_COLOR.a * (1.0 - fade)
 	_prepare(_afterimages, count, _new_afterimage)
 
 func _new_afterimage() -> Sprite2D:

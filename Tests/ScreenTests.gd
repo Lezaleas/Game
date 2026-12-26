@@ -111,8 +111,25 @@ func _use_controls() -> PackedStringArray:
 	player.go_to(3.0)
 	find.call("Restart").pressed.emit()
 	expect.call("restart", 0.0, false)
+
+	player.go_to(turns[5] + 0.05)
+	_press(instance, "step_back")
+	expect.call("left arrow", turns[5], false)
+	_press(instance, "step_forward")
+	_play(player)
+	expect.call("right arrow", turns[6], false)
+	_press(instance, "play_pause")
+	expect.call("space plays", turns[6], true)
+	_press(instance, "play_pause")
+	expect.call("space stops", turns[6], false)
 	instance.free()
 	return problems
+
+func _press(instance: BattleInstance, action: String) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	instance.get_node("%InputHandler")._input(event)
 
 func _play(player: BattlePlayer) -> void:
 	while player.is_playing():

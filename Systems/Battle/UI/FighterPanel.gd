@@ -69,7 +69,7 @@ func _display() -> void:
 
 	# --- Fighter Name ---
 	if name_label:
-		name_label.text = "Fighter %d" % id
+		name_label.text = fighter.creature_id
 
 	# --- Generator and ultimate ---
 	var generator := fighter.generator

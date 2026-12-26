@@ -304,7 +304,8 @@ SHOWING A BATTLE
   shown, coming from anywhere.
 - Sounds are in the timeline too. BattlePlayer plays them only when going forward.
 - BattleControls has the buttons and the line of the battle (BattleLine). They only call
-  BattlePlayer. The keys 1 to 4 do the same, from BattleInstance.
+  BattlePlayer. The keys 1 to 4, space and the left and right arrows do the same, from
+  BattleInstance.
 - InfoBox shows information about what is under the mouse, written again every frame. To
   explain something new, call info.add(control, function that gives the text).
 - BattleReport writes those texts: what a fighter or a skill has done until now. It works
@@ -312,11 +313,13 @@ SHOWING A BATTLE
 
 Rules for showing something new:
 
-- Fighters walk without stopping. Only a clash stops them, and ultimates if ULTIMATE_PAUSE
-  isn't 0. Don't stop them for attacks or skills.
+- Fighters walk without stopping. Only clashes and ultimates stop them, for CLASH_DURATION and
+  ULTIMATE_PAUSE. Don't stop them for attacks or skills.
 - An event is shown when what caused it reaches its target, never before. A projectile
   always ends where its target is drawn, because both come from the timeline.
-- Everyone has to be in place when a clash starts and when the battle ends.
+- Everyone has to be in place when a clash starts and when the battle ends. The exception are
+  the fighters that walked too far in the turn of a clash: the rules let them walk past each
+  other, and the screen stops them where they get in range. They catch up when they walk again.
 
 
 --------------------------------------------------------------------------------

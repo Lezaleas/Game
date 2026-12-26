@@ -12,9 +12,9 @@ func start(player: BattlePlayer, report: BattleReport, info: InfoBox) -> void:
 	_player = player
 	_add_button(%Restart, info, "Go to the start", player.go_to.bind(0.0))
 	_add_button(%Rewind, info, "Play backwards", func(): player.pause() if player.rewinding else player.rewind())
-	_add_button(%StepBack, info, "Go back one turn", player.step_back)
-	_add_button(%Play, info, "Play or stop", player.toggle)
-	_add_button(%Step, info, "Play one turn", player.play_turn)
+	_add_button(%StepBack, info, "Go back one turn (left arrow)", player.step_back)
+	_add_button(%Play, info, "Play or stop (space)", player.toggle)
+	_add_button(%Step, info, "Play one turn (right arrow)", player.play_turn)
 	_add_button(%End, info, "Go to the end", player.go_to.bind(player.timeline.duration))
 	%Continue.pressed.connect(leave_requested.emit)
 	for speed: float in Defines.Visuals.BATTLE_SPEED_KEYS:

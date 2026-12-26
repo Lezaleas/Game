@@ -44,6 +44,10 @@ var after: float
 var extra: int
 var text: String
 
+## if both fighters had the same strength in a won clash
+func is_tie() -> bool:
+	return type == Type.CLASH_WON and amount == after
+
 func _to_string() -> String:
 	return "%d (turn %d, cause %d) %s %d > %d, skill %d: %s, %s, %d %s" % [
 		id, turn, cause, Type.find_key(type), source, target, skill, amount, after, extra, text]
