@@ -17,6 +17,9 @@ enum Type {
 	CAST, # an attack that starts. target: only when it's a single one, extra: element
 	HIT, # an attack that lands. amount: damage, after: position, extra: 1 if it's critical
 	EVADED, # an attack that misses
+	DAMAGE_CHANGED, # a skill changed a hit, which is its cause. target: who was hit, amount: change. Without a skill it was a critical
+	WALK_CHANGED, # a skill changed a walk, which is its cause. amount: change
+	STRENGTH_CHANGED, # a skill changed the strength of a clasher. amount: change, extra: 1 if the clash was won because of it
 	STAMINA_CHANGED, # amount: change, after: stamina
 	ATTRIBUTE_CHANGED, # from the next turn. amount: change, after: value, extra: attribute
 	MANA_CHANGED, # amount: change, after: mana that decays

@@ -10,9 +10,12 @@ func walk_forward(fighter: FighterState) -> void:
 	if cmd_walk.is_cancelled: return
 	distance = cmd_walk.distance
 	#endregion
+	var slow := 1.0
 	if fighter.buffs.get_buff_state(Defines.BUFF.Freeze):
-		distance /= Defines.FREEZE_SLOW
-	fighter.walk(distance)
+		slow = Defines.FREEZE_SLOW
+	battle.events.open(fighter.walk(distance / slow))
+	battle.events.add_changes(BattleEvent.Type.WALK_CHANGED, cmd_walk.changes, fighter, 1.0 / slow)
+	battle.events.close()
 
 func process_turn(fighter: FighterState) -> void:
 	fighter.gain_stamina(Defines.STAMINA_GAIN_TURN)

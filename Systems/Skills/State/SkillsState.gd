@@ -36,7 +36,7 @@ func _sort_by_priority(a: Skill, b: Skill) -> bool:
 	return a.id < b.id # ties go in the order they were added, or the same battle could go differently
 
 ## receives an event and resolves any skills subscribed to it, then returns the event. What the skills
-## do is written in the log as theirs
+## do is written in the log as theirs, and what they change of the event is noted in it
 func resolve(command: CmdEvent, events: BattleLog) -> CmdEvent:
 	var acting := events.skill
 	# get the class name of the command, and translate it to the method we want to call
@@ -48,13 +48,20 @@ func resolve(command: CmdEvent, events: BattleLog) -> CmdEvent:
 	var relevant_self_skills:Array = self_skills_by_category[key]
 	
 	for skill in relevant_skills:
-		events.skill = skill.id
-		command = skill.call(key, command)
+		command = _call(skill, key, command, events)
 	for skill in relevant_self_skills:
 		if command.fighter_trigger == skill.owner:
-			events.skill = skill.id
-			command = skill.call("Self" + key, command)
+			command = _call(skill, "Self" + key, command, events)
 	events.skill = acting
+	return command
+
+func _call(skill: Skill, method: String, command: CmdEvent, events: BattleLog) -> CmdEvent:
+	events.skill = skill.id
+	if not events.recording:
+		return skill.call(method, command)
+	var before := command.get_numbers()
+	command = skill.call(method, command)
+	command.add_changes(skill.id, before)
 	return command
 
 func _to_string() -> String:

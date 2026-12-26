@@ -12,3 +12,6 @@ func _init(blue_side_clasher: FighterState, red_side_clasher: FighterState) -> v
 	fighter_trigger = null
 	blue_clasher = blue_side_clasher
 	red_clasher = red_side_clasher
+
+func get_numbers() -> Array[float]:
+	return [blue_strength_bonus, red_strength_bonus]

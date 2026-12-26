@@ -39,9 +39,10 @@ func gain_stamina(amount: float) -> void:
 	if stamina != before:
 		battle.events.add(BattleEvent.Type.STAMINA_CHANGED, null, self, stamina - before, stamina)
 
-func walk(distance: float) -> void:
+## returns the id of its event
+func walk(distance: float) -> int:
 	position_x += distance
-	battle.events.add(BattleEvent.Type.WALKED, null, self, distance, position_x)
+	return battle.events.add(BattleEvent.Type.WALKED, null, self, distance, position_x)
 
 ## moves forward, or backward if it's negative
 func jump(amount: float) -> void:

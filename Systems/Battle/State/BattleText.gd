@@ -52,6 +52,10 @@ func _describe_change(event: BattleEvent) -> String:
 		BattleEvent.Type.CAST: return "%s attacks %s" % [source, target if event.target != BattleEvent.NONE else "several"]
 		BattleEvent.Type.HIT: return "%s hits %s for %d, now at %d%s" % [
 			source, target, event.amount, event.after, " (critical)" if event.extra else ""]
+		BattleEvent.Type.DAMAGE_CHANGED: return "damage %+d%s" % [event.amount, "" if event.skill != BattleEvent.NONE else " (critical)"]
+		BattleEvent.Type.WALK_CHANGED: return "distance %+d" % event.amount
+		BattleEvent.Type.STRENGTH_CHANGED: return "strength of %s %+d%s" % [
+			target, event.amount, ", which wins the clash" if event.extra else ""]
 		BattleEvent.Type.EVADED: return "%s evades the attack of %s" % [target, source]
 		BattleEvent.Type.STAMINA_CHANGED: return "%s: stamina %+d, now %d" % [target, event.amount, event.after]
 		BattleEvent.Type.ATTRIBUTE_CHANGED: return "%s: %s %+.1f, now %.1f" % [

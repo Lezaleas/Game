@@ -274,6 +274,10 @@ happened ("fighter 5 was hit and is now at 1110"), never how it looks.
 - cause is the event that made another one happen: a hit is caused by a cast, which is caused
   by winning a clash. Rules mark it with events.open() and events.close().
 - skill is the skill behind the event. It's written automatically.
+- A skill that changes a hit, a walk or the strength of a clasher gets its own event under it, with
+  how much it changed: DAMAGE_CHANGED, WALK_CHANGED and STRENGTH_CHANGED. That's how the game knows
+  what Berserk or Block are worth. To do the same with another command, give it get_numbers() and
+  write its changes with events.add_changes().
 - BattleMoment is how everything was at one moment, worked out only from the log. A test
   compares it with the real battle after every turn, so a change without an event fails it.
 - Set events.recording to false when only the result matters. The battle goes the same way.

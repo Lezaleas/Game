@@ -9,3 +9,6 @@ func _init(_fighter:FighterState, _distance:float) -> void:
 	fighter_trigger = _fighter
 	fighter = _fighter
 	distance = _distance
+
+func get_numbers() -> Array[float]:
+	return [distance]

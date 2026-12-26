@@ -36,6 +36,14 @@ func add(type: BattleEvent.Type, source: FighterState = null, target: FighterSta
 	events.append(event)
 	return event.id
 
+## writes what each skill changed of something, as done by that skill
+func add_changes(type: BattleEvent.Type, changes: Array[CmdEvent.Change], target: FighterState, scale: float = 1.0) -> void:
+	var acting := skill
+	for change in changes:
+		skill = change.skill
+		add(type, null, target, change.amount * scale)
+	skill = acting
+
 ## makes an event the cause of the ones that are added until close() is called
 func open(event_id: int) -> void:
 	_causes.append(event_id)

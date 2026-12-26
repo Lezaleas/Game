@@ -4,14 +4,16 @@ class_name AttackHandler
 enum Tag { COUNTER }
 
 ## casts a magic attack from the caster to the targets in targetting type. target type choose allows
-## a manual target in the third argument
-func cast(caster: FighterState, element: int, potency: float, target_type: Defines.TARGETING_TYPE, choose = null, tags: Array = []):
+## a manual target in the third argument. If skills changed the potency before the attack, the changes are
+## needed too for the log
+func cast(caster: FighterState, element: int, potency: float, target_type: Defines.TARGETING_TYPE, choose = null,
+		tags: Array = [], potency_changes: Array[CmdEvent.Change] = []):
 	var targets = _get_targets(caster, target_type, choose)
 	battle.events.open(battle.events.add(BattleEvent.Type.CAST, caster,
 		targets[0] if targets.size() == 1 else null, 0.0, 0.0, element))
 	battle.resolve(CmdCast.new(caster, tags))
 	for target in targets:
-		_apply_magic_damage(caster, target, element, potency, tags)
+		_apply_magic_damage(caster, target, element, potency, tags, potency_changes)
 	battle.events.close()
 
 func _get_targets(caster: FighterState, target_type: Defines.TARGETING_TYPE, choose = null) -> Array:
@@ -39,10 +41,15 @@ func _get_targets(caster: FighterState, target_type: Defines.TARGETING_TYPE, cho
 			push_error("Unhandled targeting type: %s" % target_type)
 			return []
 
-func _apply_magic_damage(attacker: FighterState, defender: FighterState, element: int, potency: float, tags: Array) -> void:
+func _apply_magic_damage(attacker: FighterState, defender: FighterState, element: int, potency: float, tags: Array,
+		potency_changes: Array[CmdEvent.Change]) -> void:
 	var at_spi = attacker.attributes[Defines.ATTRIBUTE.Spi].current
 	var df_wis = defender.attributes[Defines.ATTRIBUTE.Wis].current
-	var damage = Defines.ATTACK_MULT * at_spi / df_wis * potency
+	var force: float = Defines.ATTACK_MULT * at_spi / df_wis
+	var damage := force * potency
+	var changes: Array[CmdEvent.Change] = []
+	for change in potency_changes:
+		changes.append(CmdEvent.Change.new(change.skill, change.amount * force))
 	
 	#region Attack Evasion ------------------------------------
 	var evasion_event = CmdAttackEvasion.new(attacker, defender)
@@ -66,6 +73,7 @@ func _apply_magic_damage(attacker: FighterState, defender: FighterState, element
 	
 	crit_event = battle.resolve(crit_event)
 	if crit_event.is_critical:
+		changes.append(CmdEvent.Change.new(BattleEvent.NONE, damage * (crit_event.critical_mult - 1.0)))
 		damage *= crit_event.critical_mult
 	#endregion -----------------------------------------------
 	
@@ -74,16 +82,19 @@ func _apply_magic_damage(attacker: FighterState, defender: FighterState, element
 	attack_event = battle.resolve(attack_event)
 	if attack_event.is_cancelled: return
 	damage = attack_event.damage
+	changes.append_array(attack_event.changes)
 	#endregion -----------------------------------------------
 	
-	_apply_push(attacker, defender, damage, tags, crit_event.is_critical)
+	_apply_push(attacker, defender, damage, tags, crit_event.is_critical, changes)
 
-func _apply_push(attacker: FighterState, defender: FighterState, damage: float, tags: Array, critical: bool) -> void:
+func _apply_push(attacker: FighterState, defender: FighterState, damage: float, tags: Array, critical: bool,
+		changes: Array[CmdEvent.Change]) -> void:
 	defender.position_x -= defender.parent.direction * damage
 	attacker.dmg_del += damage
 	defender.dmg_rec += damage
 	battle.events.open(battle.events.add(BattleEvent.Type.HIT, attacker, defender,
 		damage, defender.position_x, int(critical)))
+	battle.events.add_changes(BattleEvent.Type.DAMAGE_CHANGED, changes, defender)
 	battle.resolve(CmdDealDmg.new(attacker, damage, tags))
 	battle.resolve(CmdReceiveDmg.new(defender, damage, tags))
 	battle.events.close()

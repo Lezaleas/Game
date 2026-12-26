@@ -36,22 +36,38 @@ func _fight() -> void:
 	var blue_clashing_strength = (blue_clasher.attributes[Defines.ATTRIBUTE.Pwr].current + clash_event.blue_strength_bonus) * blue_clasher.stamina as float
 	var red_clashing_strength = (red_clasher.attributes[Defines.ATTRIBUTE.Pwr].current + clash_event.red_strength_bonus) * red_clasher.stamina as float
 	
-	_decide_winner(blue_clasher, red_clasher, blue_clashing_strength, red_clashing_strength)
+	_decide_winner(blue_clashing_strength, red_clashing_strength, clash_event.changes)
 
-func _decide_winner(_blue_clasher, _red_clasher, blue_strength: int, red_strength: int) -> void:
-	var winner = null
-	if blue_strength == red_strength:
-		winner = blue_clasher if tiebreaker else red_clasher
-		tiebreaker = not tiebreaker
-	else:
-		winner = blue_clasher if blue_strength > red_strength else red_clasher
-	var loser = red_clasher if winner == blue_clasher else blue_clasher
+func _decide_winner(blue_strength: float, red_strength: float, changes: Array[CmdEvent.Change]) -> void:
+	var winner := _get_winner(blue_strength, red_strength)
+	var loser := red_clasher if winner == blue_clasher else blue_clasher
 
 	winner.clash_won += 1
 	battle.events.open(battle.events.add(BattleEvent.Type.CLASH_WON, winner, loser,
-		maxf(blue_strength, red_strength), minf(blue_strength, red_strength)))
+		maxi(blue_strength, red_strength), mini(blue_strength, red_strength)))
+	_log_changes(winner, blue_strength, red_strength, changes)
+	if int(blue_strength) == int(red_strength):
+		tiebreaker = not tiebreaker
 	_apply_victory(winner, loser)
 	battle.events.close()
+
+func _get_winner(blue_strength: int, red_strength: int) -> FighterState:
+	if blue_strength == red_strength:
+		return blue_clasher if tiebreaker else red_clasher
+	return blue_clasher if blue_strength > red_strength else red_clasher
+
+## writes how much strength each skill gave, and if someone else would have won without it
+func _log_changes(winner: FighterState, blue_strength: float, red_strength: float, changes: Array[CmdEvent.Change]) -> void:
+	var acting := battle.events.skill
+	for change in changes:
+		var helped := blue_clasher if change.number == 0 else red_clasher
+		var strength := change.amount * helped.stamina
+		var winner_without := _get_winner(blue_strength - strength, red_strength) if helped == blue_clasher \
+			else _get_winner(blue_strength, red_strength - strength)
+		battle.events.skill = change.skill
+		battle.events.add(BattleEvent.Type.STRENGTH_CHANGED, null, helped, strength, 0.0,
+			int(helped == winner and winner_without != winner))
+	battle.events.skill = acting
 
 func _apply_victory(winner: FighterState, loser: FighterState) -> void:
 	winner.gain_stamina(-Defines.STAMINA_LOSS_VICTORY)
@@ -101,5 +117,13 @@ func _cast_link_attacks(clash_winner: FighterState, defender: FighterState, crit
 	defender = clash_link_event.loser
 	damage_mult = clash_link_event.damage_mult
 	#endregion
+	var changes: Array[CmdEvent.Change] = []
+	if crit_mult != 1.0:
+		changes.append(CmdEvent.Change.new(BattleEvent.NONE, crit_mult - 1.0))
+	changes.append_array(clash_link_event.changes)
+	# if a skill changed who attacks, the attacks are its doing
+	var acting := battle.events.skill
+	battle.events.skill = clash_link_event.links_skill
 	for fighter in attackers:
-		battle.attack_handler.cast(fighter, 0, damage_mult, Defines.TARGETING_TYPE.Choose, defender)
+		battle.attack_handler.cast(fighter, 0, damage_mult, Defines.TARGETING_TYPE.Choose, defender, [], changes)
+	battle.events.skill = acting

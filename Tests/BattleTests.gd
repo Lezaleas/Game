@@ -12,10 +12,9 @@ func run() -> void:
 	if "save" in OS.get_cmdline_user_args():
 		_save_reference()
 	else:
-		check("Same results as the reference", _compare_with_reference())
+		_check_every_battle()
 		check("The same setup gives the same battle", _compare_repeated())
 		check("The log is enough to rebuild every battle", _compare_with_log())
-		check("Every event comes after its cause", _find_wrong_causes())
 		check("Writing the log doesn't change the battle", _compare_without_log())
 		check("Battles at the same time don't affect each other", _compare_threads())
 
@@ -25,16 +24,25 @@ func _save_reference() -> void:
 		file.store_line(_describe(index, _fight(index)))
 	print("Saved the results of %d battles" % TestBattles.COUNT)
 
-func _compare_with_reference() -> PackedStringArray:
-	var problems := PackedStringArray()
+## fights each battle once, for the checks that only need the result and the log
+func _check_every_battle() -> void:
 	var reference := FileAccess.get_file_as_string(REFERENCE).strip_edges().split("\n")
+	var different := PackedStringArray()
+	var wrong_causes := PackedStringArray()
+	var wrong_changes := PackedStringArray()
 	if reference.size() != TestBattles.COUNT:
-		return ["The reference has %d battles instead of %d" % [reference.size(), TestBattles.COUNT]]
+		different.append("The reference has %d battles instead of %d" % [reference.size(), TestBattles.COUNT])
+		reference.resize(TestBattles.COUNT)
 	for index in TestBattles.COUNT:
-		var result := _describe(index, _fight(index))
+		var battle := _fight(index)
+		var result := _describe(index, battle)
 		if result != reference[index].strip_edges():
-			problems.append("was: %s\n               now: %s" % [reference[index], result])
-	return problems
+			different.append("was: %s\n               now: %s" % [reference[index], result])
+		_find_wrong_causes(index, battle, wrong_causes)
+		_find_wrong_changes(index, battle, wrong_changes)
+	check("Same results as the reference", different)
+	check("Every event comes after its cause", wrong_causes)
+	check("What skills change adds up to the total", wrong_changes)
 
 func _compare_repeated() -> PackedStringArray:
 	var problems := PackedStringArray()
@@ -86,15 +94,56 @@ func _are_equal(a: Variant, b: Variant) -> bool:
 	return absf(a - b) < 0.0001 if a is float else a == b
 
 ## an event has to come after its cause, in the same turn
-func _find_wrong_causes() -> PackedStringArray:
-	var problems := PackedStringArray()
-	for index in range(0, TestBattles.COUNT, 5):
-		var events := _fight(index).events.events
-		for event in events:
-			if event.cause == BattleEvent.NONE: continue
-			if event.cause >= event.id or events[event.cause].turn != event.turn:
-				problems.append("battle %d: %s" % [index, event])
-	return problems
+func _find_wrong_causes(index: int, battle: Battle, problems: PackedStringArray) -> void:
+	var events := battle.events.events
+	for event in events:
+		if event.cause == BattleEvent.NONE: continue
+		if event.cause >= event.id or events[event.cause].turn != event.turn:
+			problems.append("battle %d: %s" % [index, event])
+
+## hits, walks and clashes have to be the same as the rules give, plus what the log says that each skill changed
+func _find_wrong_changes(index: int, battle: Battle, problems: PackedStringArray) -> void:
+	var moment := battle.events.start.copy()
+	for event in battle.events.events:
+		var wrong := _find_wrong_change(event, battle.events.get_results(event), moment)
+		if wrong:
+			problems.append("battle %d: %s: %s" % [index, event, wrong])
+			return
+		moment.apply(event)
+
+func _find_wrong_change(event: BattleEvent, results: Array[BattleEvent], moment: BattleMoment) -> String:
+	var get_attribute := func(id: int, attribute: Defines.ATTRIBUTE) -> float:
+		return moment.fighters[id].attributes[attribute]
+	match event.type:
+		BattleEvent.Type.HIT:
+			var plain: float = Defines.ATTACK_MULT * get_attribute.call(event.source, Defines.ATTRIBUTE.Spi) \
+				/ get_attribute.call(event.target, Defines.ATTRIBUTE.Wis)
+			var base := event.amount - _add_changes(results, BattleEvent.Type.DAMAGE_CHANGED)
+			# the attacks of skills have their own strength
+			if base <= 0.0 or (event.skill == BattleEvent.NONE and not is_equal_approx(base, plain)):
+				return "%f without skills instead of %f" % [base, plain]
+		BattleEvent.Type.WALKED:
+			var plain: float = get_attribute.call(event.target, Defines.ATTRIBUTE.Agi) * Defines.MOVE_SPEED
+			if moment.fighters[event.target].buffs.has(Defines.BUFF.Freeze):
+				plain /= Defines.FREEZE_SLOW
+			var base := absf(event.amount - _add_changes(results, BattleEvent.Type.WALK_CHANGED))
+			if not is_equal_approx(base, plain):
+				return "%f without skills instead of %f" % [base, plain]
+		BattleEvent.Type.CLASH_WON:
+			for id: int in [event.source, event.target]:
+				var strength: float = get_attribute.call(id, Defines.ATTRIBUTE.Pwr) * moment.fighters[id].stamina \
+					+ _add_changes(results, BattleEvent.Type.STRENGTH_CHANGED, id)
+				var written := event.amount if id == event.source else event.after
+				if written > strength + 0.001 or written < strength - 1.001: # the rules cut the decimals
+					return "the strength of fighter %d is %f instead of %f" % [id, strength, written]
+	return ""
+
+func _add_changes(results: Array[BattleEvent], type: BattleEvent.Type, target: int = BattleEvent.NONE) -> float:
+	var sum := 0.0
+	for event in results:
+		if event.type == type and (target == BattleEvent.NONE or event.target == target):
+			sum += event.amount
+	return sum
 
 func _compare_without_log() -> PackedStringArray:
 	var problems := PackedStringArray()

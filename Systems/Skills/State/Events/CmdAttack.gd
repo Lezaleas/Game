@@ -12,3 +12,6 @@ func _init(_attacker: FighterState, _defender: FighterState, _damage: float, _ta
 	defender = _defender
 	damage = _damage
 	tags = _tags
+
+func get_numbers() -> Array[float]:
+	return [damage]
