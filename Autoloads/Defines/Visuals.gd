@@ -56,7 +56,6 @@ const SEPARATOR = Color(0.02, 0.6, 1, 0.6)
 # The times are in seconds when the battle goes at speed 1
 const BATTLE_SPEED = 1.0 # speed that battles start at
 const BATTLE_SPEED_KEYS = [0.0, 0.2, 1.0, 5.0] # speed set by the keys 1 to 4. With 0 each press plays a turn
-const PLAY_TIMELINE = true # false shows battles with the old animations, to compare
 const FIRST_ROW = 315 # height on the screen of the first fighter of each team
 const ROW_GAP = 60 # from each fighter to the next one
 # what stops the fighters, and for how long. Nothing else does
@@ -78,7 +77,6 @@ const AFTERIMAGE_COLOR = Color(1, 1, 1, 0.6)
 # attacks
 const PROJECTILE_DURATION = 0.2 # from the caster to the target, no matter how far it is
 const PUSH_DURATION = 0.2 # for pushes, jumps and teleports
-const PROJECTILE_SPEED = 5.0 # the time to reach the target is 1 / this, no matter how far it is
 const HIT_COLOR = Color.RED # tint of a fighter that gets hit
 const HIT_FADE = 0.1 # time to get the tint, and the same again to lose it
 # name shown when an ultimate is cast
@@ -86,7 +84,6 @@ const ULTIMATE_COLOR = Color(1, 0.87, 0.45)
 const ULTIMATE_OUTLINE_COLOR = Color.BLACK
 const ULTIMATE_OUTLINE = 8
 const ULTIMATE_FONT_SIZE = 30
-const ULTIMATE_LAYER = 10 # over the fighters
 const ULTIMATE_HEIGHT = 80.0 # over its fighter
 const ULTIMATE_RISE = 70.0 # how much it goes up until it fades
 const ULTIMATE_DURATION = 1.2

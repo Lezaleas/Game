@@ -277,8 +277,8 @@ happened ("fighter 5 was hit and is now at 1110"), never how it looks.
 - Set events.recording to false when only the result matters. The battle goes the same way.
 
 The battle screen only reads the log. By the time it shows the first turn, the state of the
-battle is already the one at the end, so anything that draws has to use the BattleMoment of
-BattleView, and never battle.state.
+battle is already the one at the end, so anything that draws has to use the BattleMoment that
+it's given, and never battle.state.
 
 Each battle on screen is also written in words to user://last_battle.txt (BattleText.gd),
 with every event under the one that caused it. Use it to see why something happened.
@@ -297,8 +297,11 @@ SHOWING A BATTLE
   fighter is, and what else is on screen (cues: projectiles, clashes, names of ultimates).
 - BattlePlayer has the clock. Playing, pausing, changing the speed and going back only
   change the time of that clock.
-- BattleField puts everything where it has to be at a time. Nothing in it moves by itself:
-  no tweens, timers or await. That's why any moment can be shown, coming from anywhere.
+- BattleView shows the time of the clock: BattleField draws the fighters and everything
+  between them, and each FighterPanel shows its fighter in the BattleMoment of that time.
+  Nothing in them moves by itself: no tweens, timers or await. That's why any moment can be
+  shown, coming from anywhere.
+- Sounds are in the timeline too. BattlePlayer plays them only when going forward.
 
 Rules for showing something new:
 
@@ -325,6 +328,9 @@ It also checks that the log of each battle is complete.
 
 TimelineTests checks when and where the screen shows each thing, without drawing it. Run it
 after changing BattleAnimator or BattleTimeline.
+
+CodeTests reads the code to check that the rules and the screen stay apart: the rules can't
+use anything of the screen or of the run, and the screen can't use the state of the battle.
 
 
 --------------------------------------------------------------------------------
@@ -372,7 +378,8 @@ SYSTEMS
 BATTLE (Systems/Battle/)
   Drives the auto-battle simulation. Logic scripts process clashes, attacks,
   movement, and win conditions each tick. State scripts store the live battle
-  data. UI/Visuals scripts display its log.
+  data. UI/Visuals scripts display its log. BattleInstance (UI/) is the scene of a
+  battle on screen.
 
 SKILLS (Systems/Skills/)
   Skills are passive abilities that intercept battle command objects (Cmd*).

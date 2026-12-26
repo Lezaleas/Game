@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://gbsaxm7tkvjg"]
+[gd_scene load_steps=3 format=3 uid="uid://gbsaxm7tkvjg"]
 
 [ext_resource type="Script" uid="uid://bq1ga1cifupy6" path="res://Systems/Battle/Visuals/ClashVisuals.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://clashbar_generated_001" path="res://Systems/Battle/Visuals/ClashBar.tscn" id="2_bar"]
 
 [node name="ClashVisuals" type="CanvasLayer"]
 script = ExtResource("1_script")
@@ -22,3 +23,6 @@ offset_right = -667.0
 offset_bottom = 11.5
 theme_override_font_sizes/font_size = 30
 text = "Red Power: 100"
+
+[node name="ClashBar" parent="." instance=ExtResource("2_bar")]
+unique_name_in_owner = true

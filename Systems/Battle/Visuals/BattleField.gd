@@ -99,7 +99,6 @@ func _new_ultimate_name() -> Label:
 	label.add_theme_color_override("font_color", Defines.Visuals.ULTIMATE_COLOR)
 	label.add_theme_color_override("font_outline_color", Defines.Visuals.ULTIMATE_OUTLINE_COLOR)
 	label.add_theme_constant_override("outline_size", Defines.Visuals.ULTIMATE_OUTLINE)
-	label.z_index = Defines.Visuals.ULTIMATE_LAYER
 	return label
 
 ## shows this many nodes of a layer and hides the rest, making the ones that are missing

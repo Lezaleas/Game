@@ -1,6 +1,8 @@
 extends MarginContainer
+class_name FighterPanel
 
-var view: BattleView
+signal capture_pressed
+
 var fighter: FighterSetup
 @export var id: int = 0
 
@@ -27,7 +29,7 @@ var portrait_sprite: AnimatedSprite2D
 @onready var skill_label_3: PanelContainer = %SmallPanel4
 
 func _ready() -> void:
-	add_to_group("refresh")
+	%CaptureButton.pressed.connect(capture_pressed.emit)
 	# The portrait is inside the FighterPortraitDeluxe instanced sub-scene
 	var portrait_panel = get_node_or_null("VBox/PanelContainer2/Content/HBoxContainer/SmallPanel")
 	if portrait_panel:
@@ -35,10 +37,8 @@ func _ready() -> void:
 	if not portrait_sprite:
 		push_warning("FighterPanel %d: portrait_sprite not found" % id)
 
-func refresh_battle_started(_view: BattleView) -> void:
-	view = _view
-	fighter = view.battle.setup.fighters[id]
-	%CaptureButton.setup(view, id)
+func start(_fighter: FighterSetup) -> void:
+	fighter = _fighter
 	_display()
 
 func _display() -> void:
@@ -58,8 +58,6 @@ func _display() -> void:
 	# --- Fighter Name ---
 	if name_label:
 		name_label.text = "Fighter %d" % id
-
-	refresh(0)
 
 	# --- Generator and ultimate ---
 	var generator := fighter.generator
@@ -87,12 +85,10 @@ func _display() -> void:
 		else:
 			lbl.text = ""
 
-func refresh(_delta) -> void:
-	if not fighter:
-		return
-
-	var shown := view.moment.fighters[id]
-	var is_active := id in view.moment.active
+## what changes during the battle
+func show_moment(moment: BattleMoment) -> void:
+	var shown := moment.fighters[id]
+	var is_active := id in moment.active
 	mana_bar.fill_ratio = (shown.mana + shown.undecayable_mana) / Defines.MANA_ULTIMATE_COST
 	mana_pair_label.modulate = Defines.Visuals.MANA_ACTIVE if is_active else Defines.Visuals.MANA_WAITING
 
@@ -100,3 +96,7 @@ func refresh(_delta) -> void:
 	var bars = [bar_pwr, bar_spi, bar_wis, bar_agi]
 	for i in range(bars.size()):
 		bars[i].fill_ratio = clamp(shown.attributes[i] / Defines.Visuals.STAT_BAR_MAX, 0.0, 1.0)
+
+## only enemies can be captured
+func show_capture(can_capture: bool) -> void:
+	%CaptureButton.visible = can_capture and id >= Defines.TEAM_SIZE
