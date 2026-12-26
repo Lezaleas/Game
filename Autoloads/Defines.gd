@@ -25,14 +25,24 @@ const ATTACK_CRIT_MULT = 2.0 # damage multiplier of a critical attack
 # a battle on screen that lasts this many seconds is stopped, and the player loses it. It's only there so a
 # battle that never ends doesn't freeze the game
 const BATTLE_SAFETY_LIMIT = 600.0
-# when a battle is over, it's fought again with stronger or weaker enemies to see how close it was
+# the advantage of a team is how much harder than an identical team it seems to push. It comes from how long it
+# takes to win: see AdvantageTable. After changing these, run Tools/AdvantageRun.tscn to measure them again
+# the ones that are measured, where 0.1 is 10%. Smaller ones take too many battles to tell them from a tie, and with
+# bigger ones the battle doesn't get any shorter
+const ADVANTAGE_STEPS = [0.1, 0.2, 0.4, 0.8, 1.6, 3.2]
+const ADVANTAGE_LUCK = 0.1 # each attack pushes up to 10% more or less, so no two battles are the same
+const ADVANTAGE_TIME_LIMIT = 120.0 # seconds of battle time. Longer battles are ties
+# when a battle is over, it's fought again many times without each skill, to see how much each one is worth. The
+# player sees the values after each round. More battles are more exact, but the player waits longer
+const REMATCH_ROUNDS = 4
+const REMATCH_ROUND_BATTLES = 10 # for each skill
+# and with stronger or weaker enemies, to see how close it was
 const REMATCH_MAX_STRENGTH = 4.0 # times stronger or weaker that we try
 const REMATCH_PRECISION = 0.02 # stop looking when we know the strength this well
 # to know it better, some more battles around the strength we found: how many, and how many times stronger and
-# weaker they go. More battles are more exact, but the player waits longer
-const REMATCH_TEAM_ROW = {battles = 31, width = 1.3} # every skill is compared to it, so it has to be exact
-const REMATCH_SKILL_ROW = {battles = 15, width = 1.15} # for each skill that changes something
-const REMATCH_MIN_VALUE = 0.05 # smaller differences can be luck, so they aren't shown as such
+# weaker they go
+const REMATCH_STRENGTH_ROW = {battles = 31, width = 1.3}
+const REMATCH_STRENGTH_ERROR = 0.05 # the strength can be off by around this much
 const MAX_STAMINA = 100 # fighters start the battle with this much
 const STAMINA_LOSS_VICTORY = 25 # stamina to lose after winning a clash
 const STAMINA_GAIN_TURN = 2 # how much stamina to regen each turn
@@ -177,6 +187,7 @@ var enemies_by_level: Array[Registry] = [
 	preload("res://Data/Registries/Enemies1.tres"),
 	preload("res://Data/Registries/Enemies2.tres"),
 	preload("res://Data/Registries/Enemies3.tres")]
+var advantage_table: AdvantageTable = preload("res://Data/AdvantageTable.tres")
 var levels: Registry = preload("res://Data/Registries/Levels.tres")
 var critters: Registry = preload("res://Data/Registries/Critters.tres")
 var equipment: Registry = preload("res://Data/Registries/Equipment.tres")

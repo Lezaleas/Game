@@ -32,7 +32,7 @@ anchor_right = 1.0
 offset_left = 40.0
 offset_top = 24.0
 offset_right = -40.0
-offset_bottom = 630.0
+offset_bottom = 666.0
 grow_horizontal = 2
 
 [node name="Panels" parent="." instance=ExtResource("3")]

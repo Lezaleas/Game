@@ -1,19 +1,67 @@
 extends TestScene
 
-## Checks what the summary says after fighting a battle again (BattleRematch):
+## Checks what the summary says after fighting a battle again (BattleRematch), and the table that it uses to
+## know how big an advantage is (AdvantageTable):
 ##   godot --headless --path . res://Tests/RematchTests.tscn
 
-const BATTLES = [0, 28] # the player wins the first one and loses the second one
+const BATTLES = [41, 28] # the player wins the first one and loses the second one
 const FAR = 1.5 # times stronger or weaker than the limit, where it's clear who wins
+# to see if the table is too old, some battles like the ones that made it
+const TABLE_ADVANTAGE = 0.8
+const TABLE_PAIRS = 32 # for each stage
+const TABLE_ERROR = 1.4 # times faster or slower than what the table says. Less than that can be luck
 
 var _rematches: Dictionary[int, BattleRematch] = {} # by battle
 
 func run() -> void:
+	check("The table gives back the advantages that it was made with", _read_table())
+	check("Battles take as long to win as the table says. If not, run Tools/AdvantageRun.tscn", _compare_table())
 	check("The same battle always gives the same answers", _answer_twice())
 	check("The answers are what happens in those battles", _check_answers())
 	check("The battle that is fought again doesn't change", _compare_setups())
 	check("It says something for each question, and it fits", _show_answers())
 	check("It can stop in the middle", _stop())
+
+func _read_table() -> PackedStringArray:
+	var problems := PackedStringArray()
+	var table := Defines.advantage_table
+	if table.advantages != Array(Defines.ADVANTAGE_STEPS, TYPE_FLOAT, "", null) or table.seconds.size() != Defines.enemies_by_level.size():
+		return ["it has %d stages and the advantages %s. Run Tools/AdvantageRun.tscn" % [table.seconds.size(), table.advantages]]
+	for stage in table.seconds.size():
+		if table.get_push(stage, 0.0) != 1.0:
+			problems.append("stage %d: a tie is a push of %f" % [stage, table.get_push(stage, 0.0)])
+		for x in table.advantages.size():
+			var speed := 1.0 / table.seconds[stage][x]
+			var push := 1.0 + table.advantages[x]
+			if not is_equal_approx(table.get_push(stage, speed), push) or not is_equal_approx(table.get_push(stage, -speed), 1.0 / push):
+				problems.append("stage %d: %.1f seconds are a push of %f and %f, not %f" % [
+					stage, 1.0 / speed, table.get_push(stage, speed), table.get_push(stage, -speed), push])
+		var last := 0.0
+		for x in range(-100, 101): # also for battles faster than the table
+			var push := table.get_push(stage, x / 200.0)
+			if push <= last:
+				problems.append("stage %d: winning faster than %.3f isn't better" % [stage, (x - 1) / 200.0])
+			last = push
+	return problems
+
+func _compare_table() -> PackedStringArray:
+	var problems := PackedStringArray()
+	var tool := AdvantageRun.new()
+	tool.options.merge(tool._get_default_options())
+	tool.options.seed = 2 # not the battles that made it
+	var stages := Defines.enemies_by_level.size()
+	var speeds := []
+	speeds.resize(stages * TABLE_PAIRS)
+	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(func(index: int):
+		speeds[index] = tool.measure_pair(index / TABLE_PAIRS, TABLE_ADVANTAGE, index), speeds.size()))
+	for stage in stages:
+		var speed: float = speeds.slice(stage * TABLE_PAIRS, (stage + 1) * TABLE_PAIRS).reduce(func(sum, x): return sum + x) / TABLE_PAIRS
+		var expected := 1.0 / Defines.advantage_table.seconds[stage][Defines.ADVANTAGE_STEPS.find(TABLE_ADVANTAGE)]
+		if speed > expected * TABLE_ERROR or speed < expected / TABLE_ERROR:
+			problems.append("stage %d: a team that pushes %d%% harder takes %.1f seconds, not %.1f" % [
+				stage, roundi(TABLE_ADVANTAGE * 100.0), 1.0 / speed, 1.0 / expected])
+	tool.free()
+	return problems
 
 func _answer_twice() -> PackedStringArray:
 	var problems := PackedStringArray()
@@ -35,7 +83,8 @@ func _start(index: int) -> BattleRematch:
 	return rematch
 
 func _describe(rematch: BattleRematch) -> String:
-	return "%s %s %s" % [rematch.decisive_skills, rematch.enemy_strength, rematch.skill_values]
+	return "%s %s %s %s" % [rematch.decisive_skills, rematch.enemy_strength, rematch.get_push(),
+		rematch.get_best_skills().map(func(id): return [id, rematch.get_skill_value(id)])]
 
 func _fight(setup: BattleSetup) -> bool:
 	return Battle.new(setup).simulator.simulate(Defines.BATTLE_SAFETY_LIMIT)
@@ -64,6 +113,23 @@ func _check_answers() -> PackedStringArray:
 					setup.fighters[id].attributes_base[x] *= rematch.enemy_strength * times
 			if _fight(setup) != (times < 1.0):
 				problems.append("battle %d: the limit is %.2f, but it isn't true for %.2f" % [index, rematch.enemy_strength, rematch.enemy_strength * times])
+
+		# the best skill has to be worth what it changes in the battles with it and without it
+		var best := rematch.get_best_skills()[0]
+		var pushes: Array[float] = []
+		for without_best in [false, true]:
+			var sum := 0.0
+			for x in rematch.get_number_of_battles():
+				var setup := TestBattles.get_setup(index)
+				var owner_id := setup.get_skill_owner(best)
+				if without_best:
+					setup.fighters[owner_id].skills.erase(setup.get_skill(best))
+				setup.rng_seed = hash([setup.rng_seed, x])
+				setup.push_luck = Defines.ADVANTAGE_LUCK
+				sum += AdvantageTable.measure(setup)
+			pushes.append(Defines.advantage_table.get_push(TestBattles.get_setup(index).stage, sum / rematch.get_number_of_battles()))
+		if not is_equal_approx(pushes[0] / pushes[1] - 1.0, rematch.get_skill_value(best)) or pushes[1] >= pushes[0]:
+			problems.append("battle %d: the best skill is worth %.3f, not %.3f" % [index, pushes[0] / pushes[1] - 1.0, rematch.get_skill_value(best)])
 	return problems
 
 func _compare_setups() -> PackedStringArray:
@@ -92,11 +158,17 @@ func _show_answers() -> PackedStringArray:
 		box._rematch = _rematches[index]
 		for question in BattleRematch.Question.values():
 			box._show_answer(question)
-			var label := box._lines[question]
-			if label.text == "" or label.text == RematchBox.WAITING or label.get_minimum_size().x > summary.size.x / 2.0 - 60.0:
-				problems.append("battle %d: %s" % [index, label.text])
+		var labels := RematchBox.ANSWERS.map(func(path): return summary.get_node(path))
+		var skills := summary.get_node("%BestSkills").get_children() + summary.get_node("%WorstSkills").get_children()
+		if skills.size() != Defines.Visuals.REMATCH_SHOWN_SKILLS * 4: # two lists with a name and a number
+			problems.append("battle %d: it shows %s" % [index, skills.map(func(label): return label.text)])
+		for label: Label in labels + skills:
+			if label.text == "" or label.text == RematchBox.WAITING:
+				problems.append("battle %d: %s says \"%s\"" % [index, label.name, label.text])
 			if info._sources[label].call() == "":
 				problems.append("battle %d: there is no more information about: %s" % [index, label.text])
+		if summary.get_minimum_size().x > summary.size.x or summary.get_minimum_size().y > summary.size.y:
+			problems.append("battle %d: it needs %s and there is %s" % [index, summary.get_minimum_size(), summary.size])
 		summary.free()
 		info.free()
 	return problems
@@ -106,6 +178,6 @@ func _stop() -> PackedStringArray:
 	for index in BATTLES:
 		var rematch := _start(index)
 		rematch.stop()
-		if rematch.skill_values.size() == _rematches[index].skill_values.size() and _describe(rematch) == _describe(_rematches[index]):
+		if rematch.get_number_of_battles() == _rematches[index].get_number_of_battles():
 			problems.append("battle %d: it went on until the end" % index)
 	return problems

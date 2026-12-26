@@ -45,7 +45,7 @@ func _apply_magic_damage(attacker: FighterState, defender: FighterState, element
 		potency_changes: Array[CmdEvent.Change]) -> void:
 	var at_spi = attacker.attributes[Defines.ATTRIBUTE.Spi].current
 	var df_wis = defender.attributes[Defines.ATTRIBUTE.Wis].current
-	var force: float = Defines.ATTACK_MULT * at_spi / df_wis
+	var force: float = Defines.ATTACK_MULT * at_spi / df_wis * _get_push_mult(attacker)
 	var damage := force * potency
 	var changes: Array[CmdEvent.Change] = []
 	for change in potency_changes:
@@ -86,6 +86,15 @@ func _apply_magic_damage(attacker: FighterState, defender: FighterState, element
 	#endregion -----------------------------------------------
 	
 	_apply_push(attacker, defender, damage, tags, crit_event.is_critical, changes)
+
+## 1, except in the battles that measure something
+func _get_push_mult(attacker: FighterState) -> float:
+	var mult := 1.0
+	if (battle.setup.push_advantage > 0.0) == (attacker.parent.direction == 1):
+		mult += absf(battle.setup.push_advantage)
+	if battle.setup.push_luck:
+		mult *= 1.0 + battle.rng.randf_range(-battle.setup.push_luck, battle.setup.push_luck)
+	return mult
 
 func _apply_push(attacker: FighterState, defender: FighterState, damage: float, tags: Array, critical: bool,
 		changes: Array[CmdEvent.Change]) -> void:

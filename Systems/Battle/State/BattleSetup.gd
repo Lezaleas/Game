@@ -7,6 +7,9 @@ class_name BattleSetup
 @export var fighters: Array[FighterSetup] = [] # the four of the blue team, and then the four of the red one
 @export var stage: int = 0 # sets how fast mana decays
 @export var rng_seed: int
+## only to measure how much each thing helps to win (see BattleRematch), never in the battles of the game
+var push_advantage := 0.0 # how much harder the blue team pushes. 0.1 is 10%, and if it's negative it's the red team
+var push_luck := 0.0 # each attack pushes up to this much more or less. 0.1 is 10%
 
 ## the skills of a battle have an id, which the log uses. They go in this order: the skills of every
 ## fighter, and then the generator and the ultimate of every fighter

@@ -143,7 +143,7 @@ const NUMBER_FONT_SIZES = [18, 17, 16, 15] # the first one that fits in the line
 # summary at the end of a battle
 const SUMMARY_DELAY = 1.0 # after the battle ends, to see how it ended
 const SUMMARY_FONT_SIZE = 26
-const REMATCH_SHOWN_SKILLS = 3 # with more, it only says how many
+const REMATCH_SHOWN_SKILLS = 3 # the best ones and the worst ones, and the ones that decided the battle
 const FRONT_LINE_WIDTH = 3.0 # chart of how far each team got
 const FRONT_FILL_ALPHA = 0.35
 const FRONT_ULTIMATE_SIZE = 8.0

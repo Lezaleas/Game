@@ -163,7 +163,7 @@ func _show_numbers() -> PackedStringArray:
 		var sources := (instance.view.get_node("%InfoBox") as InfoBox)._sources
 		for control in sources:
 			if control is BattleLine or control is FrontChart: continue # they need the mouse
-			if control.get_parent() is RematchBox: continue # they need some time. RematchTests checks them
+			if RematchBox.ANSWERS.any(func(path): return control == instance.view.get_node("%Summary").get_node(path)): continue # they need some time. RematchTests checks them
 			var is_empty: bool = control is BattleSummary or control is NumberRow and control.get_node("%Name").text == ""
 			if (sources[control].call() == "") != is_empty:
 				problems.append("battle %d: %s says \"%s\"" % [index, control.get_path(), sources[control].call()])

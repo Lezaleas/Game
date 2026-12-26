@@ -325,10 +325,8 @@ SHOWING A BATTLE
 - BattleSummary opens over the field some time after the battle ends (SUMMARY_DELAY), and closes
   when going back. While it's open, every panel shows its numbers. It only needs a BattleReport,
   so it works without a BattlePlayer. FrontChart is its chart of how far each team got.
-- RematchBox is the part of the summary that says what would have changed the result. Its answers
-  come from BattleRematch (in Logic), which fights the battle again on another thread, without
-  each skill of the player and against stronger or weaker enemies. The numbers are in Defines
-  (REMATCH_...). A single battle has some luck, so differences under REMATCH_MIN_VALUE don't count.
+- RematchBox is the part of the summary that says what each skill was worth and what would have
+  changed the result. Its answers come from BattleRematch (see WHAT A SKILL IS WORTH).
 - LastBattleScreen shows that summary and the FighterPanels again between battles, over any other
   screen of the run. LastBattle only keeps the BattleSetup, saved with the run, and fights it
   again. If it doesn't end the same way, the game has changed since then and it isn't shown.
@@ -346,6 +344,29 @@ Rules for showing something new:
 
 
 --------------------------------------------------------------------------------
+WHAT A SKILL IS WORTH
+--------------------------------------------------------------------------------
+
+The time that a team takes to win says how much advantage it had. Two identical teams tie, and
+the harder one of them pushes the other, the sooner it wins:
+
+- Data/AdvantageTable.tres has how many seconds it takes to win with each advantage (ADVANTAGE_STEPS)
+  in each stage. An advantage of 10% is one team that pushes 10% harder than an identical one.
+  Tools/AdvantageRun.tscn makes the table, with thousands of battles between identical teams.
+- BattleRematch fights a battle again many times with different luck (REMATCH_ROUNDS), and looks for
+  its average time in the table. Then it does the same without each skill of the player. What the
+  advantage changes is what that skill is worth.
+- The same setup always gives the same battle, so the luck is BattleSetup.push_luck: each attack
+  pushes a bit more or less. push_advantage is the advantage of the blue team. Both are only for
+  this, and they are 0 in the battles of the game.
+- Every skill is tried with the same luck, so the difference is because of the skill.
+- BattleRematch also looks for skills that decided the result, and for how much stronger or weaker the
+  enemies could have been. It works on other threads, and RematchBox shows each answer when it's ready.
+
+Make the table again after a big change in the balance. RematchTests fails when it's too old.
+
+
+--------------------------------------------------------------------------------
 TESTS
 --------------------------------------------------------------------------------
 
@@ -360,7 +381,8 @@ After changing the balance on purpose, save the new results by adding "-- save" 
 It also checks that the log of each battle is complete.
 
 StatsTests checks that the numbers the player sees about a battle add up to what happened in it.
-RematchTests checks the answers of BattleRematch, and that they are always the same.
+RematchTests checks the answers of BattleRematch, that they are always the same, and that battles
+take as long as the AdvantageTable says.
 
 TimelineTests checks when and where the screen shows each thing, without drawing it. Run it
 after changing BattleAnimator or BattleTimeline.
@@ -387,6 +409,9 @@ Random teams fight each other, so everything should win about 50%. Each result s
 can be from the real one (+-), so more battles give better results. A run is compared with the
 one before if both had the same options: run it, change the balance, and run it again.
 All the options are at the start of BalanceRun.gd.
+
+Tools/AdvantageRun.tscn makes the AdvantageTable (see WHAT A SKILL IS WORTH) in some minutes.
+Both extend SharedRun, which splits the work between several copies of the game to go faster.
 
 
 --------------------------------------------------------------------------------

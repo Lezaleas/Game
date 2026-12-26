@@ -8,7 +8,7 @@
 
 [node name="BattleSummary" instance=ExtResource("1")]
 offset_right = 1840.0
-offset_bottom = 606.0
+offset_bottom = 642.0
 script = ExtResource("2")
 
 [node name="Margin" type="MarginContainer" parent="Content" index="0"]
@@ -93,40 +93,103 @@ theme_override_constants/separation = 8
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Best" type="GridContainer" parent="Content/Margin/VBox/Bottom/BestPanel/Content" index="0"]
+[node name="VBox" type="VBoxContainer" parent="Content/Margin/VBox/Bottom/BestPanel/Content" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Best" type="GridContainer" parent="Content/Margin/VBox/Bottom/BestPanel/Content/VBox" index="0"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 24
 theme_override_constants/v_separation = 0
 columns = 3
 
-[node name="RematchPanel" parent="Content/Margin/VBox/Bottom" index="1" instance=ExtResource("3")]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Rematch" type="VBoxContainer" parent="Content/Margin/VBox/Bottom/RematchPanel/Content" index="0"]
+[node name="Rematch" type="VBoxContainer" parent="Content/Margin/VBox/Bottom/BestPanel/Content/VBox" index="1"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 0
 script = ExtResource("rematch")
 
-[node name="DecisiveSkills" type="Label" parent="Content/Margin/VBox/Bottom/RematchPanel/Content/Rematch" index="0"]
+[node name="DecisiveSkills" type="Label" parent="Content/Margin/VBox/Bottom/BestPanel/Content/VBox/Rematch" index="0"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 1
 theme_override_font_sizes/font_size = 26
 
-[node name="EnemyStrength" type="Label" parent="Content/Margin/VBox/Bottom/RematchPanel/Content/Rematch" index="1"]
+[node name="EnemyStrength" type="Label" parent="Content/Margin/VBox/Bottom/BestPanel/Content/VBox/Rematch" index="1"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 1
 theme_override_font_sizes/font_size = 26
 
-[node name="SkillValues" type="Label" parent="Content/Margin/VBox/Bottom/RematchPanel/Content/Rematch" index="2"]
+[node name="RematchPanel" parent="Content/Margin/VBox/Bottom" index="1" instance=ExtResource("3")]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SkillValues" type="VBoxContainer" parent="Content/Margin/VBox/Bottom/RematchPanel/Content" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Title" type="HBoxContainer" parent="Content/Margin/VBox/Bottom/RematchPanel/Content/SkillValues" index="0"]
+layout_mode = 2
+
+[node name="Advantage" type="Label" parent="Content/Margin/VBox/Bottom/RematchPanel/Content/SkillValues/Title" index="0"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 1
 theme_override_font_sizes/font_size = 26
+
+[node name="Progress" type="Label" parent="Content/Margin/VBox/Bottom/RematchPanel/Content/SkillValues/Title" index="1"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"NumberNameLabel"
+mouse_filter = 1
+theme_override_font_sizes/font_size = 26
+
+[node name="Columns" type="HBoxContainer" parent="Content/Margin/VBox/Bottom/RematchPanel/Content/SkillValues" index="1"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Best" type="VBoxContainer" parent="Content/Margin/VBox/Bottom/RematchPanel/Content/SkillValues/Columns" index="0"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="BestTitle" type="Label" parent="Content/Margin/VBox/Bottom/RematchPanel/Content/SkillValues/Columns/Best" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"NumberNameLabel"
+mouse_filter = 1
+theme_override_font_sizes/font_size = 26
+text = "Helped the most"
+
+[node name="BestSkills" type="GridContainer" parent="Content/Margin/VBox/Bottom/RematchPanel/Content/SkillValues/Columns/Best" index="1"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 0
+columns = 2
+
+[node name="Worst" type="VBoxContainer" parent="Content/Margin/VBox/Bottom/RematchPanel/Content/SkillValues/Columns" index="1"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="WorstTitle" type="Label" parent="Content/Margin/VBox/Bottom/RematchPanel/Content/SkillValues/Columns/Worst" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"NumberNameLabel"
+mouse_filter = 1
+theme_override_font_sizes/font_size = 26
+text = "Helped the least"
+
+[node name="WorstSkills" type="GridContainer" parent="Content/Margin/VBox/Bottom/RematchPanel/Content/SkillValues/Columns/Worst" index="1"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 0
+columns = 2
 
 [editable path="Content/Margin/VBox/Middle/TeamsPanel"]
 [editable path="Content/Margin/VBox/Middle/ChartPanel"]

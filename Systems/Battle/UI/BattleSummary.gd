@@ -11,7 +11,7 @@ const DAMAGE_DESCRIPTION = "Damage that each team did to the other one. Each poi
 const WALKED_DESCRIPTION = "How far the four fighters went forward, with the skills that move them."
 const CLASHES_DESCRIPTION = "Clashes that each team won."
 const ULTIMATES_DESCRIPTION = "How many times each team cast an ultimate."
-const CAST_TIME_DESCRIPTION = "How long each team takes to cast an ultimate, on average, since a fighter gets the turn to earn mana. Less is better."
+const CAST_TIME_DESCRIPTION = "How long each team takes to cast an ultimate, on average, since a fighter gets the turn to earn mana. The faster team has the longer bar."
 
 var _report: BattleReport
 var _info: InfoBox
@@ -60,18 +60,24 @@ func _add_teams() -> void:
 	_add_team_row("Walked", WALKED_DESCRIPTION, blue.walked, red.walked)
 	_add_team_row("Clashes won", CLASHES_DESCRIPTION, blue.clashes_won, red.clashes_won)
 	_add_team_row("Ultimates", ULTIMATES_DESCRIPTION, blue.casts, red.casts)
-	_add_team_row("Time to cast", CAST_TIME_DESCRIPTION, blue.get_cast_time() if blue.casts > 0 else 0.0,
-		red.get_cast_time() if red.casts > 0 else 0.0, func(time): return "%.1f s" % time if time > 0.0 else "-")
+	var times := _totals.map(func(team): return team.get_cast_time() if team.casts > 0 else 0.0)
+	var texts := times.map(func(time): return "%.1f s" % time if time > 0.0 else "-")
+	# the bar compares how fast they are, so it's longer for the team that takes less time
+	var speeds := times.map(func(time): return 1.0 / time if time > 0.0 else 0.0)
+	_add_team_row("Time to cast", CAST_TIME_DESCRIPTION, speeds[0], speeds[1], texts)
 
-func _add_team_row(title: String, description: String, blue: float, red: float, get_text: Callable = Utils.format_number) -> void:
+## the bar compares both numbers, and they are also the texts if there aren't others
+func _add_team_row(title: String, description: String, blue: float, red: float, texts := []) -> void:
 	var row: TeamRow = TEAM_ROW.instantiate()
 	%Teams.add_child(row)
+	if texts.is_empty():
+		texts = [Utils.format_number(blue), Utils.format_number(red)]
 	# walking back gives negative numbers
 	var total := maxf(blue, 0.0) + maxf(red, 0.0)
-	row.start(title, get_text.call(blue), get_text.call(red), maxf(blue, 0.0) / total if total > 0.0 else 0.5)
+	row.start(title, texts[0], texts[1], maxf(blue, 0.0) / total if total > 0.0 else 0.5)
 	_info.add(row, func(): return description)
 
-## the fighters and the skill that did the most, of both teams
+## the fighters and the skill that did the most, of both teams. RematchBox says which skills helped the most
 func _add_best() -> void:
 	var fighters := _report.end.stats.fighters
 	var ids := range(fighters.size())
@@ -91,8 +97,8 @@ func _add_best() -> void:
 			best_damage = damage
 	if best_skill != BattleEvent.NONE:
 		var owner_id := _report.setup.get_skill_owner(best_skill)
-		_add_best_row("Best skill", owner_id, "%s of %s" % [_report.setup.get_skill(best_skill).skill_name,
-			_get_fighter_name(owner_id)], "%s damage" % Utils.format_number(best_damage),
+		_add_best_row("Skill damage", owner_id, "%s of %s" % [_report.setup.get_skill(best_skill).skill_name,
+			_get_fighter_name(owner_id)], Utils.format_number(best_damage),
 			_report.describe_skill.bind(owner_id, best_skill, _report.end))
 
 func _get_fighter_name(id: int) -> String:
@@ -104,7 +110,7 @@ func _add_best_row(title: String, fighter: int, best: String, number: String, de
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# in the color of its team, because both can have the same creature
 	label.add_theme_color_override("font_color", Defines.Visuals.TEAM_COLORS[BattleMoment.get_team(fighter)])
-	_add_best_label(number, describe)
+	_add_best_label(number, describe).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 func _add_best_label(text: String, describe: Callable) -> Label:
 	var label := Label.new()

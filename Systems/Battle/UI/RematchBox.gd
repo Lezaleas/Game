@@ -1,36 +1,47 @@
 extends VBoxContainer
 class_name RematchBox
 
-## What would have changed the result of a battle. BattleRematch works it out in the background since the
-## first time that this is on screen, and each line appears when it's known
+## What would have changed the result of a battle, and what each skill is worth. BattleRematch works it out
+## in the background since the first time that this is on screen, and each part appears when it's known
 
+## the parts that are empty until their answer is known. The skills are added later
+const ANSWERS = ["%DecisiveSkills", "%EnemyStrength", "%Advantage", "%Progress", "%BestTitle", "%WorstTitle"]
 const WAITING = "Fighting it again to see what decided it..."
 const STRENGTH_DESCRIPTION = "The same battle, with enemies that have more or less of every attribute. It can be off by around %d%%."
-const VALUES_DESCRIPTION = "What each skill is worth: without it, the enemies would have to be this much weaker for the same result.\n%s\nThe others are worth around %d%% or less."
+const ADVANTAGE_DESCRIPTION = "The same battle, fought %d times with a bit of luck, wins or loses about as fast as if one of two equal teams pushed this much harder."
+const VALUES_DESCRIPTION = "How much harder your team pushes thanks to each skill, from how long the battle takes without it:\n%s"
 
 var _report: BattleReport
 var _rematch: BattleRematch
+var _info: InfoBox
 var _started := false
-var _known := 0 # how many of the questions are answered
-
-@onready var _lines: Array[Label] = [%DecisiveSkills, %EnemyStrength, %SkillValues] # one for each question
+var _known: Array[bool] = [false, false, false] # by question
 
 func _ready() -> void:
 	visibility_changed.connect(_start_when_visible)
 
 func start(report: BattleReport, info: InfoBox) -> void:
 	_report = report
+	_info = info
 	_rematch = BattleRematch.new(report.setup, report.end.winner == BattleRematch.PLAYER)
 	_rematch.answered.connect(_show_answer)
-	var descriptions: Array[Callable] = [_describe_decisive_skills, _describe_strength, _describe_values]
-	for question in _lines.size():
-		info.add(_lines[question], func(): return descriptions[question].call() if question < _known else "")
+	_describe(%DecisiveSkills, BattleRematch.Question.DECISIVE_SKILLS, _describe_decisive_skills)
+	_describe(%EnemyStrength, BattleRematch.Question.ENEMY_STRENGTH, _describe_strength)
+	for label in [%Advantage, %Progress]:
+		_describe(label, BattleRematch.Question.SKILL_VALUES, _describe_advantage)
+	for label in [%BestTitle, %WorstTitle]:
+		_describe(label, BattleRematch.Question.SKILL_VALUES, _describe_values)
+	_show_values(false)
 	_start_when_visible()
+
+## it says nothing until the answer is known
+func _describe(label: Label, question: BattleRematch.Question, describe: Callable) -> void:
+	_info.add(label, func(): return describe.call() if _known[question] else "")
 
 func _start_when_visible() -> void:
 	if _rematch and not _started and is_visible_in_tree():
 		_started = true
-		_lines[0].text = WAITING
+		%DecisiveSkills.text = WAITING
 		_rematch.start()
 
 func _exit_tree() -> void:
@@ -38,13 +49,71 @@ func _exit_tree() -> void:
 		_rematch.stop()
 
 func _show_answer(question: BattleRematch.Question) -> void:
+	_known[question] = true
 	match question:
-		BattleRematch.Question.DECISIVE_SKILLS: _lines[question].text = _get_decisive_skills()
-		BattleRematch.Question.ENEMY_STRENGTH: _lines[question].text = _get_enemy_strength()
-		BattleRematch.Question.SKILL_VALUES: _lines[question].text = _get_best_skill()
-	_known = question + 1
-	if _known < _lines.size():
-		_lines[_known].text = WAITING
+		BattleRematch.Question.DECISIVE_SKILLS:
+			%DecisiveSkills.text = _get_decisive_skills()
+			%EnemyStrength.text = WAITING
+		BattleRematch.Question.ENEMY_STRENGTH:
+			%EnemyStrength.text = _get_enemy_strength()
+			%Advantage.text = WAITING
+		BattleRematch.Question.SKILL_VALUES:
+			_show_values(true)
+
+## the ones at the top and at the bottom. With few skills, none of them is in both lists
+func _show_values(are_known: bool) -> void:
+	var skills: Array[int] = []
+	if are_known:
+		skills = _rematch.get_best_skills()
+	var shown: int = Defines.Visuals.REMATCH_SHOWN_SKILLS
+	var best := skills.slice(0, mini(shown, ceili(skills.size() / 2.0)))
+	var worst := skills.slice(maxi(best.size(), skills.size() - shown))
+	worst.reverse()
+	_fill(%BestSkills, best)
+	_fill(%WorstSkills, worst)
+	%BestTitle.visible = not best.is_empty()
+	%WorstTitle.visible = skills.size() > best.size()
+	if are_known:
+		%Advantage.text = _get_advantage(_rematch.get_push())
+		%Progress.text = "%d of %d battles" % [_rematch.get_number_of_battles(), Defines.REMATCH_ROUNDS * Defines.REMATCH_ROUND_BATTLES]
+
+func _fill(grid: GridContainer, skills: Array[int]) -> void:
+	for label in grid.get_children():
+		grid.remove_child(label)
+		label.queue_free()
+	for id in skills:
+		_add_label(grid, _get_name(id), id).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_add_label(grid, _get_value(id), id).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+func _add_label(grid: GridContainer, text: String, id: int) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.mouse_filter = Control.MOUSE_FILTER_PASS
+	label.add_theme_font_size_override("font_size", Defines.Visuals.SUMMARY_FONT_SIZE)
+	grid.add_child(label)
+	_info.add(label, _describe_skill.bind(id))
+	return label
+
+func _get_value(id: int) -> String:
+	var percent := roundi(_rematch.get_skill_value(id) * 100.0)
+	return "%+d%%" % percent if percent != 0 else "0%"
+
+func _get_advantage(push: float) -> String:
+	var percent := roundi((maxf(push, 1.0 / push) - 1.0) * 100.0)
+	if percent == 0:
+		return "Both teams were even"
+	var most := roundi(Defines.ADVANTAGE_STEPS[-1] * 100.0)
+	return "%s had an advantage of %s%%" % ["You" if push > 1.0 else "The enemy", percent if percent <= most else "more than %d" % most]
+
+func _describe_advantage() -> String:
+	return ADVANTAGE_DESCRIPTION % _rematch.get_number_of_battles()
+
+func _describe_values() -> String:
+	return VALUES_DESCRIPTION % "\n".join(_rematch.get_best_skills().map(func(id): return "%s: %s" % [_get_name(id), _get_value(id)]))
+
+func _describe_skill(id: int) -> String:
+	return "%s\n%s without it." % [_report.describe_skill(_report.setup.get_skill_owner(id), id, _report.end),
+		_get_advantage(_rematch.get_push(id))]
 
 func _get_decisive_skills() -> String:
 	var skills := _rematch.decisive_skills
@@ -78,32 +147,12 @@ func _get_enemy_strength() -> String:
 		return "You would still win against enemies %d times stronger." % times if won \
 			else "You would lose even against enemies %d times weaker." % times
 	var percent := absi(roundi((strength - 1.0) * 100.0))
-	if percent < roundi(Defines.REMATCH_MIN_VALUE * 100.0):
+	if percent < roundi(Defines.REMATCH_STRENGTH_ERROR * 100.0):
 		return "It was close. Slightly %s enemies would have %s." % ["stronger" if won else "weaker", "won" if won else "lost"]
 	return "You would %s against enemies %d%% %s." % ["still win" if won else "win", percent, "stronger" if won else "weaker"]
 
 func _describe_strength() -> String:
-	return STRENGTH_DESCRIPTION % roundi(Defines.REMATCH_MIN_VALUE * 100.0)
-
-func _get_best_skill() -> String:
-	if _rematch.is_out_of_reach():
-		return "No skill of yours could change that."
-	var values := _rematch.skill_values
-	var best: int = values.keys().reduce(func(a, b): return b if values[b] > values[a] else a, BattleEvent.NONE if values.is_empty() else values.keys()[0])
-	if best == BattleEvent.NONE or values[best] <= 0.0:
-		return "None of your skills made a big difference."
-	return "%s helped you the most." % _get_name(best)
-
-func _describe_values() -> String:
-	if _rematch.is_out_of_reach():
-		return "The teams were too far apart to tell what each skill is worth."
-	var values := _rematch.skill_values
-	var ids := values.keys().filter(func(id): return values[id] != 0.0)
-	ids.sort_custom(func(a, b): return values[a] > values[b])
-	var lines := PackedStringArray()
-	for id in ids:
-		lines.append("%s: %d%%" % [_get_name(id), roundi(values[id] * 100.0)] + (", it made things worse" if values[id] < 0.0 else ""))
-	return VALUES_DESCRIPTION % ["\n".join(lines), roundi(Defines.REMATCH_MIN_VALUE * 100.0)]
+	return STRENGTH_DESCRIPTION % roundi(Defines.REMATCH_STRENGTH_ERROR * 100.0)
 
 func _get_name(id: int) -> String:
 	return "%s of %s" % [_report.setup.get_skill(id).skill_name, _report.setup.fighters[_report.setup.get_skill_owner(id)].creature_id]

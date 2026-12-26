@@ -4,9 +4,13 @@ class_name BattleRematch
 ## Fights a battle again with something changed, to know what decided it: without each skill of the
 ## player's team, and against stronger or weaker enemies. The same battle always gives the same answers.
 ##
+## To know what each skill is worth, it fights the battle many times with different luck, with all the
+## skills and without each of them. How long it takes to win says how big the advantage of the team is (see
+## AdvantageTable), and a skill is worth the part of it that the team loses without that skill.
+##
 ## It takes some seconds, so it fights in the background. Read each answer after its signal
 
-signal answered(question: Question)
+signal answered(question: Question) # SKILL_VALUES has several, and each one is more exact
 
 enum Question {DECISIVE_SKILLS, ENEMY_STRENGTH, SKILL_VALUES} # in the order they are answered
 
@@ -16,22 +20,25 @@ const PLAYER = 0 # team
 var decisive_skills: Array[int] = []
 ## how strong the enemies have to be for the other team to win, where 1 is how they were
 var enemy_strength: float = 1.0
-## what each skill of the player is worth, as how much stronger the enemies can be thanks to it. 0.2 is 20%.
-## It's 0 if it's less than REMATCH_MIN_VALUE, because one battle can't tell. Negative if it made things worse
-var skill_values: Dictionary[int, float] = {}
 
 var _setup: BattleSetup
 var _won: bool
-var _task: int = -1
+var _thread := Thread.new() # it only waits for the battles, which use the threads of WorkerThreadPool
 var _stopped := false
+# how fast the player won each battle, without each skill. The ones with all the skills are in NONE
+var _speeds: Dictionary[int, Array] = {}
+var _finished_battles := 0 # the background never changes the speeds of these ones
 
 func _init(setup: BattleSetup, won: bool) -> void:
 	_setup = setup
 	_won = won
+	for skill_id in [BattleEvent.NONE] + _get_player_skills():
+		_speeds[skill_id] = []
+		_speeds[skill_id].resize(Defines.REMATCH_ROUNDS * Defines.REMATCH_ROUND_BATTLES)
 
 func start() -> void:
-	if _task == -1:
-		_task = WorkerThreadPool.add_task(_answer_all)
+	if not _thread.is_started():
+		_thread.start(_answer_all)
 
 ## waits until it has finished. If it's still fighting, it only finishes the battle it's in. Always call it
 ## before forgetting about it
@@ -40,19 +47,46 @@ func stop() -> void:
 	wait()
 
 func wait() -> void:
-	if _task != -1:
-		WorkerThreadPool.wait_for_task_completion(_task)
-		_task = -1
+	if _thread.is_started():
+		_thread.wait_to_finish()
 
 ## if the enemies can be as strong or as weak as we try, and it doesn't change who wins
 func is_out_of_reach() -> bool:
 	return enemy_strength >= Defines.REMATCH_MAX_STRENGTH or enemy_strength <= 1.0 / Defines.REMATCH_MAX_STRENGTH
 
+## how many times harder than the enemies the player's team seems to push, with all its skills or without one
+func get_push(without_skill: int = BattleEvent.NONE) -> float:
+	var speeds := _speeds[without_skill].slice(0, _finished_battles)
+	return Defines.advantage_table.get_push(_setup.stage, speeds.reduce(func(sum, speed): return sum + speed, 0.0) / maxi(speeds.size(), 1))
+
+## how much harder the team pushes thanks to the skill, where 0.2 is 20%. Negative if it does better without it
+func get_skill_value(skill_id: int) -> float:
+	return get_push() / get_push(skill_id) - 1.0
+
+## the skills of the player, from the one that is worth the most
+func get_best_skills() -> Array[int]:
+	var skills := _get_player_skills()
+	var values: Dictionary[int, float] = {}
+	for skill_id in skills:
+		values[skill_id] = get_skill_value(skill_id)
+	skills.sort_custom(func(a, b): return values[a] > values[b] if values[a] != values[b] else a < b)
+	return skills
+
+## how many battles the values come from, for each skill
+func get_number_of_battles() -> int:
+	return _finished_battles
+
 func _answer_all() -> void:
-	var questions := [_find_decisive_skills, _find_enemy_strength, _find_skill_values]
-	for question in questions.size():
-		questions[question].call()
-		if _stopped: return
+	_find_decisive_skills()
+	_answer(Question.DECISIVE_SKILLS)
+	_find_enemy_strength()
+	_answer(Question.ENEMY_STRENGTH)
+	for round in Defines.REMATCH_ROUNDS:
+		_fight_round()
+		_answer(Question.SKILL_VALUES)
+
+func _answer(question: Question) -> void:
+	if not _stopped:
 		answered.emit.call_deferred(question) # in the main thread
 
 func _find_decisive_skills() -> void:
@@ -64,36 +98,34 @@ func _find_enemy_strength() -> void:
 	var limit: float = Defines.REMATCH_MAX_STRENGTH
 	enemy_strength = _find_limit(1.0, limit) if _won else _find_limit(1.0 / limit, 1.0)
 	if not is_out_of_reach():
-		enemy_strength = _measure_limit(enemy_strength, Defines.REMATCH_TEAM_ROW)
+		enemy_strength = _measure_limit(enemy_strength)
 		enemy_strength = maxf(enemy_strength, 1.0) if _won else minf(enemy_strength, 1.0)
 
-## the skill is worth the difference between how strong the enemies can be with it and without it
-func _find_skill_values() -> void:
-	var least: float = 1.0 + Defines.REMATCH_MIN_VALUE
-	var most: float = Defines.REMATCH_MAX_STRENGTH
-	for skill_id in _get_player_skills():
-		skill_values[skill_id] = 0.0
-		if is_out_of_reach():
-			continue
-		var limit := 0.0
-		if not _wins(enemy_strength / least, skill_id):
-			limit = _find_limit(enemy_strength / most, enemy_strength / least, skill_id)
-		elif _wins(enemy_strength * least, skill_id):
-			limit = _find_limit(enemy_strength * least, enemy_strength * most, skill_id)
-		else: # most skills
-			continue
-		var value := enemy_strength / _measure_limit(limit, Defines.REMATCH_SKILL_ROW, skill_id) - 1.0
-		if absf(value) >= Defines.REMATCH_MIN_VALUE:
-			skill_values[skill_id] = value
+## some more battles for each skill
+func _fight_round() -> void:
+	var skills := _speeds.keys()
+	var fight := func(index: int) -> void:
+		if _stopped: return
+		var skill_id: int = skills[index % skills.size()]
+		var battle := _finished_battles + index / skills.size()
+		var setup := _change_setup(1.0, skill_id)
+		setup.rng_seed = hash([_setup.rng_seed, battle]) # the same luck for all the skills, to compare them better
+		setup.push_luck = Defines.ADVANTAGE_LUCK
+		_speeds[skill_id][battle] = AdvantageTable.measure(setup)
+	# only with half of the processor, because the game goes on
+	var task := WorkerThreadPool.add_group_task(fight, skills.size() * Defines.REMATCH_ROUND_BATTLES, maxi(1, OS.get_processor_count() / 2))
+	WorkerThreadPool.wait_for_group_task_completion(task)
+	if not _stopped:
+		_finished_battles += Defines.REMATCH_ROUND_BATTLES
 
 ## the strength of the enemies where the player stops winning, by trying in the middle each time. If the
 ## player always wins or always loses, it returns one of the ends
-func _find_limit(weakest: float, strongest: float, without_skill: int = BattleEvent.NONE) -> float:
+func _find_limit(weakest: float, strongest: float) -> float:
 	var low := weakest
 	var high := strongest
 	while high / low > 1.0 + Defines.REMATCH_PRECISION and not _stopped:
 		var middle := sqrt(low * high)
-		if _wins(middle, without_skill):
+		if _wins(middle):
 			low = middle
 		else:
 			high = middle
@@ -103,10 +135,11 @@ func _find_limit(weakest: float, strongest: float, without_skill: int = BattleEv
 
 ## a better measure of a limit that we already found. Near it, the player can lose to some enemies and win
 ## against slightly stronger ones, so it counts how many battles the player wins around it
-func _measure_limit(limit: float, row: Dictionary, without_skill: int = BattleEvent.NONE) -> float:
+func _measure_limit(limit: float) -> float:
+	var row := Defines.REMATCH_STRENGTH_ROW
 	var wins := 0
 	for x in row.battles:
-		wins += int(_wins(limit * pow(row.width, 2.0 * x / (row.battles - 1) - 1.0), without_skill))
+		wins += int(_wins(limit * pow(row.width, 2.0 * x / (row.battles - 1) - 1.0)))
 	return limit * pow(row.width, 2.0 * wins / row.battles - 1.0)
 
 ## fights the battle again. Returns true if the player wins
