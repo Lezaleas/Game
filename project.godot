@@ -24,7 +24,6 @@ config/icon="res://Assets/Sprites/Common/icon.svg"
 [autoload]
 
 Defines="*res://Autoloads/Defines.gd"
-Log="*uid://dm7mwwoselesw"
 EventBus="*res://Autoloads/EventBus.gd"
 AudioBus="*res://Autoloads/AudioBus.tscn"
 RunManager="*res://Autoloads/RunManager.gd"
@@ -42,7 +41,7 @@ window/vsync/vsync_mode=0
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/GoLogger/plugin.cfg", "res://addons/reactive_signal/plugin.cfg", "res://addons/screen_debug/plugin.cfg", "res://addons/simple_resource_icons/plugin.cfg", "res://addons/yard/plugin.cfg")
+enabled=PackedStringArray("res://addons/reactive_signal/plugin.cfg", "res://addons/screen_debug/plugin.cfg", "res://addons/simple_resource_icons/plugin.cfg", "res://addons/yard/plugin.cfg")
 
 [file_customization]
 
