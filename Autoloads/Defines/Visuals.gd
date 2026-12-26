@@ -108,6 +108,9 @@ const MANA_WAITING = Color(0.62, 0.72, 0.82)
 # pictures under the mouse while dragging something
 const DRAG_SIZE = Vector2(64, 64)
 const DRAG_ALPHA = 0.5
+# names of the attributes, by ATTRIBUTE. The last two have none yet, because nothing uses them
+const ATTRIBUTE_NAMES = ["Power", "Spirit", "Wisdom", "Agility", "Critical", "Critical damage",
+	"Critical defense", "Accuracy", "Evasion"]
 # skills
 const SKILL_GAP = 14 # between the skills of the same cell
 const SKILL_BACKGROUND = Color(0, 0.1, 0.22)

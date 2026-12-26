@@ -1,26 +1,128 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://Systems/Run/Visuals/CritterSelection/CritterInfoPanel.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://Systems/Run/Visuals/CritterSelection/AttributeRow.tscn" id="2_row"]
+
+[sub_resource type="StyleBoxEmpty" id="nothing"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
 
 [node name="PanelContainer" type="PanelContainer"]
 script = ExtResource("1_script")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
-
-[node name="NameLabel" type="Label" parent="VBoxContainer"]
+[node name="Hint" type="Label" parent="."]
 unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+theme_override_font_sizes/font_size = 32
+text = "Put the mouse on a creature to see it here"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+layout_mode = 2
+theme_override_styles/panel = SubResource("nothing")
+horizontal_scroll_mode = 0
+
+[node name="Details" type="VBoxContainer" parent="Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Scroll/Details"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Frame" type="PanelContainer" parent="Scroll/Details/Header"]
+layout_mode = 2
+theme_type_variation = &"InsetPanel"
+
+[node name="Portrait" type="TextureRect" parent="Scroll/Details/Header/Frame"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 128)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Names" type="VBoxContainer" parent="Scroll/Details/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+
+[node name="NameLabel" type="Label" parent="Scroll/Details/Header/Names"]
+unique_name_in_owner = true
+layout_mode = 2
 theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 52
+
+[node name="UserLabel" type="Label" parent="Scroll/Details/Header/Names"]
+unique_name_in_owner = true
+layout_mode = 2
 theme_override_font_sizes/font_size = 28
-autowrap_mode = 3
 
-[node name="AttributesLabel" type="Label" parent="VBoxContainer"]
-unique_name_in_owner = true
-autowrap_mode = 3
+[node name="Attributes" type="HBoxContainer" parent="Scroll/Details"]
+layout_mode = 2
+theme_override_constants/separation = 40
 
-[node name="ManaLabel" type="Label" parent="VBoxContainer"]
+[node name="MainAttributes" type="VBoxContainer" parent="Scroll/Details/Attributes"]
 unique_name_in_owner = true
-autowrap_mode = 3
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.6
+theme_override_constants/separation = 0
 
-[node name="SkillsLabel" type="Label" parent="VBoxContainer"]
+[node name="Power" parent="Scroll/Details/Attributes/MainAttributes" instance=ExtResource("2_row")]
+layout_mode = 2
+attribute = 0
+
+[node name="Spirit" parent="Scroll/Details/Attributes/MainAttributes" instance=ExtResource("2_row")]
+layout_mode = 2
+attribute = 1
+
+[node name="Wisdom" parent="Scroll/Details/Attributes/MainAttributes" instance=ExtResource("2_row")]
+layout_mode = 2
+attribute = 2
+
+[node name="Agility" parent="Scroll/Details/Attributes/MainAttributes" instance=ExtResource("2_row")]
+layout_mode = 2
+attribute = 3
+
+[node name="OtherAttributes" type="VBoxContainer" parent="Scroll/Details/Attributes"]
 unique_name_in_owner = true
-autowrap_mode = 3
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Critical" parent="Scroll/Details/Attributes/OtherAttributes" instance=ExtResource("2_row")]
+layout_mode = 2
+attribute = 4
+
+[node name="CriticalDefense" parent="Scroll/Details/Attributes/OtherAttributes" instance=ExtResource("2_row")]
+layout_mode = 2
+attribute = 6
+
+[node name="Accuracy" parent="Scroll/Details/Attributes/OtherAttributes" instance=ExtResource("2_row")]
+layout_mode = 2
+attribute = 7
+
+[node name="Evasion" parent="Scroll/Details/Attributes/OtherAttributes" instance=ExtResource("2_row")]
+layout_mode = 2
+attribute = 8
+
+[node name="Cards" type="GridContainer" parent="Scroll/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 2
+
+[node name="NoSkillsLabel" type="Label" parent="Scroll/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+theme_override_font_sizes/font_size = 26
+text = "It has no skills"

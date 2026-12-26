@@ -1,36 +1,50 @@
 extends PanelContainer
 class_name CritterInfoPanel
 
-@onready var name_label: Label = %NameLabel
-@onready var attributes_label: Label = %AttributesLabel
-@onready var mana_label: Label = %ManaLabel
-@onready var skills_label: Label = %SkillsLabel
+## Everything about the creature or the fighter under the mouse
+
+const SKILL_CARD = preload("res://Systems/Run/Visuals/CritterSelection/SkillCard.tscn")
+
+func _ready() -> void:
+	clear()
 
 func display_critter(critter: Critter) -> void:
 	if not critter:
 		return
-	name_label.text = "Critter: " + str(critter.id)
-	attributes_label.text = "Attributes: " + str(critter.attributes)
-	mana_label.text = ManaPairing.describe(critter.id)
-	skills_label.text = _list_skills(critter.skills)
+	var users := RunManager.heroes.filter(func(hero): return hero.critter == critter)
+	var user := "With fighter %d" % users[0].id if users else "Not on your team"
+	_display(critter, user, critter.attributes, critter.skills)
 
 func display_fighter(fighter: HeroState) -> void:
 	if not fighter:
 		return
-	name_label.text = "Fighter: " + str(fighter.id)
-	attributes_label.text = "Base Attributes: " + str(fighter.get_base_attributes())
-	mana_label.text = ManaPairing.describe(fighter.critter.id)
-	skills_label.text = _list_skills(SkillGrid.get_skills(fighter))
+	_display(fighter.critter, "Fighter %d" % fighter.id, fighter.get_base_attributes(), SkillGrid.get_skills(fighter))
 
-func _list_skills(skills: Array[Skill]) -> String:
-	var text = "Skills:\n"
-	for skill in skills:
-		if skill:
-			text += "- " + skill.skill_name + "\n"
-	return text
+func _display(critter: Critter, user: String, attributes: Array, skills: Array[Skill]) -> void:
+	%Hint.hide()
+	%Details.show()
+	%NameLabel.text = critter.id
+	%UserLabel.text = user
+	%Portrait.texture = null
+	if critter.sprite and critter.sprite.get_frame_count("default") > 0:
+		%Portrait.texture = critter.sprite.get_frame_texture("default", 0)
+	for row: AttributeRow in %MainAttributes.get_children() + %OtherAttributes.get_children():
+		row.show_value(attributes[row.attribute])
+	var pair := ManaPairing.get_pair(critter.id, RunManager.run_seed)
+	skills = skills.filter(func(skill): return skill != null)
+	%NoSkillsLabel.visible = skills.is_empty()
+	_show_cards(pair + skills)
+
+## the generator and the ultimate go first
+func _show_cards(skills: Array[Skill]) -> void:
+	while %Cards.get_child_count() < skills.size():
+		%Cards.add_child(SKILL_CARD.instantiate())
+	for x in %Cards.get_child_count():
+		var card: SkillCard = %Cards.get_child(x)
+		card.visible = x < skills.size()
+		if card.visible:
+			card.show_skill(skills[x], ["Generator", "Ultimate"][x] if x < 2 else "Skill")
 
 func clear() -> void:
-	name_label.text = "Hover an item to see details"
-	attributes_label.text = ""
-	mana_label.text = ""
-	skills_label.text = ""
+	%Hint.show()
+	%Details.hide()
