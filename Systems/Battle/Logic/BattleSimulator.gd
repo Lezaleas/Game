@@ -1,53 +1,58 @@
-extends Node
+extends BattleHandler
 class_name BattleSimulator
 
-@onready var fighter_handler = %FighterHandler as FighterLogic
-@onready var clash_handler: ClashHandler = %ClashHandler
-@onready var mana_handler: ManaHandler = %ManaHandler
-@onready var win_handler: WinHandler = %WinHandler
+## fights many battles to the end at the same time, on several threads. Their signals come from those
+## threads, so don't connect them to nodes. In the editor it's only a bit faster than one by one, since
+## its version of Godot makes the threads wait for each other
+static func simulate_many(battles: Array[Battle], time_limit: float = Defines.ARENA_TIME_LIMIT) -> void:
+	for a_battle in battles:
+		a_battle.logging = false # the log can't be written from other threads
+	var task := WorkerThreadPool.add_group_task(
+		func(index: int): battles[index].simulator.simulate(time_limit), battles.size())
+	WorkerThreadPool.wait_for_group_task_completion(task)
 
-func on_battle_started():
-	if Situation.battle.simulation:
-		run_arena()
-	else:
-		EventBus.subscribe("turn_started", self)
-
-func run_arena():
-	var turn_limit: int = Defines.seconds_to_turns(Defines.ARENA_TIME_LIMIT)
-	while not Situation.battle.finished:
-		on_turn_started()
-		if Situation.battle.turn >= turn_limit and not Situation.battle.finished:
-			win_handler.lose_by_time()
+## fights the battle to the end at once. The player loses if it takes longer than the limit, in seconds
+## of battle time. Returns true if the player won
+func simulate(time_limit: float = Defines.ARENA_TIME_LIMIT) -> bool:
+	var turn_limit: int = Defines.seconds_to_turns(time_limit)
+	while not battle.state.finished:
+		process_turn()
+		if battle.state.turn >= turn_limit and not battle.state.finished:
+			battle.win_handler.lose_by_time()
+	return battle.state.won
 
 # Processes a single turn of the battle
-func on_turn_started():
-	Situation.battle.turn += 1
+func process_turn() -> void:
+	var state := battle.state
+	if state.finished: return
+	state.turn += 1
 
-	Log.entry("\n")
-	Log.entry("--- Turn: %d ---" % Situation.battle.turn)
-	Log.entry("Positions: %s" % str(Situation.fighters.map(func(f): return f.position_x)))
+	if battle.logging:
+		battle.log_entry("\n")
+		battle.log_entry("--- Turn: %d ---" % state.turn)
+		battle.log_entry("Positions: %s" % str(state.fighters.map(func(f): return f.position_x)))
 
 	# update entities
-	for attribute in Situation.attributes:
+	for attribute in state.attributes:
 		attribute.update()
 
 	# apply skills timed by turns
-	Situation.skills.resolve(CmdTurnStart.new())
+	battle.resolve(CmdTurnStart.new())
 
 	# decay mana, cast ultimates and move the relay on
-	mana_handler.process_turn()
+	battle.mana_handler.process_turn()
 
 	# tick buffs
-	for fighter in Situation.fighters:
+	for fighter in state.fighters:
 		fighter.buffs.tick_all()
 
 	# walk all fighters forward and process their turn
-	for fighter in Situation.fighters:
-		fighter_handler.walk_forward(fighter)
-		fighter_handler.process_turn(fighter)
+	for fighter in state.fighters:
+		battle.fighter_handler.walk_forward(fighter)
+		battle.fighter_handler.process_turn(fighter)
 
 	# check for clashes and resolve them
-	clash_handler.process_clash()
+	battle.clash_handler.process_clash()
 
 	# check if the battle has ended
-	win_handler.check_win_condition()
+	battle.win_handler.check_win_condition()

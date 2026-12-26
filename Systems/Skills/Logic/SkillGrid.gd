@@ -11,10 +11,11 @@ class_name SkillGrid
 const NONE := -1
 
 ## returns the skills a fighter can pick on a cell of the grid. Items with skills replace the
-## skills of the creature wearing them, but only for its own fighter
-static func get_options(hero: HeroState, column: int, slot: int) -> Array[Skill]:
+## skills of the creature wearing them, but only for its own fighter. The grid is the one of the run's
+## team, unless you give another
+static func get_options(hero: HeroState, column: int, slot: int, team := RunManager.heroes) -> Array[Skill]:
 	var options: Array[Skill] = []
-	var skill := RunManager.heroes[column].critter.get_skill(slot)
+	var skill := team[column].critter.get_skill(slot)
 	if not skill:
 		return options
 	if column == hero.id:
@@ -24,8 +25,8 @@ static func get_options(hero: HeroState, column: int, slot: int) -> Array[Skill]
 	return options
 
 ## returns the skill a fighter picked on a column, or null if there is none
-static func get_pick(hero: HeroState, column: int) -> Skill:
-	var options := get_options(hero, column, hero.picks[column])
+static func get_pick(hero: HeroState, column: int, team := RunManager.heroes) -> Skill:
+	var options := get_options(hero, column, hero.picks[column], team)
 	for skill in options:
 		if skill.skill_name == hero.item_skill:
 			return skill
@@ -33,12 +34,12 @@ static func get_pick(hero: HeroState, column: int) -> Skill:
 
 ## returns the skills a fighter takes to battle: its picks from the first slot to the last, and
 ## then the ones that don't come from the grid
-static func get_skills(hero: HeroState) -> Array[Skill]:
+static func get_skills(hero: HeroState, team := RunManager.heroes) -> Array[Skill]:
 	var skills: Array[Skill] = []
 	for slot in range(Defines.SKILL_SLOTS):
 		var column := hero.picks.find(slot)
 		if column != NONE:
-			skills.append(get_pick(hero, column))
+			skills.append(get_pick(hero, column, team))
 	skills.append_array(hero.granted_skills)
 	return skills
 

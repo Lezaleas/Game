@@ -3,6 +3,9 @@ class_name FighterState
 
 var id: int
 var parent: TeamState
+## the battle the fighter is in
+var battle: Battle:
+	get: return parent.parent.battle
 var attributes: Array[AttributeState]
 var skills = [] as Array[Skill]
 var stamina: int = Defines.MAX_STAMINA

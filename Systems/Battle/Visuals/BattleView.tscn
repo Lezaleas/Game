@@ -178,6 +178,7 @@ unique_name_in_owner = true
 script = ExtResource("7_jiex7")
 
 [node name="UltimateVisuals" type="Node2D" parent="."]
+unique_name_in_owner = true
 script = ExtResource("8_mana")
 
 [node name="Control" type="Control" parent="." unique_id=4479847]

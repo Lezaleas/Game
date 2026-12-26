@@ -9,7 +9,7 @@ func _process(delta):
 	if not fighter.spawn_afterimages: return
 	
 	_timer += delta
-	if _timer >= Defines.Visuals.AFTERIMAGE_INTERVAL/Situation.anim_speed:
+	if _timer >= Defines.Visuals.AFTERIMAGE_INTERVAL/fighter.view.turn_timer.anim_speed:
 		_timer = 0.0
 		_spawn_afterimage()
 
@@ -39,5 +39,5 @@ func _spawn_afterimage():
 
 func _fade_and_free(ghost: Sprite2D):
 	var tween := create_tween()
-	tween.tween_property(ghost, "modulate:a", 0.0, Defines.Visuals.AFTERIMAGE_DURATION/Situation.anim_speed)
+	tween.tween_property(ghost, "modulate:a", 0.0, Defines.Visuals.AFTERIMAGE_DURATION/fighter.view.turn_timer.anim_speed)
 	tween.tween_callback(ghost.queue_free)

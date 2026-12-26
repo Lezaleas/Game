@@ -11,7 +11,7 @@ func apply_buff(buff_data: Buff, amount: float, applier: FighterState = null) ->
 	var id = buff_data.id
 	#region Buff Event
 	var buff_event = CmdApplyBuff.new(applier, owner, id, amount)
-	buff_event = Situation.skills.resolve(buff_event)
+	buff_event = owner.battle.resolve(buff_event)
 	if buff_event.is_cancelled: return
 	amount = buff_event.amount
 	#endregion
@@ -19,7 +19,7 @@ func apply_buff(buff_data: Buff, amount: float, applier: FighterState = null) ->
 		buffs[id] = BuffState.new(buff_data, owner)
 	
 	if buffs[id].add_amount(amount, applier):
-		Log.entry("%s applied/triggered on %s" % [buff_data.display_name, owner])
+		owner.battle.log_entry("%s applied/triggered on %s" % [buff_data.display_name, owner])
 
 func tick_all() -> void:
 	for id in buffs:

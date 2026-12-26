@@ -1,5 +1,4 @@
-# MagicCaster.gd
-extends Node
+extends BattleHandler
 class_name AttackHandler
 
 enum Tag { COUNTER }
@@ -8,13 +7,13 @@ enum Tag { COUNTER }
 ## a manual target in the third argument
 func cast(caster: FighterState, element: int, potency: float, target_type: Defines.TARGETING_TYPE, choose = null, tags: Array = []):
 	var targets = _get_targets(caster, target_type, choose)
-	EventBus.emit("battle_action_cast", {
+	battle.cast.emit({
 		"caster": caster,
 		"targets": targets,
 		"element": element,
 		"tags": tags
 	})
-	Situation.skills.resolve(CmdCast.new(caster, tags))
+	battle.resolve(CmdCast.new(caster, tags))
 	for target in targets:
 		_apply_magic_damage(caster, target, element, potency, tags)
 
@@ -34,9 +33,9 @@ func _get_targets(caster: FighterState, target_type: Defines.TARGETING_TYPE, cho
 		Defines.TARGETING_TYPE.Allies:
 			return caster.get_allied_team().fighters
 		Defines.TARGETING_TYPE.Everyone:
-			return Situation.fighters
+			return battle.state.fighters
 		Defines.TARGETING_TYPE.EveryoneButMe:
-			var fighters = Situation.fighters.duplicate() as Array[FighterState]
+			var fighters = battle.state.fighters.duplicate() as Array[FighterState]
 			fighters.erase(caster)
 			return fighters
 		_:
@@ -52,10 +51,10 @@ func _apply_magic_damage(attacker: FighterState, defender: FighterState, element
 	var evasion_event = CmdAttackEvasion.new(attacker, defender)
 	var eva = defender.attributes[Defines.ATTRIBUTE.Eva].current
 	var acc = attacker.attributes[Defines.ATTRIBUTE.Acc].current
-	if randf() < (eva - acc) / 100.0:
+	if battle.rng.randf() < (eva - acc) / 100.0:
 		evasion_event.is_evaded = true
 	
-	evasion_event = Situation.skills.resolve(evasion_event)
+	evasion_event = battle.resolve(evasion_event)
 	if evasion_event.is_evaded: return
 	#endregion -----------------------------------------------
 	
@@ -63,17 +62,17 @@ func _apply_magic_damage(attacker: FighterState, defender: FighterState, element
 	var crit_event = CmdAttackCrit.new(attacker, defender)
 	var crit_chance = attacker.attributes[Defines.ATTRIBUTE.Crit].current
 	var crit_def = defender.attributes[Defines.ATTRIBUTE.Cdef].current
-	if randf() < (crit_chance - crit_def) / 100.0:
+	if battle.rng.randf() < (crit_chance - crit_def) / 100.0:
 		crit_event.is_critical = true
 	
-	crit_event = Situation.skills.resolve(crit_event)
+	crit_event = battle.resolve(crit_event)
 	if crit_event.is_critical:
 		damage *= crit_event.critical_mult
 	#endregion -----------------------------------------------
 	
 	#region Attack Event ------------------------------------
 	var attack_event = CmdAttack.new(attacker, defender, damage, tags)
-	attack_event = Situation.skills.resolve(attack_event)
+	attack_event = battle.resolve(attack_event)
 	if attack_event.is_cancelled: return
 	damage = attack_event.damage
 	#endregion -----------------------------------------------
@@ -84,5 +83,5 @@ func _apply_push(attacker: FighterState, defender: FighterState, damage: float, 
 	defender.position_x -= defender.parent.direction * damage
 	attacker.dmg_del += damage
 	defender.dmg_rec += damage
-	Situation.skills.resolve(CmdDealDmg.new(attacker, damage, tags))
-	Situation.skills.resolve(CmdReceiveDmg.new(defender, damage, tags))
+	battle.resolve(CmdDealDmg.new(attacker, damage, tags))
+	battle.resolve(CmdReceiveDmg.new(defender, damage, tags))

@@ -26,7 +26,6 @@ var portrait_sprite: AnimatedSprite2D
 @onready var skill_label_3: PanelContainer = %SmallPanel4
 
 func _ready() -> void:
-	%CaptureButton.fighter_id = id
 	add_to_group("refresh")
 	# The portrait is inside the FighterPortraitDeluxe instanced sub-scene
 	var portrait_panel = get_node_or_null("VBox/PanelContainer2/Content/HBoxContainer/SmallPanel")
@@ -35,8 +34,9 @@ func _ready() -> void:
 	if not portrait_sprite:
 		push_warning("FighterPanel %d: portrait_sprite not found" % id)
 
-func refresh_battle_started() -> void:
-	fighter = Situation.fighters[id]
+func refresh_battle_started(view: BattleView) -> void:
+	fighter = view.battle.state.fighters[id]
+	%CaptureButton.setup(view, id)
 	_display()
 
 func _display() -> void:

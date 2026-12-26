@@ -2,11 +2,9 @@ extends Node2D
 
 ## Shows the name of an ultimate over the fighter who casts it
 
-func _ready() -> void:
-	EventBus.subscribe("battle_action_ultimate", self)
+var view: BattleView
 
-func on_battle_action_ultimate(caster: FighterState) -> void:
-	if Situation.battle.simulation or not caster.view: return
+func on_ultimate_cast(caster: FighterState) -> void:
 	caster.view.play_magic_animation()
 
 	var label := Label.new()
@@ -19,7 +17,7 @@ func on_battle_action_ultimate(caster: FighterState) -> void:
 	add_child(label)
 	label.position = caster.view.position - Vector2(label.get_minimum_size().x / 2.0, Defines.Visuals.ULTIMATE_HEIGHT)
 
-	var tween := label.create_tween().set_speed_scale(Situation.anim_speed)
+	var tween := label.create_tween().set_speed_scale(view.turn_timer.anim_speed)
 	tween.tween_property(label, "position:y", label.position.y - Defines.Visuals.ULTIMATE_RISE, Defines.Visuals.ULTIMATE_DURATION)
 	tween.parallel().tween_property(label, "modulate:a", 0.0, Defines.Visuals.ULTIMATE_DURATION).set_ease(Tween.EASE_IN)
 	tween.tween_callback(label.queue_free)

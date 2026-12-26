@@ -2,6 +2,7 @@ extends CanvasLayer
 
 var debug_label: Label
 var _registry_entries: Dictionary = {}
+var _registry_lock := Mutex.new() # battles can ask from several threads
 
 func _ready() -> void:
 	debug_label = Label.new()
@@ -20,12 +21,14 @@ func hide_debug() -> void:
 
 ## returns everything in a registry, always in the same order. It stays loaded, so it's fast to ask again
 func get_entries(registry: Registry) -> Array:
+	_registry_lock.lock()
 	if not _registry_entries.has(registry):
 		_registry_entries[registry] = registry.get_all_string_ids().map(registry.load_entry)
-	return _registry_entries[registry]
+	var entries: Array = _registry_entries[registry]
+	_registry_lock.unlock()
+	return entries
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("q"): win()
 	if event.is_action_pressed("exit_game"): get_tree().quit()
 	if event.is_action_pressed("toggle_fullscreen"): toggle_fullscreen()
 
@@ -39,11 +42,6 @@ func start_arena():
 	var arena = Arena.new()
 	arena.start_arena()
 	
-func win():
-	if Situation.teams:
-		for fighter in Situation.teams[0].fighters:
-			fighter.position_x = Defines.DEBUG_WIN_POSITION
-		
 ## Returns a number between 1 and max_value inclusive.
 ## Pass the RNG instance you want to use.
 func roll_dice(max_value: int, rng: RandomNumberGenerator) -> int:
@@ -55,7 +53,7 @@ func chance(percent: float, rng: RandomNumberGenerator) -> bool:
 	return rng.randf() < percent / 100.0
 
 ## receives a herostate and a fighterstate and writes the hero properties on the fighter
-func HeroToFighter(hero:HeroState, fighter:FighterState) -> FighterState:
+func HeroToFighter(hero:HeroState, fighter:FighterState, team: Array[HeroState] = RunManager.heroes) -> FighterState:
 
 	var base_attributes: = hero.get_base_attributes()
 	var equipment_attributes: = hero.get_equip_attributes()
@@ -64,7 +62,7 @@ func HeroToFighter(hero:HeroState, fighter:FighterState) -> FighterState:
 		fighter.attributes[x].mult = hero.attributes_mult[x]
 		fighter.attributes[x].base += equipment_attributes[x]
 
-	fighter.skills = SkillGrid.get_skills(hero) + hero.passives
+	fighter.skills = SkillGrid.get_skills(hero, team) + hero.passives
 	fighter.sprite = hero.critter.sprite
 	fighter.creature_id = hero.critter.id
 	return fighter

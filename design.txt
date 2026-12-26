@@ -201,7 +201,8 @@ AUTOLOADS
   EventBus     — A dynamic signal bus. Systems communicate via:
 				   EventBus.subscribe("event_name", target, "method_name")
 				   EventBus.emit("event_name", data)
-				 Prefer this over direct signal connections between systems.
+				 Prefer this over direct signal connections between systems. The
+				 events of a battle are the exception (see Battles section below).
 
   Defines      — All game constants (CLASH_ENGAGE_RANGE, STAMINA_LOSS_VICTORY,
 				 MANA_DECAY, what a new run starts with, file paths, etc.) and
@@ -219,16 +220,38 @@ AUTOLOADS
 				 (the team and its skill picks, the creatures and items the
 				 player owns, etc.).
 
-  Situation    — Stores all runtime state for the current battle. This is the
-				 single source of truth for anything happening in a battle right
-				 now. Key properties:
-				   battle       → BattleState (root of the battle state tree)
-				   teams        → Array[TeamState] (index 0 = blue, 1 = red)
-				   fighters     → flat Array[FighterState] (all fighters)
-				   attributes   → flat Array[AttributeState]
-				   skills       → SkillsState (manages active skill listeners)
-				   attack_handler → AttackHandler node reference
-				   mana_handler → ManaHandler node reference
+
+--------------------------------------------------------------------------------
+BATTLES
+--------------------------------------------------------------------------------
+
+There is no global with the current battle. Each battle is a Battle object with
+everything it needs, and battles share nothing, so many can be fought at the same time.
+A Battle doesn't need a scene. Key properties:
+
+  level          — LevelData being fought
+  state          — BattleState, with everything about the battle right now
+  rng            — Its random numbers. In the same run, the same teams and seed always
+				   give the same battle. Never use randf() or similar in battle code
+  simulator, attack_handler, mana_handler, clash_handler, fighter_handler, win_handler
+				 — The scripts that run its rules. They extend BattleHandler
+
+To fight one without showing it, and read the result:
+
+  var battle := Battle.new(level, heroes)
+  var won := battle.simulator.simulate()
+
+BattleSimulator.simulate_many(battles) fights a list of them on several threads.
+BattleInstance.open(level) shows one on screen, and gives its result to the run.
+
+- Skills reach their battle with owner.battle. Handlers and state objects have it too, or
+  reach it through their fighter.
+- What happens in a battle is announced with the signals of its Battle (cast,
+  clash_started, ultimate_cast, ended), never with EventBus, which every battle shares.
+- Battle code writes to the log with battle.log_entry() or a skill's entry(). Only the
+  battle on screen really writes, because the log is very slow.
+- Battle code can't change the run or the scene. BattleInstance and Arena do that when
+  the battle ends.
 
 
 --------------------------------------------------------------------------------
@@ -242,9 +265,9 @@ BattleState
 	   │    └─ ManaState
 	   └─ RelayState
 
-All state objects also appear in flat arrays on Situation for fast iteration.
+All state objects also appear in flat arrays on BattleState for fast iteration.
 State objects hold a `parent` reference to their parent state object.
-State objects are created by Situation.new_state() at battle start.
+State objects are created by BattleState when its Battle is created.
 
 
 --------------------------------------------------------------------------------

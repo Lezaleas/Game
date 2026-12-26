@@ -8,12 +8,13 @@ var callback: Callable
 # Called to initialize the projectile.
 # start_pos: Global position where the projectile starts.
 # target: The node it moves towards.
+# anim_speed: Speed of the battle.
 # on_hit: Function to call when it reaches the target.
-func setup(start_pos: Vector2, target: Node2D, on_hit: Callable) -> void:
+func setup(start_pos: Vector2, target: Node2D, anim_speed: float, on_hit: Callable) -> void:
 	position = start_pos
 	target_node = target
 	callback = on_hit
-	speed *= Situation.anim_speed
+	speed *= anim_speed
 	set_process(true)
 
 func _process(delta: float) -> void:

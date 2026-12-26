@@ -8,4 +8,4 @@ class_name GeneratorSkill
 @export var stat: Defines.PERKATT
 
 func generate(amount: float) -> void:
-	Situation.mana_handler.gain_mana(owner, amount)
+	owner.battle.mana_handler.gain_mana(owner, amount)

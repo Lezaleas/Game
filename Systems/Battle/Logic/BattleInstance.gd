@@ -1,43 +1,63 @@
 extends Node
+class_name BattleInstance
+
+## Shows a battle on screen, sets its pace, and brings its result to the run. Use open() to go to one
+
+var battle: Battle
 
 @onready var view = %View as BattleView
-@onready var simulator = %Simulator as BattleSimulator
 @onready var turn_timer = %TurnTimer as TurnTimer
 @onready var input = %InputHandler as InputHandler
 
+## changes the scene to a battle between the player's team and a level
+static func open(level: LevelData, player_team := RunManager.heroes) -> void:
+	var instance: BattleInstance = load(Defines.BATTLE_SCENE).instantiate()
+	instance.battle = Battle.new(level, player_team)
+	RunManager.get_tree().change_scene_to_node(instance)
+
 func _ready():
-	EventBus.subscribe_many(["battle_started"], [view, turn_timer, simulator])
-	EventBus.subscribe_many(["1_released", "2_released", "3_released", "4_released"], [self])
+	EventBus.subscribe_many(["1_released", "2_released", "3_released", "4_released", "q_pressed"], [self])
 
-	Situation.new_state()
-	Situation.attack_handler = %AttackHandler
-	Situation.mana_handler = %ManaHandler
-	Situation.battle.battle_type = Situation.level_data.battle_type
+	battle.logging = true
+	battle.wait_for_clash = _wait_for_clash
+	battle.ended.connect(_on_battle_ended)
+	view.capture_requested.connect(_on_capture_requested)
+	turn_timer.turn_started.connect(battle.simulator.process_turn)
 	turn_timer.set_game_speed(Defines.Visuals.BATTLE_SPEED)
-	
-	if not Situation.level_data.player_team:
-		Situation.level_data.player_team = RunManager.heroes
-	
-	# Load informaiton from the run heroes and apply them to the in combat fighters
-	for x in range(Situation.player_team_data.size()):
-		Utils.HeroToFighter(Situation.level_data.player_team[x], Situation.fighters[x])
-	var level: = Situation.level_data
-	var enemies: = [level.enemy0, level.enemy1, level.enemy2, level.enemy3]
-	for x in range(enemies.size()):
-		Utils.EnemyToFighter(enemies[x], Situation.teams[1].fighters[x])
 
-	# Load skills from intermission data
-	for fighter in Situation.fighters:
-		if fighter.skills:
-			for skill in fighter.skills:
-				Situation.skills.add_skill(fighter, skill)
-				
-	Situation.mana_handler.setup()
-
-	Log.entry("BattleInstance Ready. Initial logic state created.")
-	EventBus.emit("battle_started")
+	battle.log_entry("BattleInstance Ready. Initial logic state created.")
+	view.start_battle(battle, turn_timer)
+	turn_timer.start_battle()
 
 func on_1_released(): turn_timer.set_game_speed(Defines.Visuals.BATTLE_SPEED_KEYS[0])
 func on_2_released(): turn_timer.set_game_speed(Defines.Visuals.BATTLE_SPEED_KEYS[1])
 func on_3_released(): turn_timer.set_game_speed(Defines.Visuals.BATTLE_SPEED_KEYS[2])
 func on_4_released(): turn_timer.set_game_speed(Defines.Visuals.BATTLE_SPEED_KEYS[3])
+
+## debug key that wins the battle
+func on_q_pressed():
+	for fighter in battle.state.teams[0].fighters:
+		fighter.position_x = Defines.DEBUG_WIN_POSITION
+
+## stops the turns while a clash is shown
+func _wait_for_clash() -> void:
+	turn_timer.pause_timer(true)
+	await get_tree().create_timer(Defines.Visuals.CLASH_DURATION / turn_timer.anim_speed).timeout
+	turn_timer.pause_timer(false)
+
+func _on_battle_ended(winner_team: int) -> void:
+	turn_timer.stop()
+	# when the player wins, the battle stays on screen until a creature is captured
+	if winner_team == 1:
+		_leave()
+
+func _on_capture_requested(fighter_id: int) -> void:
+	RunManager.critters.append(Critter.from_enemy(battle.state.fighters[fighter_id].enemy_data))
+	battle.level.cleared = true
+	for reward in battle.level.rewards:
+		if reward:
+			reward.apply_reward()
+	_leave()
+
+func _leave() -> void:
+	get_tree().change_scene_to_file(Defines.RUN_SCENE)

@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+var view: BattleView
+
 @onready var label_blue = %LabelBlue
 @onready var label_red = %LabelRed
 
@@ -56,11 +58,11 @@ func start_clash(data: Dictionary) -> void:
 	bar.queue_free()
 
 func _get_fighter_view(id: int) -> FighterView:
-	return Situation.fighters[id].view
+	return view.battle.state.fighters[id].view
 
 func _dash_winner(winner_view: FighterView, loser_view:FighterView, blue_won: int) -> void:
-	EventBus.emit("request_pause", true)
-	for fighter in Situation.fighters:
+	view.turn_timer.pause_timer(true)
+	for fighter in view.battle.state.fighters:
 		fighter.view.lock_movement()
 	var tween = create_tween()
 	var orig_pos = winner_view.position
@@ -69,24 +71,24 @@ func _dash_winner(winner_view: FighterView, loser_view:FighterView, blue_won: in
 	
 	# Dash in
 	tween.tween_property(winner_view, "position", dash_to,
-		Defines.Visuals.CLASH_DASH_IN / Situation.anim_speed) \
+		Defines.Visuals.CLASH_DASH_IN / view.turn_timer.anim_speed) \
 		.set_trans(Tween.TRANS_BACK) \
 		.set_ease(Tween.EASE_IN)
 	
 	await get_tree().create_timer(
-	Defines.Visuals.CLASH_DASH_IN / Situation.anim_speed + Defines.Visuals.CLASH_HIT / Situation.anim_speed).timeout
+	Defines.Visuals.CLASH_DASH_IN / view.turn_timer.anim_speed + Defines.Visuals.CLASH_HIT / view.turn_timer.anim_speed).timeout
 	winner_view.spawn_afterimages = false
 	if tween: tween.kill()
 	tween = create_tween()
 	
 	# Return with elasticity
 	tween.tween_property(winner_view, "position", orig_pos,
-		Defines.Visuals.CLASH_DASH_OUT / Situation.anim_speed) \
+		Defines.Visuals.CLASH_DASH_OUT / view.turn_timer.anim_speed) \
 		.set_trans(Tween.TRANS_SINE) \
 		.set_ease(Tween.EASE_IN_OUT)
 		
-	await get_tree().create_timer(Defines.Visuals.CLASH_DASH_OUT / Situation.anim_speed).timeout
+	await get_tree().create_timer(Defines.Visuals.CLASH_DASH_OUT / view.turn_timer.anim_speed).timeout
 		
-	for fighter in Situation.fighters:
+	for fighter in view.battle.state.fighters:
 		fighter.view.unlock_movement()
-	EventBus.emit("request_pause", false)
+	view.turn_timer.pause_timer(false)

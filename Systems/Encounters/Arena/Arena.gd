@@ -1,18 +1,21 @@
-extends Node
+extends RefCounted
 class_name Arena
 
 var current_wave: int
-var current_encounter: LevelData
 
+## fights waves until the player loses one, without showing them, and gives the rewards
 func start_arena() -> void:
 	current_wave = max(0, RunManager.arena_record - Defines.ARENA_OFFSET)
-	EventBus.subscribe("battle_won", self)
-	start_next_wave()
+	var won := true
+	# the arena ends with the last wave that has a reward
+	while won and current_wave < Defines.ARENA_REWARDS.size() - 1:
+		current_wave += 1
+		var battle := Battle.new(generate_wave(), RunManager.heroes)
+		won = battle.simulator.simulate()
 
-func start_next_wave() -> void:
-	current_wave += 1
-	current_encounter = generate_wave()
-	Situation.start_battle(current_encounter)
+	RunManager.arena_record = max(RunManager.arena_record, current_wave)
+	RunManager.equipment.append_array(generate_rewards(current_wave))
+	RunManager.get_tree().change_scene_to_file(Defines.RUN_SCENE)
 
 func generate_wave() -> LevelData:
 	var tier: int = mini(Defines.NUMBER_OF_STAGES - 1, (current_wave - 1) / Defines.ARENA_WAVES_PER_STAGE)
@@ -49,19 +52,6 @@ func _encounter_validated(enemy_team) -> bool:
 		if not enemy_team.any(func(enemy): return enemy.role in roles):
 			return false
 	return true
-
-func on_battle_won(team_id) -> void:
-	# the arena ends with the last wave that has a reward
-	if team_id == 0 and current_wave < Defines.ARENA_REWARDS.size() - 1:
-		start_next_wave()
-		return
-	RunManager.arena_record = max(RunManager.arena_record, current_wave)
-	var rewards = generate_rewards(current_wave)
-	for item in rewards:
-		RunManager.equipment.append(item)
-	Situation.clear_state_generic()
-	RunManager.get_tree().change_scene_to_file(Defines.RUN_SCENE)
-	queue_free()
 
 func generate_rewards(wave: int) -> Array:
 	var rewards: Array = []

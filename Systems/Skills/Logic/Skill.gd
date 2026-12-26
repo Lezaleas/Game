@@ -15,4 +15,5 @@ func _to_string():
 	return (skill_name)
 
 func entry(log_entry: String) -> void:
-	Log.entry(skill_name + " - " + str(owner) + " " + log_entry, 1)
+	if owner.battle.logging:
+		owner.battle.log_entry(skill_name + " - " + str(owner) + " " + log_entry, 1)

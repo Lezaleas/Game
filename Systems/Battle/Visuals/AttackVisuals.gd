@@ -2,10 +2,7 @@ extends Node
 
 const PROJECTILE_SCENE = preload("res://Systems/Battle/Visuals/Projectile.tscn")
 
-func _ready() -> void:
-	EventBus.subscribe("battle_action_cast", self, "_on_battle_action_cast")
-
-func _on_battle_action_cast(data: Dictionary) -> void:
+func on_cast(data: Dictionary) -> void:
 	var caster_state = data.caster as FighterState
 	var targets = data.targets as Array
 	
@@ -21,7 +18,7 @@ func _on_battle_action_cast(data: Dictionary) -> void:
 		var projectile = PROJECTILE_SCENE.instantiate()
 		add_child(projectile)
 		# Offset projectile start to handle sprite size? 
-		projectile.setup(caster_view.position, target_view, func(): _on_projectile_hit(target_view))
+		projectile.setup(caster_view.position, target_view, caster_view.view.turn_timer.anim_speed, func(): _on_projectile_hit(target_view))
 
 func _on_projectile_hit(target_view) -> void:
 	if target_view:

@@ -8,6 +8,6 @@ func ApplyBuff(command: CmdApplyBuff) -> CmdApplyBuff:
 		if AttackHandler.Tag.COUNTER in command.tags:
 			return command
 			
-		Situation.attack_handler.cast(owner,element,power,Defines.TARGETING_TYPE.Choose,command.defender, [AttackHandler.Tag.COUNTER])
-		Log.entry("hexstrike casted on %s" % [command.defender], 1)
+		owner.battle.attack_handler.cast(owner,element,power,Defines.TARGETING_TYPE.Choose,command.defender, [AttackHandler.Tag.COUNTER])
+		entry("casted on %s" % command.defender)
 	return command

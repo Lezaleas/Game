@@ -1,4 +1,4 @@
-extends Node
+extends BattleHandler
 class_name FighterLogic
 
 func walk_forward(fighter: FighterState) -> void:
@@ -6,7 +6,7 @@ func walk_forward(fighter: FighterState) -> void:
 	var distance = fighter.attributes[Defines.ATTRIBUTE.Agi].current * fighter.parent.direction * Defines.MOVE_SPEED as float
 	#region Walk Event
 	var cmd_walk = CmdWalk.new(fighter, distance)
-	cmd_walk = Situation.skills.resolve(cmd_walk)
+	cmd_walk = battle.resolve(cmd_walk)
 	if cmd_walk.is_cancelled: return
 	distance = cmd_walk.distance
 	#endregion

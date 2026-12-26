@@ -5,6 +5,7 @@ class_name ExampleSkill
 # the skill handler will check if skills active in battle have certain methods
 # these methods correspond to each clash event possible
 # the full list of clash events in on the defines autoload
+# owner is the fighter that has the skill, and owner.battle is the battle it is in
 
 func TurnStart(command: CmdTurnStart) -> CmdTurnStart:
 	# this function will execute when a turnstart event is called
@@ -15,7 +16,7 @@ func SelfClashLink(command: CmdClashLink) -> CmdClashLink:
 	# since this function has the self prefix, it will execute on clash links,
 	# but only if self = event main fighter
 	command.damage_mult *= power
-	# make sure to properly log each skill activation using the Log.entry method
+	# make sure to properly log each skill activation using the entry method
 	# the method will append skill name and owner fighter
-	Log.entry("won a clash and allies deal more damage")
+	entry("won a clash and allies deal more damage")
 	return command

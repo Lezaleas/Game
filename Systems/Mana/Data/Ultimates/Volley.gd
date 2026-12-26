@@ -5,5 +5,5 @@ class_name Volley
 
 func _on_cast() -> void:
 	for ally in owner.parent.fighters:
-		Situation.attack_handler.cast(ally, element, power, Defines.TARGETING_TYPE.Choose,
+		owner.battle.attack_handler.cast(ally, element, power, Defines.TARGETING_TYPE.Choose,
 			owner.get_enemy_team().get_front_fighter())

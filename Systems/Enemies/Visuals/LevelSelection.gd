@@ -32,9 +32,7 @@ func _on_level_hovered(data: LevelData) -> void:
 	info_panel.display(data)
 
 func _on_level_selected(data: LevelData) -> void:
-	Situation.level_data = data
-	Situation.player_team_data = RunManager.heroes
-	get_tree().change_scene_to_file(Defines.BATTLE_SCENE)
+	BattleInstance.open(data)
 
 func _on_randomize_rewards_pressed() -> void:
 	ProgressionManager.produce_items()

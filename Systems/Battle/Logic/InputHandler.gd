@@ -8,6 +8,7 @@ func is_1_pressed() -> bool:
 # Process raw input events and emit signals
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("exit_game"): get_tree().quit()
+	if event.is_action_pressed("q"): EventBus.emit("q_pressed")
 	if event.is_action_pressed("1"): EventBus.emit("move_right_pressed")
 	if event.is_action_released("1"): EventBus.emit("1_released")
 	if event.is_action_pressed("2"): EventBus.emit("move_up_pressed")

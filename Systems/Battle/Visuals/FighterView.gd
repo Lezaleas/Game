@@ -2,6 +2,7 @@ extends Node2D
 class_name FighterView
 
 @onready var sprite: AnimatedSprite2D = %Sprite
+var view: BattleView
 var fighter_state: FighterState
 var id = 0 as int
 var current_speed: float = 1.0
@@ -13,10 +14,10 @@ var spawn_afterimages: = false
 
 func _ready():
 	add_to_group("refresh")
-	EventBus.subscribe("game_speed_changed", self, "_on_game_speed_changed")
+	view.turn_timer.speed_changed.connect(_on_speed_changed)
 	
-func refresh_battle_started():
-	fighter_state = Situation.fighters[id]
+func refresh_battle_started(_view):
+	fighter_state = view.battle.state.fighters[id]
 	sprite.sprite_frames = fighter_state.sprite
 	self.position.y = fighter_state.position_y
 	self.position.x = fighter_state.position_x
@@ -73,8 +74,8 @@ func play_clashing_animation() -> void:
 	else:
 		push_warning("Animation 'clashing' not found")
 
-func _on_game_speed_changed(_speed: float) -> void:
-	current_speed = Situation.anim_speed
+func _on_speed_changed() -> void:
+	current_speed = view.turn_timer.anim_speed
 	sprite.speed_scale = current_speed
 	if hit_flash_tween and hit_flash_tween.is_valid():
 		hit_flash_tween.set_speed_scale(current_speed)

@@ -1,18 +1,20 @@
 extends Timer
 class_name TurnTimer
 
+signal turn_started
+signal speed_changed
+
 @export var turn_duration: float = Defines.TURN_DURATION
 var manual_turns: = false
+var anim_speed := 1.0
 
-func on_battle_started() -> void:
-	EventBus.subscribe("request_pause", self, "pause_timer")
+func start_battle() -> void:
 	connect("timeout", Callable(self, "_on_timeout"))
 	wait_time = turn_duration
 	start()
-	Situation.turn_timer = self
 
 func _on_timeout() -> void:
-	EventBus.emit("turn_started")
+	turn_started.emit()
 
 func pause_timer(pause: bool) -> void:
 	if pause:
@@ -34,8 +36,8 @@ func set_game_speed(speed_multiplier: float) -> void:
 			stop()
 	else:
 		manual_turns = false
-		Situation.anim_speed = speed_multiplier
+		anim_speed = speed_multiplier
 		wait_time = turn_duration / speed_multiplier
 		if is_stopped():
 			start() # Restart if it was paused and speed is changed
-	EventBus.emit("game_speed_changed", speed_multiplier)
+	speed_changed.emit()
