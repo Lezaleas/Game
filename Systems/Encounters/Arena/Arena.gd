@@ -10,7 +10,8 @@ func start_arena() -> void:
 	# the arena ends with the last wave that has a reward
 	while won and current_wave < Defines.ARENA_REWARDS.size() - 1:
 		current_wave += 1
-		var battle := Battle.new(generate_wave(), RunManager.heroes)
+		var setup := BattleSetup.from_level(generate_wave(), RunManager.heroes, RunManager.run_seed)
+		var battle := Battle.new(setup)
 		won = battle.simulator.simulate()
 
 	RunManager.arena_record = max(RunManager.arena_record, current_wave)

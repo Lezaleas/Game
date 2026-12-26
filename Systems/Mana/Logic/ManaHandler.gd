@@ -8,12 +8,12 @@ var _turn_limit: int
 
 ## gives every fighter their generator and ultimate
 func setup() -> void:
-	_decay_per_turn = Defines.MANA_DECAY[battle.level.stage] * Defines.TURN_DURATION
+	_decay_per_turn = Defines.MANA_DECAY[battle.setup.stage] * Defines.TURN_DURATION
 	_turn_limit = Defines.seconds_to_turns(Defines.MANA_TIME_LIMIT)
 	for fighter in battle.state.fighters:
-		var pair := ManaPairing.get_pair(fighter.creature_id)
-		fighter.mana.generator = battle.state.skills.add_skill(fighter, pair[0])
-		fighter.mana.ultimate = battle.state.skills.add_skill(fighter, pair[1])
+		var data := battle.setup.fighters[fighter.id]
+		fighter.mana.generator = battle.state.skills.add_skill(fighter, data.generator)
+		fighter.mana.ultimate = battle.state.skills.add_skill(fighter, data.ultimate)
 
 ## called by generators. Does nothing unless it's the fighter's turn in the relay
 func gain_mana(fighter: FighterState, amount: float) -> void:

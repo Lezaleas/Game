@@ -9,6 +9,7 @@ class_name Skill
 @export var mana_cost:int = 0
 var show_to_player: bool = true
 var owner: FighterState
+var id: int # its place among all the skills of the battle
 var element: int = 0
 
 func _to_string():

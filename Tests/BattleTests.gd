@@ -1,0 +1,90 @@
+extends Node
+
+## Checks the battles without showing them. Run the scene from the editor, or without a window with
+##   godot --headless --path . res://Tests/BattleTests.tscn
+##
+## The results of the battles are compared with the ones in battle_reference.txt. After changing the
+## balance on purpose they are different, so save them again by adding "-- save" at the end
+
+const REFERENCE = "res://Tests/battle_reference.txt"
+const MAX_SHOWN = 5 # how many problems of each check are printed
+
+var failed := false
+
+func _ready() -> void:
+	if "save" in OS.get_cmdline_user_args():
+		_save_reference()
+	else:
+		_check("Same results as the reference", _compare_with_reference())
+		_check("The same setup gives the same battle", _compare_repeated())
+		_check("Battles at the same time don't affect each other", _compare_threads())
+		print("TESTS ", "FAILED" if failed else "passed")
+	get_tree().quit(1 if failed else 0)
+
+func _check(title: String, problems: PackedStringArray) -> void:
+	print("%s  %s" % ["ok    " if problems.is_empty() else "FAILED", title])
+	for problem in problems.slice(0, MAX_SHOWN):
+		print("          ", problem)
+	if problems.size() > MAX_SHOWN:
+		print("          and %d more" % (problems.size() - MAX_SHOWN))
+	failed = failed or not problems.is_empty()
+
+func _save_reference() -> void:
+	var file := FileAccess.open(REFERENCE, FileAccess.WRITE)
+	for index in TestBattles.COUNT:
+		file.store_line(_describe(index, _fight(index)))
+	print("Saved the results of %d battles" % TestBattles.COUNT)
+
+func _compare_with_reference() -> PackedStringArray:
+	var problems := PackedStringArray()
+	var reference := FileAccess.get_file_as_string(REFERENCE).strip_edges().split("\n")
+	if reference.size() != TestBattles.COUNT:
+		return ["The reference has %d battles instead of %d" % [reference.size(), TestBattles.COUNT]]
+	for index in TestBattles.COUNT:
+		var result := _describe(index, _fight(index))
+		if result != reference[index].strip_edges():
+			problems.append("was: %s\n               now: %s" % [reference[index], result])
+	return problems
+
+func _compare_repeated() -> PackedStringArray:
+	var problems := PackedStringArray()
+	for index in range(0, TestBattles.COUNT, 10):
+		var setup := TestBattles.get_setup(index)
+		var first := Battle.new(setup)
+		var second := Battle.new(setup)
+		first.simulator.simulate()
+		second.simulator.simulate()
+		if _describe(index, first) != _describe(index, second):
+			problems.append("battle %d" % index)
+	return problems
+
+func _compare_threads() -> PackedStringArray:
+	var problems := PackedStringArray()
+	var battles: Array[Battle] = []
+	for index in range(0, TestBattles.COUNT, 5):
+		battles.append(Battle.new(TestBattles.get_setup(index)))
+	BattleSimulator.simulate_many(battles)
+	for x in battles.size():
+		if _describe(x * 5, battles[x]) != _describe(x * 5, _fight(x * 5)):
+			problems.append("battle %d" % (x * 5))
+	return problems
+
+func _fight(index: int) -> Battle:
+	var battle := Battle.new(TestBattles.get_setup(index))
+	battle.simulator.simulate()
+	return battle
+
+## the result of a battle in one line. The code at the end changes if anything about the fighters does
+func _describe(index: int, battle: Battle) -> String:
+	var state := battle.state
+	var fighters := []
+	for fighter in state.fighters:
+		fighters.append([fighter.position_x, fighter.stamina, fighter.mana.regular, fighter.mana.undecayable,
+			fighter.dmg_del, fighter.dmg_rec, fighter.clash_won, fighter.clash_fought,
+			fighter.attributes.map(func(attribute): return attribute.current)])
+	var positions := state.fighters.map(func(fighter): return str(roundi(fighter.position_x)))
+	return "battle %d: %s won, turns %d, clashes %d, damage %d, positions %s, code %s" % [
+		index, "blue" if state.won else "red", state.turn,
+		state.teams[0].fighters.reduce(func(sum, fighter): return sum + fighter.clash_fought, 0),
+		state.fighters.reduce(func(sum, fighter): return sum + fighter.dmg_del, 0.0),
+		" ".join(positions), str(var_to_bytes(fighters).hex_encode().md5_text()).left(12)]

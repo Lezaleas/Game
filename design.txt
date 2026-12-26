@@ -165,6 +165,7 @@ DIRECTORY STRUCTURE
   Scenes/             — Godot scenes (.tscn). Scene scripts follow the Visuals
 						pillar (display and input only).
   Assets/             — Art, audio, and other raw assets
+  Tests/              — Checks that run without a window (see Tests section below)
 
 
 --------------------------------------------------------------------------------
@@ -229,17 +230,21 @@ There is no global with the current battle. Each battle is a Battle object with
 everything it needs, and battles share nothing, so many can be fought at the same time.
 A Battle doesn't need a scene. Key properties:
 
-  level          — LevelData being fought
+  setup          — BattleSetup, with everything that decides how the battle goes: both teams,
+				   the stage and the seed
   state          — BattleState, with everything about the battle right now
-  rng            — Its random numbers. In the same run, the same teams and seed always
-				   give the same battle. Never use randf() or similar in battle code
+  rng            — Its random numbers. Never use randf() or similar in battle code
   simulator, attack_handler, mana_handler, clash_handler, fighter_handler, win_handler
 				 — The scripts that run its rules. They extend BattleHandler
 
 To fight one without showing it, and read the result:
 
-  var battle := Battle.new(level, heroes)
+  var setup := BattleSetup.from_level(level, heroes, RunManager.run_seed)
+  var battle := Battle.new(setup)
   var won := battle.simulator.simulate()
+
+The same setup always gives the same battle, so a battle never looks at the run: anything it
+needs from it has to be in the setup.
 
 BattleSimulator.simulate_many(battles) fights a list of them on several threads.
 BattleInstance.open(level) shows one on screen, and gives its result to the run.
@@ -252,6 +257,20 @@ BattleInstance.open(level) shows one on screen, and gives its result to the run.
   battle on screen really writes, because the log is very slow.
 - Battle code can't change the run or the scene. BattleInstance and Arena do that when
   the battle ends.
+
+
+--------------------------------------------------------------------------------
+TESTS
+--------------------------------------------------------------------------------
+
+Tests/BattleTests.tscn fights 320 battles that are always the same (TestBattles.gd) and
+compares their results with Tests/battle_reference.txt. Run the scene from the editor, or:
+
+  godot --headless --path . res://Tests/BattleTests.tscn
+
+Run it after changing battle code: if the change wasn't meant to affect the balance, every
+result has to stay the same. After changing the balance on purpose, save the new results by
+adding "-- save" at the end.
 
 
 --------------------------------------------------------------------------------
@@ -346,6 +365,6 @@ RUN (Systems/Run/)
   Manages the roguelike run loop: tracks run progress, applies rewards, and
   orchestrates scene transitions between intermission and battle.
   HeroState is a fighter of the player between battles and Critter is a creature.
-  Utils.HeroToFighter turns a HeroState into the FighterState used in battle.
+  FighterSetup.from_hero turns a HeroState into a fighter for a battle.
 
 Currently done:

@@ -4,15 +4,17 @@ class_name BattleInstance
 ## Shows a battle on screen, sets its pace, and brings its result to the run. Use open() to go to one
 
 var battle: Battle
+var level: LevelData
 
 @onready var view = %View as BattleView
 @onready var turn_timer = %TurnTimer as TurnTimer
 @onready var input = %InputHandler as InputHandler
 
 ## changes the scene to a battle between the player's team and a level
-static func open(level: LevelData, player_team := RunManager.heroes) -> void:
+static func open(_level: LevelData, player_team := RunManager.heroes) -> void:
 	var instance: BattleInstance = load(Defines.BATTLE_SCENE).instantiate()
-	instance.battle = Battle.new(level, player_team)
+	instance.level = _level
+	instance.battle = Battle.new(BattleSetup.from_level(_level, player_team, RunManager.run_seed))
 	RunManager.get_tree().change_scene_to_node(instance)
 
 func _ready():
@@ -52,9 +54,9 @@ func _on_battle_ended(winner_team: int) -> void:
 		_leave()
 
 func _on_capture_requested(fighter_id: int) -> void:
-	RunManager.critters.append(Critter.from_enemy(battle.state.fighters[fighter_id].enemy_data))
-	battle.level.cleared = true
-	for reward in battle.level.rewards:
+	RunManager.critters.append(Critter.from_enemy(battle.setup.fighters[fighter_id].enemy))
+	level.cleared = true
+	for reward in level.rewards:
 		if reward:
 			reward.apply_reward()
 	_leave()

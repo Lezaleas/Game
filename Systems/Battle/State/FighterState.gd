@@ -22,8 +22,6 @@ var element: int = 0
 var view: FighterView
 var sprite: SpriteFrames
 var clashed := false
-var enemy_data: EnemyData
-var creature_id: String = "" # decides the generator and ultimate
 
 func setup():
 	buffs = BuffsState.new(self)
@@ -32,7 +30,14 @@ func setup():
 	position_x = Defines.TEAM_START[parent.id] + slot * Defines.FIGHTER_START_GAP
 	position_y = Defines.Visuals.FIRST_ROW + slot * Defines.Visuals.ROW_GAP
 	direction = parent.direction
-	
+
+func load_setup(data: FighterSetup) -> void:
+	for x in range(attributes.size()):
+		attributes[x].base = data.attributes_base[x]
+		attributes[x].mult = data.attributes_mult[x]
+	skills = data.skills
+	sprite = data.sprite
+
 func gain_stamina(amount: float):
 	stamina = clamp(stamina + amount, 0, Defines.MAX_STAMINA)
 	

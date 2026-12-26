@@ -52,21 +52,6 @@ func roll_dice(max_value: int, rng: RandomNumberGenerator) -> int:
 func chance(percent: float, rng: RandomNumberGenerator) -> bool:
 	return rng.randf() < percent / 100.0
 
-## receives a herostate and a fighterstate and writes the hero properties on the fighter
-func HeroToFighter(hero:HeroState, fighter:FighterState, team: Array[HeroState] = RunManager.heroes) -> FighterState:
-
-	var base_attributes: = hero.get_base_attributes()
-	var equipment_attributes: = hero.get_equip_attributes()
-	for x in range(Defines.ATTRIBUTE.size()):	#set attributes
-		fighter.attributes[x].base = base_attributes[x]
-		fighter.attributes[x].mult = hero.attributes_mult[x]
-		fighter.attributes[x].base += equipment_attributes[x]
-
-	fighter.skills = SkillGrid.get_skills(hero, team) + hero.passives
-	fighter.sprite = hero.critter.sprite
-	fighter.creature_id = hero.critter.id
-	return fighter
-
 func get_enemy_registry(level: int) -> Array[EnemyData]:
 	var result: Array[EnemyData] = []
 
@@ -74,22 +59,6 @@ func get_enemy_registry(level: int) -> Array[EnemyData]:
 		result.append(resource as EnemyData)
 
 	return result
-
-func _non_null(s):
-	return s != null
-	
-## receives a enemydata and a fighterstate and writes the hero properties on the fighter
-func EnemyToFighter(enemy:EnemyData, fighter:FighterState) -> FighterState:
-	for x in range(Defines.ATTRIBUTE.size()):
-		fighter.attributes[x].base = enemy.attributes_base[x]
-		fighter.attributes[x].mult = enemy.attributes_mult[x]
-
-	fighter.skills = (enemy.skills.duplicate(true) + enemy.passives.duplicate(true)).filter(_non_null)
-
-	fighter.sprite = enemy.sprite
-	fighter.enemy_data = enemy
-	fighter.creature_id = enemy.id
-	return fighter
 
 func _on_reduce_stats_pressed() -> void:
 	for hero in RunManager.heroes:

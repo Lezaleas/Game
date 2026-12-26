@@ -4,6 +4,7 @@ class_name SkillsState
 ## Dictionary of active skills by category, keys come from Defines.CMD_EVENT_TYPE
 var skills_by_category: Dictionary[String, Array] = {}
 var self_skills_by_category: Dictionary[String, Array] = {}
+var _count := 0
 
 func _init():
 	# Ensure every category from Defines has an empty array
@@ -15,6 +16,8 @@ func _init():
 func add_skill(fighter:FighterState, skill:Skill, skip_sort:bool=false) -> Skill:
 	skill = skill.duplicate(true)
 	skill.owner = fighter
+	skill.id = _count
+	_count += 1
 
 	for key in Defines.CMD_EVENT_TYPE:
 		if skill.has_method(key):
@@ -28,7 +31,9 @@ func add_skill(fighter:FighterState, skill:Skill, skip_sort:bool=false) -> Skill
 	return skill
 
 func _sort_by_priority(a: Skill, b: Skill) -> bool:
-	return a.order < b.order
+	if a.order != b.order:
+		return a.order < b.order
+	return a.id < b.id # ties go in the order they were added, or the same battle could go differently
 
 ## receives an event and resolves any skills subscribed to it, then returns the event
 func resolve(command: CmdEvent) -> CmdEvent:

@@ -15,7 +15,7 @@ signal clash_started(data: Dictionary)
 signal ultimate_cast(caster: FighterState)
 signal ended(winner_team: int)
 
-var level: LevelData
+var setup: BattleSetup
 var state: BattleState
 var rng := RandomNumberGenerator.new()
 
@@ -31,20 +31,15 @@ var logging := false
 ## the screen sets this to wait after each clash. Without it the battle doesn't stop
 var wait_for_clash: Callable
 
-## the player's team can be any team, and it fights with the one in the level if there is one. In the
-## same run, the same teams and seed always give the same battle
-func _init(_level: LevelData, player_team: Array[HeroState], rng_seed: int = randi()) -> void:
-	level = _level
-	rng.seed = rng_seed
+## the same setup always gives the same battle
+func _init(_setup: BattleSetup) -> void:
+	setup = _setup
+	rng.seed = setup.rng_seed
 	state = BattleState.new(self)
+	assert(setup.fighters.size() == state.fighters.size(), "A battle needs two full teams")
 
-	var heroes := level.player_team if level.player_team else player_team
-	for x in range(heroes.size()):
-		Utils.HeroToFighter(heroes[x], state.teams[0].fighters[x], heroes)
-	var enemies := [level.enemy0, level.enemy1, level.enemy2, level.enemy3]
-	for x in range(enemies.size()):
-		Utils.EnemyToFighter(enemies[x], state.teams[1].fighters[x])
-
+	for x in range(state.fighters.size()):
+		state.fighters[x].load_setup(setup.fighters[x])
 	for fighter in state.fighters:
 		for skill in fighter.skills:
 			state.skills.add_skill(fighter, skill)
