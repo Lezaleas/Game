@@ -95,15 +95,12 @@ const ARENA_NEEDED_ROLES = [ # an enemy team needs at least one from each list
 	[ENEMY_ROLES.F, ENEMY_ROLES.FM, ENEMY_ROLES.FT, ENEMY_ROLES.FR],
 	[ENEMY_ROLES.M, ENEMY_ROLES.FM, ENEMY_ROLES.MT, ENEMY_ROLES.MR],
 	[ENEMY_ROLES.T, ENEMY_ROLES.R, ENEMY_ROLES.FT, ENEMY_ROLES.FR, ENEMY_ROLES.MT, ENEMY_ROLES.MR]]
-# expeditions
-const DRAFT_ORDER = [0, 1, 0] # team that picks a creature on each turn of the draft
 # buildings
 const BUILDING_QUALITY = 10.0
 const BUILDING_QUALITY_UP = 1.0 # quality gained with each upgrade
 const TAG_PRESSURE_MULT = 100
 const PRECISE_SMITHING_PRESSURE = 10.0 # smithing pressure that Precise Smithing needs to work
 const PRECISE_SMITHING_BONUS = 15.0
-const HEAVY_ARMOR_BONUS = 25.0
 const HEAVYWEIGHT_BONUS = 100
 # perks
 const TIERS_PER_PERK_TREE = 4
