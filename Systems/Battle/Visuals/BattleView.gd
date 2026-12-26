@@ -19,8 +19,14 @@ func start(player: BattlePlayer, report: BattleReport) -> void:
 	%Controls.start(player, report, %InfoBox)
 	%Controls.leave_requested.connect(leave_requested.emit)
 	for panel in panels:
-		panel.start(player, report, %InfoBox)
+		panel.start(report, %InfoBox)
 		panel.capture_pressed.connect(func(): capture_requested.emit(panel.id))
+
+## turns every panel to its numbers, or back if they all show them already
+func toggle_numbers() -> void:
+	var show_numbers := panels.any(func(panel): return not panel.show_numbers)
+	for panel in panels:
+		panel.show_numbers = show_numbers
 
 func show_time(player: BattlePlayer) -> void:
 	field.show_time(player.time, player.speed)

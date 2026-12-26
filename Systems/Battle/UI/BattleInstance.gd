@@ -19,7 +19,7 @@ static func open(_level: LevelData, player_team := RunManager.heroes) -> void:
 
 func _ready() -> void:
 	EventBus.subscribe_many(["1_released", "2_released", "3_released", "4_released", "q_pressed",
-		"play_pause_pressed", "step_back_pressed", "step_forward_pressed"], [self])
+		"play_pause_pressed", "step_back_pressed", "step_forward_pressed", "numbers_pressed"], [self])
 	battle.simulator.simulate(Defines.BATTLE_SAFETY_LIMIT)
 	if battle.state.turn >= Defines.seconds_to_turns(Defines.BATTLE_SAFETY_LIMIT):
 		push_error("This battle never ends")
@@ -29,7 +29,7 @@ func _ready() -> void:
 	var timeline := BattleAnimator.animate(battle)
 	view.capture_requested.connect(_on_capture_requested)
 	view.leave_requested.connect(_leave)
-	player.start(timeline, BattleReport.new(battle))
+	player.start(timeline, BattleReport.new(battle, timeline.get_moment(timeline.duration)))
 
 func on_1_released() -> void: _use_speed_key(0)
 func on_2_released() -> void: _use_speed_key(1)
@@ -39,6 +39,7 @@ func on_4_released() -> void: _use_speed_key(3)
 func on_play_pause_pressed() -> void: player.toggle()
 func on_step_back_pressed() -> void: player.step_back()
 func on_step_forward_pressed() -> void: player.play_turn()
+func on_numbers_pressed() -> void: view.toggle_numbers()
 
 func _use_speed_key(key: int) -> void:
 	var speed: float = Defines.Visuals.BATTLE_SPEED_KEYS[key]

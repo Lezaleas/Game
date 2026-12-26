@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" uid="uid://chdioylxfky3d" path="res://Scenes/PanelSmall.tscn" id="4_i67f8"]
 [ext_resource type="PackedScene" uid="uid://bxhp4ksd12tb2" path="res://Scenes/BarSmall.tscn" id="5_c0qth"]
 [ext_resource type="PackedScene" uid="uid://c4txs74wprwph" path="res://Scenes/StatLabel.tscn" id="5_eca5n"]
+[ext_resource type="Script" path="res://Systems/Battle/UI/ControlButton.gd" id="6_button"]
+[ext_resource type="PackedScene" path="res://Systems/Battle/UI/FighterNumbers.tscn" id="7_numbers"]
 
 
 [node name="MarginContainer" type="MarginContainer" unique_id=1853127042]
@@ -41,6 +43,7 @@ size_flags_vertical = 0
 [node name="HBoxContainer" type="HBoxContainer" parent="VBox/PanelContainer2/Content" index="0" unique_id=158242940]
 layout_mode = 2
 size_flags_vertical = 0
+theme_override_constants/separation = 2
 
 [node name="SmallPanel" parent="VBox/PanelContainer2/Content/HBoxContainer" unique_id=1595034666 instance=ExtResource("3_4qjjt")]
 layout_mode = 2
@@ -64,6 +67,22 @@ size_flags_vertical = 0
 text = "Fighter Name"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="NumbersButton" type="Button" parent="VBox/PanelContainer2/Content/HBoxContainer" index="2"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+toggle_mode = true
+script = ExtResource("6_button")
+symbol = 7
+
+[node name="Numbers" parent="VBox" instance=ExtResource("7_numbers")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
 
 [node name="PanelContainer" parent="VBox" unique_id=407542165 instance=ExtResource("2_j0bwj")]
 layout_mode = 2

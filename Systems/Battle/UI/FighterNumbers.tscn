@@ -1,0 +1,29 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Systems/Battle/UI/FighterNumbers.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://yxjq3qg62p4x" path="res://Scenes/PanelInside.tscn" id="2"]
+
+[node name="FighterNumbers" type="VBoxContainer"]
+theme_override_constants/separation = -7
+script = ExtResource("1")
+
+[node name="StatsPanel" parent="." instance=ExtResource("2")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Stats" type="VBoxContainer" parent="StatsPanel/Content" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = -7
+
+[node name="SkillsPanel" parent="." instance=ExtResource("2")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Skills" type="VBoxContainer" parent="SkillsPanel/Content" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = -7
+
+[editable path="StatsPanel"]
+[editable path="SkillsPanel"]

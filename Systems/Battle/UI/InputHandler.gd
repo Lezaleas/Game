@@ -10,6 +10,9 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("exit_game"): get_tree().quit()
 	if event.is_action_pressed("q"): EventBus.emit("q_pressed")
 	if event.is_action_pressed("play_pause"): EventBus.emit("play_pause_pressed")
+	if event.is_action_pressed("numbers"):
+		EventBus.emit("numbers_pressed")
+		get_viewport().set_input_as_handled() # Tab also moves the focus between buttons
 	# these two go on while the key is held
 	if event.is_action_pressed("step_back", true): EventBus.emit("step_back_pressed")
 	if event.is_action_pressed("step_forward", true): EventBus.emit("step_forward_pressed")

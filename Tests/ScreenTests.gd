@@ -12,6 +12,7 @@ func run() -> void:
 	check("Any moment looks the same, coming from the start or from anywhere else", _compare_moments())
 	check("What it shows at the end is how the battle ended", _compare_ends())
 	check("The controls go where they say", _use_controls())
+	check("Every panel can change to its numbers and back during the battle", _show_numbers())
 	check("The information of each skill is about that skill", _compare_skills())
 	check("The themes and colors of the settings change the game, and can go back", _change_colors())
 
@@ -29,6 +30,8 @@ func _compare_moments() -> PackedStringArray:
 		var instance := _open(index)
 		var player := instance.player
 		var shown := {}
+		for panel in instance.view.panels:
+			panel.show_numbers = panel.id % 2 == 0
 		for x in MOMENTS:
 			var time := player.timeline.duration * x / (MOMENTS - 1)
 			player.go_to(time)
@@ -126,6 +129,54 @@ func _use_controls() -> PackedStringArray:
 	expect.call("space stops", turns[6], false)
 	instance.free()
 	return problems
+
+func _show_numbers() -> PackedStringArray:
+	var problems := PackedStringArray()
+	for index in BATTLES:
+		var instance := _open(index)
+		var player := instance.player
+		var panels := instance.view.panels
+		var expect := func(what: String, ids: Array) -> void:
+			var open := range(panels.size()).filter(func(id): return panels[id].get_node("%Numbers").visible \
+				and not panels[id].mana_panel.visible and panels[id].get_node("%NumbersButton").button_pressed)
+			if open != ids:
+				problems.append("battle %d, %s: the numbers of %s are open, instead of %s" % [index, what, open, ids])
+		var before := _describe(instance.view)
+		player.go_to(player.timeline.duration * 0.5)
+		panels[2].get_node("%NumbersButton").button_pressed = true
+		expect.call("the button of one", [2])
+		_press(instance, "numbers")
+		expect.call("the key with one open", range(panels.size()))
+		player.play()
+		for x in 60:
+			player._process(FRAME)
+		player.go_to(player.timeline.duration)
+		for id in panels.size():
+			var stats := player.moment.stats.fighters[id]
+			var numbers := _get_numbers(panels[id])
+			if numbers["Dealt"] != Utils.format_number(stats.dealt) or numbers["Walked"] != Utils.format_number(stats.walked):
+				problems.append("battle %d: fighter %d shows %s, and it did %.1f and walked %.1f" % [
+					index, id, numbers, stats.dealt, stats.walked])
+		var sources := (instance.view.get_node("%InfoBox") as InfoBox)._sources
+		for control in sources:
+			if not control is BattleLine and (sources[control].call() == "") != (control is NumberRow and control.get_node("%Name").text == ""):
+				problems.append("battle %d: %s says \"%s\"" % [index, control.get_path(), sources[control].call()])
+		_press(instance, "numbers")
+		expect.call("the key with all open", [])
+		player.go_to(0.0)
+		var difference := _find_difference(before, _describe(instance.view))
+		if difference:
+			problems.append("battle %d after closing them: %s" % [index, difference])
+		instance.free()
+	return problems
+
+## the numbers of the panel of a fighter, by their name
+func _get_numbers(panel: FighterPanel) -> Dictionary[String, String]:
+	var numbers: Dictionary[String, String] = {}
+	for box in ["%Stats", "%Skills"]:
+		for row in panel.get_node("%Numbers").get_node(box).get_children():
+			numbers[row.get_node("%Name").text] = row.get_node("%Number").text
+	return numbers
 
 func _change_colors() -> PackedStringArray:
 	var problems := PackedStringArray()

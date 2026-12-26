@@ -6,14 +6,128 @@ class_name BattleReport
 
 const SIDES = ["On itself", "On its team", "On the enemies"]
 
+## the numbers of each fighter that its panel shows
+enum Stat {DEALT, OWN_TEAM, RECEIVED, WALKED, CLASHES, ULTIMATE}
+const STAT_NAMES = {Stat.DEALT: "Dealt", Stat.OWN_TEAM: "Own team", Stat.RECEIVED: "Received",
+	Stat.WALKED: "Walked", Stat.CLASHES: "Clashes", Stat.ULTIMATE: "Ultimate"}
+const STAT_DESCRIPTIONS = {
+	Stat.DEALT: "Damage that its attacks did to the enemies. The attacks of its team after it wins a clash count for them.",
+	Stat.OWN_TEAM: "Damage that its attacks did to its own team, because of a skill of the enemies.",
+	Stat.RECEIVED: "Damage that it got. Each point pushes it back by 1.",
+	Stat.WALKED: "How far it went forward, with the skills that move it.",
+	Stat.CLASHES: "Clashes won, of the ones that it fought.",
+	Stat.ULTIMATE: "How many times it cast its ultimate, and how long it takes on average since it's its turn to earn mana."}
+const MAX_SHOWN_SKILLS = 4 # besides the generator and the ultimate
+
 var setup: BattleSetup
 var text: BattleText
 var _start: BattleMoment
+var _end: BattleMoment
+var _main_kinds: Dictionary[int, Vector2i] = {}
 
-func _init(battle: Battle) -> void:
+func _init(battle: Battle, end: BattleMoment) -> void:
 	setup = battle.setup
 	text = BattleText.new(battle)
 	_start = battle.events.start
+	_end = end
+
+## the numbers to show of a fighter, always the same during a battle
+func get_stats(id: int) -> Array[Stat]:
+	var stats: Array[Stat] = []
+	for stat: Stat in STAT_NAMES:
+		if stat != Stat.OWN_TEAM or _end.stats.fighters[id].own_team > 0.0:
+			stats.append(stat)
+	return stats
+
+func get_stat(id: int, stat: Stat, moment: BattleMoment) -> String:
+	var stats := moment.stats.fighters[id]
+	match stat:
+		Stat.DEALT: return Utils.format_number(stats.dealt)
+		Stat.OWN_TEAM: return Utils.format_number(stats.own_team)
+		Stat.RECEIVED: return Utils.format_number(stats.received)
+		Stat.WALKED: return Utils.format_number(stats.walked)
+		Stat.CLASHES: return "%d/%d" % [stats.clashes_won, stats.clashes_fought]
+	return "x%d" % stats.casts
+
+## what goes next to some of the numbers: the share of the team, or the time to cast
+func get_stat_detail(id: int, stat: Stat, moment: BattleMoment) -> String:
+	var stats := moment.stats.fighters[id]
+	match stat:
+		Stat.DEALT: return "%d%%" % roundi(moment.stats.get_dealt_share(id) * 100.0)
+		Stat.RECEIVED: return "%d%%" % roundi(moment.stats.get_received_share(id) * 100.0)
+		Stat.ULTIMATE: return "%.1fs" % stats.get_cast_time() if stats.casts > 0 else "-"
+	return ""
+
+func describe_stat(id: int, stat: Stat, moment: BattleMoment) -> String:
+	var description: String = STAT_DESCRIPTIONS[stat]
+	match stat:
+		Stat.DEALT, Stat.RECEIVED:
+			description += "\n%s of all the damage that its team %s" % [
+				get_stat_detail(id, stat, moment), "did" if stat == Stat.DEALT else "got"]
+		Stat.ULTIMATE:
+			description += "\n" + describe_casts(moment.stats.fighters[id])
+	return description
+
+## the ids of the skills that the panel of a fighter shows, with its generator and its ultimate
+func get_shown_skills(id: int) -> Array[int]:
+	var skills: Array[int] = []
+	for place in setup.fighters[id].skills.size():
+		if setup.fighters[id].skills[place].show_to_player and skills.size() < MAX_SHOWN_SKILLS:
+			skills.append(setup.get_skill_id(id, place))
+	skills.append(setup.get_generator_id(id))
+	skills.append(setup.get_ultimate_id(id))
+	return skills
+
+## the number that says the most about a skill. It's about the same thing during the whole battle
+func get_skill_number(fighter: int, skill_id: int, moment: BattleMoment) -> String:
+	if not skill_id in _end.stats.skills:
+		return "not used"
+	var kind := _get_main_kind(fighter, skill_id)
+	var amount := _get_amount(fighter, skill_id, kind, moment)
+	match kind.x:
+		SkillStats.Kind.DAMAGE: return "%s dmg" % Utils.format_number(amount)
+		SkillStats.Kind.DAMAGE_ADDED: return "%s dmg" % Utils.format_number(amount, true)
+		SkillStats.Kind.DAMAGE_PREVENTED: return "%s dmg" % Utils.format_number(-amount, true)
+		SkillStats.Kind.CLASHES: return "%s %s" % [Utils.format_number(amount, true), "clash" if amount == 1.0 else "clashes"]
+		SkillStats.Kind.DISTANCE: return "%s dist" % Utils.format_number(amount, true)
+		SkillStats.Kind.STAMINA: return "%s sta" % Utils.format_number(amount, true)
+		SkillStats.Kind.ATTRIBUTE: return "%s %s" % [Utils.format_number(amount, true), Defines.ATTRIBUTE.find_key(kind.y)]
+		SkillStats.Kind.MANA: return "%s mana" % Utils.format_number(amount)
+	var uses := moment.stats.skills[skill_id].uses if skill_id in moment.stats.skills else 0
+	return "used x%d" % uses
+
+## the first Kind of SkillStats that the skill does in this battle, and its detail
+func _get_main_kind(fighter: int, skill_id: int) -> Vector2i:
+	if not skill_id in _main_kinds:
+		var best := Vector2i(SkillStats.Kind.size(), 0)
+		var best_amount := 0.0
+		for key in _end.stats.skills[skill_id].totals:
+			var kind := Vector2i(key.x, key.y)
+			var amount := absf(_get_amount(fighter, skill_id, kind, _end))
+			# of several attributes, the one that changes the most
+			if snappedf(amount, 0.1) > 0.0 and (kind.x < best.x or kind.x == best.x and amount > best_amount):
+				best = kind
+				best_amount = amount
+		_main_kinds[skill_id] = best
+	return _main_kinds[skill_id]
+
+## how much a skill has done of something. What it does to its own team goes first, and then to the enemies
+func _get_amount(fighter: int, skill_id: int, kind: Vector2i, moment: BattleMoment) -> float:
+	if not skill_id in moment.stats.skills: return 0.0
+	var stats := moment.stats.skills[skill_id]
+	var sums := [0.0, 0.0, 0.0] # by side
+	for key in stats.totals:
+		if key.x == kind.x and key.y == kind.y:
+			sums[_get_side(fighter, key.z)] += stats.totals[key] if kind.x != SkillStats.Kind.ATTRIBUTE \
+				else stats.get_average(key, moment.turn)
+	match kind.x:
+		SkillStats.Kind.DAMAGE, SkillStats.Kind.DAMAGE_ADDED, SkillStats.Kind.DAMAGE_PREVENTED:
+			return sums[0] + sums[1] + sums[2]
+		SkillStats.Kind.MANA: # casting an ultimate takes it from the fighter, and gives some to others
+			return maxf(sums[0], 0.0)
+		SkillStats.Kind.STRENGTH, SkillStats.Kind.BUFF: # these can't say much without more words
+			return 0.0
+	return sums[0] + sums[1] if sums[0] + sums[1] != 0.0 else sums[2]
 
 func describe_fighter(id: int, moment: BattleMoment) -> String:
 	var fighter := moment.fighters[id]

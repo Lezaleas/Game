@@ -318,6 +318,10 @@ SHOWING A BATTLE
   explain something new, call info.add(control, function that gives the text).
 - BattleReport writes those texts: what a fighter or a skill has done until now. It gets the
   numbers from BattleStats, so a skill only appears if its events do (see THE LOG).
+- FighterNumbers is the other page of each FighterPanel: the numbers of the fighter and one for
+  each skill. The button next to the name changes the page of one panel, and Tab changes all.
+  BattleReport chooses the number of each skill: the first SkillStats.Kind that it does in the
+  whole battle, so the number is about the same thing from the start to the end.
 
 Rules for showing something new:
 

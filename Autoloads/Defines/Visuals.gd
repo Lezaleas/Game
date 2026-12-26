@@ -38,6 +38,7 @@ const TEXT_TITLE = Color(1, 0.9, 0.55) # also buttons while pressed
 const TEXT_TITLE_OUTLINE = Color(0, 0.08, 0.17)
 const TEXT_HINT = Color(0.6, 0.6, 0.6)
 const TEXT_DETAIL = Color(0.7, 0.7, 0.7)
+const TEXT_NUMBER_NAME = Color(0.62, 0.76, 0.88) # what each number of a battle is about
 # tints that buttons get. Above 1 they get brighter
 const BUTTON_HOVER = Color(1.3, 1.3, 1.3)
 const BUTTON_PRESSED = Color(0.7, 0.75, 0.8)
@@ -59,7 +60,8 @@ const THEME_COLORS = {
 	"Borders": [&"PANEL_BORDER", &"SMALL_PANEL_BORDER", &"BAR_BORDER", &"BAR_FILL_TIP", &"BUTTON_FOCUS",
 		&"SCROLLBAR", &"SEPARATOR", &"SKILL_BORDER", &"SKILL_PICKED_BORDER"],
 	"Frames": [&"PANEL_FRAME", &"PANEL_FRAME_SHINE"],
-	"Text": [&"TEXT", &"TEXT_BRIGHT", &"TEXT_DISABLED", &"TEXT_HINT", &"TEXT_DETAIL", &"BUILDINGS_DESCRIPTION"],
+	"Text": [&"TEXT", &"TEXT_BRIGHT", &"TEXT_DISABLED", &"TEXT_HINT", &"TEXT_DETAIL", &"TEXT_NUMBER_NAME",
+		&"BUILDINGS_DESCRIPTION"],
 	"Titles": [&"TEXT_TITLE", &"SKILL_NAME"]}
 # the themes that the player can pick in the settings, with the color of each group. The groups that a
 # theme doesn't have stay like above. The game starts with the first theme
@@ -138,6 +140,7 @@ const NUMBER_DECIMALS_UNTIL = 10.0 # numbers from this one are shown without dec
 const STAT_BAR_MAX = 40.0 # attribute that fills a bar
 const MANA_ACTIVE = Color(1, 0.87, 0.45) # text of the mana skills when it's the turn of the fighter
 const MANA_WAITING = Color(0.62, 0.72, 0.82)
+const NUMBER_FONT_SIZES = [18, 17, 16, 15] # the first one that fits in the line
 
 # ----------------------------
 # Screens

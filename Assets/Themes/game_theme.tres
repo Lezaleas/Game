@@ -266,6 +266,10 @@ PanelContainer/styles/panel = SubResource("frame")
 PlainPanel/base_type = &"PanelContainer"
 PlainPanel/styles/panel = SubResource("legacy")
 PopupPanel/styles/panel = SubResource("frame")
+NumberDetailLabel/base_type = &"Label"
+NumberDetailLabel/colors/font_color = Color(1, 0.9, 0.55, 1)
+NumberNameLabel/base_type = &"Label"
+NumberNameLabel/colors/font_color = Color(0.62, 0.76, 0.88, 1)
 PressureLabel/base_type = &"Label"
 PressureLabel/colors/font_color = Color(0, 0.8, 1, 1)
 ResultsLabel/base_type = &"Label"
@@ -307,6 +311,8 @@ colors = Dictionary[String, StringName]({
 "DetailText/colors/default_color": &"TEXT_DETAIL",
 "HintLabel/colors/font_color": &"TEXT_HINT",
 "Label/colors/font_color": &"TEXT",
+"NumberDetailLabel/colors/font_color": &"TEXT_TITLE",
+"NumberNameLabel/colors/font_color": &"TEXT_NUMBER_NAME",
 "PressureLabel/colors/font_color": &"BUILDINGS_PRESSURE",
 "ResultsLabel/colors/font_color": &"BUILDINGS_RESULTS",
 "RichTextLabel/colors/default_color": &"TEXT",
