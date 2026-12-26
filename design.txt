@@ -71,7 +71,7 @@ RELAY
 SKILL
   A passive triggered ability equipped to a fighter. Skills listen for battle
   command events (e.g. CmdClashStart, CmdClashLink) and modify or react to them.
-  Skills are stored as data in SkillLibrary.tres.
+  Each skill is a .tres file, listed in the Skills registry.
 
 SKILL GRID
   The skills of the team's creatures: a column per creature, a row per slot. Each
@@ -81,7 +81,7 @@ SKILL GRID
 
 PERK TREE
   A progression tree obtained from a shrine and grafted onto a fighter. Perks
-  provide passive bonuses and unlock skills. Stored in PerkTreeLibrary.tres.
+  provide passive bonuses and unlock skills. Listed in the PerkTrees registry.
   On hold: kept for later, no screen uses them for now.
 
 SHRINE
@@ -129,7 +129,8 @@ Every script must belong to exactly one of these four pillars. Never mix pillars
 
   DATA      — Static definitions. Resources (.tres files) that describe what
 			  something IS. No logic. Lives in Data/ or as @export vars.
-			  Examples: SkillData, PerkTreeData, FighterData, libraries.
+			  Examples: SkillData, PerkTreeData, FighterData,
+						registries.
 
   STATE     — Runtime values. What the game currently IS right now during
 			  play. Mutable resources instantiated at runtime.
@@ -151,7 +152,9 @@ DIRECTORY STRUCTURE
 --------------------------------------------------------------------------------
 
   Autoloads/          — Global singletons (see Autoloads section below)
-  Data/Libraries/     — Static resource libraries (.tres) loaded by Defines
+  Data/Registries/    — Lists of all the data of each kind (enemies, levels, creatures,
+						items, skills, generators, ultimates, buffs, buildings...).
+						Loaded by Defines
   Systems/Battle/     — Battle system, split into Logic/, State/, UI/, Visuals/
   Systems/Mana/       — Mana relay, split into Data/, Logic/, State/, UI/
   Systems/Perks/      — Perk tree system, split into Data/, Logic/
@@ -162,6 +165,29 @@ DIRECTORY STRUCTURE
   Scenes/             — Godot scenes (.tscn). Scene scripts follow the Visuals
 						pillar (display and input only).
   Assets/             — Art, audio, and other raw assets
+
+
+--------------------------------------------------------------------------------
+WHERE BALANCE VALUES GO
+--------------------------------------------------------------------------------
+
+Any value that will be tweaked to balance the game goes in one of these places, or
+has to be easy to get to from them:
+
+  Defines             — Single numbers and short lists: limits, costs, multipliers,
+						what a new run starts with.
+  Defines.Visuals     — The same, for how the game looks, moves and sounds.
+  Data/Registries/    — Preferred for structured data: anything with many entries that
+						have their own numbers. Each entry is a .tres file.
+
+Registries come from the YARD add-on. Open one in the editor to see all its entries as
+a table and edit their numbers there. Each one scans a folder, so files added to it join
+the registry when it's opened. The game finds the entries by name: the STARTING_ lists
+of Defines use those names, so change them there too after renaming an entry.
+Utils.get_entries() returns everything in a registry.
+
+To make a new one, choose its class and its folder, and limit it to "tres" files.
+Without that limit it also lists the scripts of that class.
 
 
 --------------------------------------------------------------------------------
@@ -179,11 +205,11 @@ AUTOLOADS
 
   Defines      — All game constants (CLASH_ENGAGE_RANGE, STAMINA_LOSS_VICTORY,
 				 MANA_DECAY, what a new run starts with, file paths, etc.) and
-				 references to loaded libraries (SkillLibrary, PerkTreeLibrary,
-				 IconLibrary) from Data/Libraries/.
+				 references to the registries in Data/Registries/.
 				 This is the single source of truth for ruleset values: never
 				 write a constant inside another script. The numbers of a single
-				 skill, enemy or item stay in its own .tres file.
+				 skill, enemy or item stay in its own .tres file, which has to be
+				 in a registry.
 
   Defines.Visuals — Module of Defines (Autoloads/Defines/Visuals.gd) with the
 				 constants of how the game looks, moves and sounds: animation
@@ -256,7 +282,7 @@ SKILLS (Systems/Skills/)
   Skills are passive abilities that intercept battle command objects (Cmd*).
   SkillsState holds the list of active skills. When a command event is raised
   (e.g. CmdClashStart), SkillsState.resolve(event) is called; each skill can
-  read/modify the command before it executes. Data is in SkillLibrary.tres.
+  read/modify the command before it executes. Data is in the Skills registry.
 
   Between battles, SkillGrid (Logic/) has all the rules for picking skills.
   HeroState only stores which slot the fighter picked on each column, and SkillGrid
@@ -272,14 +298,14 @@ MANA (Systems/Mana/)
   Generators extend GeneratorSkill and call generate() from any skill event.
   Ultimates extend UltimateSkill: override _on_cast() for instant effects, or
   listen to events and check is_active() for effects that last. Both are regular
-  Skills registered in SkillLibrary.tres (mana_skills and ulti_skills).
+  Skills, listed in the Generators and Ultimates registries.
   ManaPairing gives each creature its pair from the run seed and the creature id,
   almost always avoiding pairs where the same attribute improves both skills.
   Relay rules and their numbers live in Defines. Decay depends on LevelData.stage.
 
 PERKS (Systems/Perks/)
   Perk trees are obtained from shrines and grafted onto fighters. They provide
-  passive stat bonuses and may unlock skills. Data is in PerkTreeLibrary.tres.
+  passive stat bonuses and may unlock skills. Data is in the PerkTrees registry.
   On hold: the data and the logic are kept for later but they have no screen.
   PerkController still answers "request_perk_unlock" and "request_perk_remove".
   Skills from perks go to HeroState.granted_skills, apart from the skill grid.

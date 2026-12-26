@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 var debug_label: Label
+var _registry_entries: Dictionary = {}
 
 func _ready() -> void:
 	debug_label = Label.new()
@@ -16,6 +17,12 @@ func show_debug(text: String) -> void:
 func hide_debug() -> void:
 	debug_label.visible = false
 
+
+## returns everything in a registry, always in the same order. It stays loaded, so it's fast to ask again
+func get_entries(registry: Registry) -> Array:
+	if not _registry_entries.has(registry):
+		_registry_entries[registry] = registry.get_all_string_ids().map(registry.load_entry)
+	return _registry_entries[registry]
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("q"): win()

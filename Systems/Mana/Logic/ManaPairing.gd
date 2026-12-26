@@ -12,11 +12,10 @@ static func is_clean(generator: GeneratorSkill, ultimate: UltimateSkill) -> bool
 static func get_pair(creature_id: String) -> Array[Skill]:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%s %s" % [RunManager.run_seed, creature_id])
-	var library: SkillLibrary = Defines.skills
-	var generators := library.mana_skills
+	var generators: Array = Utils.get_entries(Defines.generators)
 	var generator := generators[rng.randi_range(0, generators.size() - 1)] as GeneratorSkill
 	var wants_clean := Utils.chance(Defines.MANA_CLEAN_PAIR_CHANCE, rng)
-	var ultimates := library.ulti_skills.filter(
+	var ultimates: Array = Utils.get_entries(Defines.ultimates).filter(
 		func(ultimate): return is_clean(generator, ultimate) == wants_clean)
 	return [generator, ultimates[rng.randi_range(0, ultimates.size() - 1)]]
 

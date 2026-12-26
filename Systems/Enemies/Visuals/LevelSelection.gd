@@ -38,13 +38,7 @@ func _on_level_selected(data: LevelData) -> void:
 
 func _on_randomize_rewards_pressed() -> void:
 	ProgressionManager.produce_items()
-	"""var skill_lib: SkillLibrary = Defines.skills
-	if not skill_lib or skill_lib.regular_skills.is_empty():
-		push_warning("LevelSelection: No skills found in SkillLibrary.")
-		print("Randomize Rewards failed: No skills found in SkillLibrary.")
-		return
-		
-	var all_skills = skill_lib.regular_skills
+	"""var all_skills = Utils.get_entries(Defines.skills)
 	var all_categories = Defines.PROG_TAG.values()
 	
 	for level in RunManager.levels:

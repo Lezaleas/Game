@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="Registry" format=3 uid="uid://c3gwt281tkstf"]
+
+[ext_resource type="Script" uid="uid://dqtv77mng5dyh" path="res://addons/yard/registry.gd" id="1_lu5ne"]
+
+[resource]
+script = ExtResource("1_lu5ne")
+_version = 2
+_scan_rulesets = Array[Dictionary]([{
+&"allowed_file_extensions": Array[String](["tres"]),
+&"class_restrictions": Array[StringName]([&"GeneratorSkill"]),
+&"recursive_scan": true,
+&"scan_directories": Array[String](["res://Systems/Mana/Data/Generators"]),
+&"scan_regex_exclude": "",
+&"scan_regex_include": ""
+}])
+_uids_to_string_ids = Dictionary[StringName, StringName]({
+&"uid://b2cf4sr6pd5fx": &"Channeling",
+&"uid://cxpaq7b5n2p2f": &"Conquest",
+&"uid://dl7uk46vnxa7q": &"Spite",
+&"uid://ow4otvyair0r": &"Siphon",
+&"uid://tu3a7js4ug2c": &"Momentum"
+})
+_string_ids_to_uids = Dictionary[StringName, StringName]({
+&"Channeling": &"uid://b2cf4sr6pd5fx",
+&"Conquest": &"uid://cxpaq7b5n2p2f",
+&"Momentum": &"uid://tu3a7js4ug2c",
+&"Siphon": &"uid://ow4otvyair0r",
+&"Spite": &"uid://dl7uk46vnxa7q"
+})

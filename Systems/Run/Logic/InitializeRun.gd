@@ -42,7 +42,7 @@ func _start_new_run() -> void:
 	RunManager.run_rng.seed = RunManager.run_seed
 	RunManager.skill_pool = SkillPool.new()
 	RunManager.skill_pool.setup(debug_data.skill_pool)
-	RunManager.shrines = Defines.perktrees.trees.duplicate(true)
+	RunManager.shrines.assign(Utils.get_entries(Defines.perktrees))
 	RunManager.heroes = []
 	for x in range(Defines.TEAM_SIZE):
 		var hero = HeroState.new()

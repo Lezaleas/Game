@@ -89,7 +89,7 @@ const HEAVYWEIGHT_BONUS = 100
 const TIERS_PER_PERK_TREE = 4
 const PERK_COST = 1
 const PERK_UNLOCKED_TIER = 3
-# what a new run starts with, by the names of the files
+# what a new run starts with, by the names in the registries
 const STARTING_CRITTERS = ["Agumon", "Gazimon", "Elecmon", "Tentomon"] # creature of each fighter when a run starts
 const STARTING_COLLECTION = ["Agumon_Stage0", "Elecmon_Stage0", "Gazimon_Stage0", "Gomamon_Stage0",
 	"Penguinmon_Stage0", "Salamon_Stage0", "Tentomon_Stage0", "ToyAgumon_Stage0"] # creatures the player has
@@ -99,10 +99,10 @@ const STARTING_EQUIPMENT = [
 	"Armor_1", "Armor_2", "Armor_3", "Armor_4",
 	"Boots_1", "Boots_2", "Boots_3", "Boots_4"]
 const STARTING_LEVELS = [
-	"Stage0/11", "Stage0/12", "Stage0/13", "Stage0/14",
-	"Stage1/21", "Stage1/22", "Stage1/23", "Stage1/24",
-	"Stage2/31", "Stage2/32", "Stage2/33", "Stage2/34",
-	"Stage3/41", "Stage3/42", "Stage3/43", "Stage3/44"]
+	"11", "12", "13", "14",
+	"21", "22", "23", "24",
+	"31", "32", "33", "34",
+	"41", "42", "43", "44"]
 const STARTING_SKILL_POOLS = {
 	PROG_TAG.Smithing: ["FrostShield"],
 	PROG_TAG.Warfare: ["Berserk", "Anger"],
@@ -121,14 +121,9 @@ const STARTING_VILLAGERS = ["Blacksmith", "Soldier", "Mage", "Scholar", "Artisan
 # files
 const RUN_SCENE = "res://Systems/Run/Logic/RunScene.tscn"
 const BATTLE_SCENE = "res://Systems/Battle/Logic/BattleInstance.tscn"
-const SKILLS_FOLDER = "res://Systems/Skills/Data/"
 const CRITTERS_FOLDER = "res://Systems/Run/Data/Critters/"
 const ENEMIES_FOLDER = "res://Systems/Enemies/EnemyData/"
 const LEVELS_FOLDER = "res://Systems/Enemies/LevelData/"
-const EQUIPMENT_FOLDER = "res://Systems/Equipment/Data/"
-const BUILDINGS_FOLDER = "res://Systems/Progression/Data/InitialState/Buildings/"
-const ROOMS_FOLDER = "res://Systems/Progression/Data/InitialState/Rooms/"
-const VILLAGERS_FOLDER = "res://Systems/Progression/Data/InitialState/Villagers/"
 const SAVE_PATH = "user://run.tres"
 const SAVE_VERSION = 2 # raise it when a change makes older saves unusable
 
@@ -156,18 +151,26 @@ enum CMD_EVENT_TYPE {Walk, Attack, DealDmg, ReceiveDmg, TurnStart, ClashStart, C
 					  StatsCalc, ApplyBuff, ClashEvasion, ClashCrit, AttackEvasion, AttackCrit, Cast}
 enum TARGETING_TYPE {Choose, Leader, Enemies, Self, NextAlly, Allies, Everyone, EveryoneButMe}
 # ----------------------------
-# Libraries
+# Registries
 # ----------------------------
-var skills = preload("res://Data/Libraries/SkillLibrary.tres")
-var icons = preload("res://Data/Libraries/IconLibrary.tres")
-var perktrees = preload("res://Data/Libraries/PerkTreeLibrary.tres")
-var buffs = preload("res://Data/Libraries/BuffLibrary.tres")
+# A registry lists all the data of one kind, and the editor shows it as a table to edit the numbers
+var skills: Registry = preload("res://Data/Registries/Skills.tres")
+var generators: Registry = preload("res://Data/Registries/Generators.tres")
+var ultimates: Registry = preload("res://Data/Registries/Ultimates.tres")
+var buffs: Registry = preload("res://Data/Registries/Buffs.tres")
+var perktrees: Registry = preload("res://Data/Registries/PerkTrees.tres")
 var enemies: Registry = preload("res://Data/Registries/Enemies.tres")
 var enemies_by_level: Array[Registry] = [
 	preload("res://Data/Registries/Enemies0.tres"),
 	preload("res://Data/Registries/Enemies1.tres"),
 	preload("res://Data/Registries/Enemies2.tres"),
 	preload("res://Data/Registries/Enemies3.tres")]
+var levels: Registry = preload("res://Data/Registries/Levels.tres")
+var critters: Registry = preload("res://Data/Registries/Critters.tres")
+var equipment: Registry = preload("res://Data/Registries/Equipment.tres")
+var buildings: Registry = preload("res://Data/Registries/Buildings.tres")
+var rooms: Registry = preload("res://Data/Registries/Rooms.tres")
+var villagers: Registry = preload("res://Data/Registries/Villagers.tres")
 
 ## converts seconds of battle time to turns, rounding up
 func seconds_to_turns(seconds: float) -> int:

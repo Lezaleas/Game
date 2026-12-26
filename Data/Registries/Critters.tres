@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="Registry" format=3 uid="uid://dj0gswkvh2mil"]
+
+[ext_resource type="Script" uid="uid://dqtv77mng5dyh" path="res://addons/yard/registry.gd" id="1_nfvfb"]
+
+[resource]
+script = ExtResource("1_nfvfb")
+_version = 2
+_scan_rulesets = Array[Dictionary]([{
+&"allowed_file_extensions": Array[String](["tres"]),
+&"class_restrictions": Array[StringName]([&"Critter"]),
+&"recursive_scan": true,
+&"scan_directories": Array[String](["res://Systems/Run/Data/Critters"]),
+&"scan_regex_exclude": "",
+&"scan_regex_include": ""
+}])
+_uids_to_string_ids = Dictionary[StringName, StringName]({
+&"uid://1j6p71jtb0kx": &"Kuwagamon_Stage1",
+&"uid://8kiarsj1ysmj": &"Gazimon_Stage0",
+&"uid://bfsdwpq0prls7": &"Agumon_Stage0",
+&"uid://bjhimhxp6xu8s": &"Elecmon_Stage0",
+&"uid://bnniecsb272al": &"Penguinmon_Stage0",
+&"uid://c4xfk8dbqdemw": &"Garurumon_Stage1",
+&"uid://cgu0fdly26gew": &"Birdramon_Stage1",
+&"uid://cnt1ltplhyb2s": &"ToyAgumon_Stage0",
+&"uid://db71ljobm0v8j": &"Seadramon_Stage1",
+&"uid://ddk47vtrboq62": &"Airdramon_Stage1",
+&"uid://dhn7p0j38phyc": &"Gomamon_Stage0",
+&"uid://dllchkmc0iyys": &"Greymon_Stage1",
+&"uid://dqa63fvm7cgkm": &"Coelamon_Stage1",
+&"uid://dxkfucd4g46is": &"Salamon_Stage0",
+&"uid://nsaiq68cex31": &"Tyranomon_Stage1",
+&"uid://pbj3f28pmufc": &"Tentomon_Stage0"
+})
+_string_ids_to_uids = Dictionary[StringName, StringName]({
+&"Agumon_Stage0": &"uid://bfsdwpq0prls7",
+&"Airdramon_Stage1": &"uid://ddk47vtrboq62",
+&"Birdramon_Stage1": &"uid://cgu0fdly26gew",
+&"Coelamon_Stage1": &"uid://dqa63fvm7cgkm",
+&"Elecmon_Stage0": &"uid://bjhimhxp6xu8s",
+&"Garurumon_Stage1": &"uid://c4xfk8dbqdemw",
+&"Gazimon_Stage0": &"uid://8kiarsj1ysmj",
+&"Gomamon_Stage0": &"uid://dhn7p0j38phyc",
+&"Greymon_Stage1": &"uid://dllchkmc0iyys",
+&"Kuwagamon_Stage1": &"uid://1j6p71jtb0kx",
+&"Penguinmon_Stage0": &"uid://bnniecsb272al",
+&"Salamon_Stage0": &"uid://dxkfucd4g46is",
+&"Seadramon_Stage1": &"uid://db71ljobm0v8j",
+&"Tentomon_Stage0": &"uid://pbj3f28pmufc",
+&"ToyAgumon_Stage0": &"uid://cnt1ltplhyb2s",
+&"Tyranomon_Stage1": &"uid://nsaiq68cex31"
+})

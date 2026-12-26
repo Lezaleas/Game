@@ -122,7 +122,11 @@ func _on_save_pressed() -> void:
 		for box in vbox.get_children():
 			if box.has_method("save_to_data"):
 				box.save_to_data()
+				# files saved by the game lose their ID, and the Levels registry finds them by it
+				var uid := ResourceLoader.get_resource_uid(box.level_data.resource_path)
 				var err = ResourceSaver.save(box.level_data, box.level_data.resource_path)
+				if uid != ResourceUID.INVALID_ID:
+					ResourceSaver.set_uid(box.level_data.resource_path, uid)
 				if err != OK:
 					print("Error saving: ", box.level_data.resource_path)
 				else:

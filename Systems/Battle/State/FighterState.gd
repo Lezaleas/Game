@@ -37,8 +37,11 @@ func jump(amount: float):
 	position_x += amount * direction
 
 func apply_buff(buff_id: Defines.BUFF, amount: float, applier: FighterState = null):
-	var buff = Defines.buffs.get_buff(buff_id) as Buff
-	buffs.apply_buff(buff, amount, applier)
+	for buff: Buff in Utils.get_entries(Defines.buffs):
+		if buff.id == buff_id:
+			buffs.apply_buff(buff, amount, applier)
+			return
+	push_error("There is no buff %s in Buffs.tres" % Defines.BUFF.find_key(buff_id))
 
 ## receives a fighter and returns the previous fighter in the same team
 func get_previous_fighter() -> FighterState:

@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="Registry" format=3 uid="uid://ok1lifdg5vhy"]
+
+[ext_resource type="Script" uid="uid://dqtv77mng5dyh" path="res://addons/yard/registry.gd" id="1_nblph"]
+
+[resource]
+script = ExtResource("1_nblph")
+_version = 2
+_scan_rulesets = Array[Dictionary]([{
+&"allowed_file_extensions": Array[String](["tres"]),
+&"class_restrictions": Array[StringName]([&"EquipmentState"]),
+&"recursive_scan": true,
+&"scan_directories": Array[String](["res://Systems/Equipment/Data"]),
+&"scan_regex_exclude": "",
+&"scan_regex_include": ""
+}])
+_uids_to_string_ids = Dictionary[StringName, StringName]({
+&"uid://612d27og72xr": &"Staff_3",
+&"uid://b37g67pi53sav": &"Staff_1",
+&"uid://b7ov8h0c8e6f5": &"Sword_3",
+&"uid://bm655wwcoxted": &"Staff_2",
+&"uid://c1li7iwhs3pak": &"Armor_3",
+&"uid://cg2h46hi7j7a2": &"Boots_4",
+&"uid://cgns6ihp2q64o": &"Boots_2",
+&"uid://chncajw74vnfq": &"Sword_1",
+&"uid://cmdfsipn1wct8": &"Staff_4",
+&"uid://ctak8ty4p3l2r": &"Armor_2",
+&"uid://dema1q5bd7svr": &"Sword_4",
+&"uid://do5es3bau022o": &"Boots_1",
+&"uid://duid8r3s3c8si": &"Armor_1",
+&"uid://dw4ra5gdq41xp": &"Sword_2",
+&"uid://dx5dtf35neh18": &"Armor_4",
+&"uid://pur8p6rogcyr": &"Boots_3"
+})
+_string_ids_to_uids = Dictionary[StringName, StringName]({
+&"Armor_1": &"uid://duid8r3s3c8si",
+&"Armor_2": &"uid://ctak8ty4p3l2r",
+&"Armor_3": &"uid://c1li7iwhs3pak",
+&"Armor_4": &"uid://dx5dtf35neh18",
+&"Boots_1": &"uid://do5es3bau022o",
+&"Boots_2": &"uid://cgns6ihp2q64o",
+&"Boots_3": &"uid://pur8p6rogcyr",
+&"Boots_4": &"uid://cg2h46hi7j7a2",
+&"Staff_1": &"uid://b37g67pi53sav",
+&"Staff_2": &"uid://bm655wwcoxted",
+&"Staff_3": &"uid://612d27og72xr",
+&"Staff_4": &"uid://cmdfsipn1wct8",
+&"Sword_1": &"uid://chncajw74vnfq",
+&"Sword_2": &"uid://dw4ra5gdq41xp",
+&"Sword_3": &"uid://b7ov8h0c8e6f5",
+&"Sword_4": &"uid://dema1q5bd7svr"
+})

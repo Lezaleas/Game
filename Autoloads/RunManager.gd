@@ -31,7 +31,7 @@ var skill_pool: SkillPool
 }
 
 func _ready() -> void:
-	equipment.assign(_load_copies(Defines.EQUIPMENT_FOLDER, Defines.STARTING_EQUIPMENT))
+	equipment.assign(_load_copies(Defines.equipment, Defines.STARTING_EQUIPMENT))
 
 	if levels.is_empty():
 		reset_levels()
@@ -53,26 +53,33 @@ func _ready() -> void:
 		reset_critters()
 
 func reset_levels() -> void:
-	levels.assign(_load_copies(Defines.LEVELS_FOLDER, Defines.STARTING_LEVELS))
+	levels.assign(_load_copies(Defines.levels, Defines.STARTING_LEVELS))
 
 func reset_critters() -> void:
-	critters.assign(_load_copies(Defines.CRITTERS_FOLDER, Defines.STARTING_COLLECTION))
+	critters.assign(_load_copies(Defines.critters, Defines.STARTING_COLLECTION))
 
 func reset_skill_pools() -> void:
 	for tag in skill_pools:
-		skill_pools[tag].assign(_load_files(Defines.SKILLS_FOLDER, Defines.STARTING_SKILL_POOLS[tag]))
+		skill_pools[tag].assign(_load_entries(Defines.skills, Defines.STARTING_SKILL_POOLS[tag]))
 
 func reset_progression_data() -> void:
-	buildings.assign(_load_copies(Defines.BUILDINGS_FOLDER, Defines.STARTING_BUILDINGS.keys()))
+	buildings.assign(_load_copies(Defines.buildings, Defines.STARTING_BUILDINGS.keys()))
 	for x in range(buildings.size()):
-		buildings[x].rooms.assign(_load_copies(Defines.ROOMS_FOLDER, Defines.STARTING_BUILDINGS.values()[x]))
+		buildings[x].rooms.assign(_load_copies(Defines.rooms, Defines.STARTING_BUILDINGS.values()[x]))
 	villagers.clear()
-	reserve_villagers.assign(_load_copies(Defines.VILLAGERS_FOLDER, Defines.STARTING_VILLAGERS))
+	reserve_villagers.assign(_load_copies(Defines.villagers, Defines.STARTING_VILLAGERS))
 
-## returns the resources with these names from a folder
-func _load_files(folder: String, names: Array) -> Array:
-	return names.map(func(file_name): return load(folder + file_name + ".tres"))
+## returns the entries with these names from a registry
+func _load_entries(registry: Registry, names: Array) -> Array:
+	var entries := []
+	for entry_name in names:
+		var entry := registry.load_entry(entry_name)
+		if entry:
+			entries.append(entry)
+		else:
+			push_error("There is no %s in %s" % [entry_name, registry.resource_path.get_file()])
+	return entries
 
 ## same, but the run can change what it gets
-func _load_copies(folder: String, names: Array) -> Array:
-	return _load_files(folder, names).map(func(resource): return resource.duplicate(true))
+func _load_copies(registry: Registry, names: Array) -> Array:
+	return _load_entries(registry, names).map(func(entry): return entry.duplicate(true))
