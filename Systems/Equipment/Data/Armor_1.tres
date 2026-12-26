@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_script")
 num_id = 9
-display_name = "Armor +10"
+display_name = "Armor +3"
 icon = ExtResource("2_icon")
-attributes = Array[int]([0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0])
+attributes = Array[int]([0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0])
 type = 2

@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_script")
 num_id = 3
-display_name = "Sword +50"
+display_name = "Sword +10"
 icon = ExtResource("2_icon")
-attributes = Array[int]([50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+attributes = Array[int]([10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 weight = 30
