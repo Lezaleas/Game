@@ -21,6 +21,7 @@ func run() -> void:
 	check("The battle that is fought again doesn't change", _compare_setups())
 	check("It says something for each question, and it fits", _show_answers())
 	check("It can stop in the middle", _stop())
+	check("It shares no list with the battle, which can be saved meanwhile", _compare_lists())
 
 func _read_table() -> PackedStringArray:
 	var problems := PackedStringArray()
@@ -180,4 +181,19 @@ func _stop() -> PackedStringArray:
 		rematch.stop()
 		if rematch.get_number_of_battles() == _rematches[index].get_number_of_battles():
 			problems.append("battle %d: it went on until the end" % index)
+	return problems
+
+func _compare_lists() -> PackedStringArray:
+	var problems := PackedStringArray()
+	for index in BATTLES:
+		var setup := TestBattles.get_setup(index)
+		var copied := BattleRematch.new(setup, true)._setup
+		if is_same(setup.fighters, copied.fighters):
+			problems.append("battle %d: it has the same fighters" % index)
+		for id in setup.fighters.size():
+			for list in ["attributes_base", "attributes_mult", "skills"]:
+				if is_same(setup.fighters[id][list], copied.fighters[id][list]):
+					problems.append("battle %d: fighter %d has the same %s" % [index, id, list])
+				if setup.fighters[id][list] != copied.fighters[id][list]:
+					problems.append("battle %d: fighter %d has other %s" % [index, id, list])
 	return problems

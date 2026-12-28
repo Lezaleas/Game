@@ -41,3 +41,12 @@ func set_creature(id: String, creature_skills: Array[Skill], run_seed: int) -> v
 	var pair := ManaPairing.get_pair(id, creature_skills, run_seed)
 	generator = pair[0]
 	ultimate = pair[1]
+
+## a copy with its own lists
+func copy() -> FighterSetup:
+	var copied := duplicate() as FighterSetup
+	copied.attributes_base = attributes_base.duplicate()
+	copied.attributes_mult = attributes_mult.duplicate()
+	copied.skills = skills.duplicate()
+	copied.enemy = enemy
+	return copied

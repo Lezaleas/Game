@@ -11,6 +11,17 @@ class_name BattleSetup
 var push_advantage := 0.0 # how much harder the blue team pushes. 0.1 is 10%, and if it's negative it's the red team
 var push_luck := 0.0 # each attack pushes up to this much more or less. 0.1 is 10%
 
+## a copy with its own lists. Two threads can't use the same ones, not even to save them: Godot may move a list
+## while it saves it
+func copy() -> BattleSetup:
+	var copied := duplicate() as BattleSetup
+	copied.fighters = []
+	for fighter in fighters:
+		copied.fighters.append(fighter.copy())
+	copied.push_advantage = push_advantage
+	copied.push_luck = push_luck
+	return copied
+
 ## the skills of a battle have an id, which the log uses. They go in this order: the skills of every
 ## fighter, and then the generator and the ultimate of every fighter
 func get_skill_id(fighter: int, place: int) -> int:

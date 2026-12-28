@@ -30,7 +30,7 @@ var _speeds: Dictionary[int, Array] = {}
 var _finished_battles := 0 # the background never changes the speeds of these ones
 
 func _init(setup: BattleSetup, won: bool) -> void:
-	_setup = setup
+	_setup = setup.copy()
 	_won = won
 	for skill_id in [BattleEvent.NONE] + _get_player_skills():
 		_speeds[skill_id] = []
