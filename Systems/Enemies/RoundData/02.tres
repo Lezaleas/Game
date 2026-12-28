@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="RoundData" format=3 uid="uid://bx8kiuo7c7bgc"]
+
+[ext_resource type="Script" uid="uid://cofdrpl7bsusr" path="res://Systems/Enemies/Logic/RoundData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+strength = 0.9

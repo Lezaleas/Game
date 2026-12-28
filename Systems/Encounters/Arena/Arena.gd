@@ -24,11 +24,11 @@ func generate_wave() -> LevelData:
 	# each wave of a tier swaps one more enemy for one of the next tier
 	var stronger: int = mini((current_wave - 1) % Defines.ARENA_WAVES_PER_STAGE, Defines.TEAM_SIZE)
 	var enemy_team: Array[EnemyData] = []
-	for attempt in Defines.ARENA_TEAM_ATTEMPTS:
+	for attempt in Defines.TEAM_ATTEMPTS:
 		enemy_team.clear()
 		enemy_team.append_array(_pick_random_enemies(tier, Defines.TEAM_SIZE - stronger))
 		enemy_team.append_array(_pick_random_enemies(tier + 1, stronger))
-		if _encounter_validated(enemy_team):
+		if LevelGenerator.has_needed_roles(enemy_team):
 			break
 	var level := LevelData.new()
 	level.stage = tier
@@ -47,13 +47,6 @@ func _pick_random_enemies(tier: int, amount: int) -> Array[EnemyData]:
 	for i in range(amount):
 		result.append(registry.pick_random())
 	return result
-
-## a team needs at least one enemy with each of the roles in Defines.ARENA_NEEDED_ROLES
-func _encounter_validated(enemy_team) -> bool:
-	for roles in Defines.ARENA_NEEDED_ROLES:
-		if not enemy_team.any(func(enemy): return enemy.role in roles):
-			return false
-	return true
 
 func generate_rewards(wave: int) -> Array:
 	var rewards: Array = []

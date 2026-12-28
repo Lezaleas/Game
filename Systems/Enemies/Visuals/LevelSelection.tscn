@@ -1,7 +1,8 @@
-[gd_scene format=3 uid="uid://c1d2e3f4g5h6i"]
+[gd_scene load_steps=4 format=3 uid="uid://c1d2e3f4g5h6i"]
 
 [ext_resource type="Script" uid="uid://ysmw32j8q1k" path="res://Systems/Enemies/Visuals/LevelSelection.gd" id="1_1"]
-[ext_resource type="PackedScene" uid="uid://d1e2f3g4h5i6j" path="res://Systems/Enemies/Visuals/LevelInfoPanel.tscn" id="2_extra"]
+[ext_resource type="PackedScene" path="res://Systems/Run/Visuals/CritterSelection/CritterInfoPanel.tscn" id="2_info"]
+[ext_resource type="PackedScene" uid="uid://bxhp4ksd12tb2" path="res://Scenes/BarSmall.tscn" id="3_bar"]
 
 [node name="LevelSelection" type="Control" unique_id=2042043407]
 layout_mode = 3
@@ -21,49 +22,122 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"ScreenPanel"
 
-[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1465335089]
+[node name="Box" type="HBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/separation = 14
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=539391918]
+[node name="Round" type="VBoxContainer" parent="Box"]
 layout_mode = 2
-theme_override_constants/separation = 20
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
 
-[node name="Label" type="Label" parent="CenterContainer/VBoxContainer" unique_id=1879901716]
+[node name="Header" type="HBoxContainer" parent="Box/Round"]
 layout_mode = 2
-text = "SELECT LEVEL"
-horizontal_alignment = 1
+theme_override_constants/separation = 24
+
+[node name="RoundLabel" type="Label" parent="Box/Round/Header"]
+unique_name_in_owner = true
+layout_mode = 2
 theme_type_variation = &"TitleLabel"
 theme_override_font_sizes/font_size = 48
 
-[node name="RandomizeRewardsBtn" type="Button" parent="CenterContainer/VBoxContainer" unique_id=73742132]
+[node name="RoundBar" parent="Box/Round/Header" instance=ExtResource("3_bar")]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+
+[node name="ProduceButton" type="Button" parent="Box/Round/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 26
 text = "Produce items"
+
+[node name="QualityButton" type="Button" parent="Box/Round/Header"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 26
+text = "Improve buildings"
 
-[node name="IncreaseQualityBtn" type="Button" parent="CenterContainer/VBoxContainer" unique_id=70226493]
+[node name="RulesLabel" type="Label" parent="Box/Round"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Increase Building Quality"
-custom_minimum_size = Vector2(0, 48)
+theme_override_font_sizes/font_size = 28
+text = "Beat one of these fights to go on. You can catch one creature, only from the fight you beat."
+autowrap_mode = 3
 
-[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/VBoxContainer" unique_id=73029018]
-layout_mode = 2
-theme_override_constants/separation = 40
-alignment = 1
-
-[node name="GridContainer" type="GridContainer" parent="CenterContainer/VBoxContainer/HBoxContainer" unique_id=1746263958]
+[node name="ItemsLabel" type="Label" parent="Box/Round"]
 unique_name_in_owner = true
 layout_mode = 2
-columns = 3
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 16
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 28
+text = "Your fighters can wear more items. Put them on in Equipment before you fight."
 
-[node name="LevelInfoPanel" parent="CenterContainer/VBoxContainer/HBoxContainer" unique_id=187805390 instance=ExtResource("2_extra")]
+[node name="Levels" type="HBoxContainer" parent="Box/Round"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="RunWon" type="CenterContainer" parent="Box/Round"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Panel" type="PanelContainer" parent="Box/Round/RunWon"]
+custom_minimum_size = Vector2(800, 0)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Box/Round/RunWon/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="Texts" type="VBoxContainer" parent="Box/Round/RunWon/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Box/Round/RunWon/Panel/Margin/Texts"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 64
+text = "You won the run!"
+horizontal_alignment = 1
+
+[node name="Description" type="Label" parent="Box/Round/RunWon/Panel/Margin/Texts"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "You beat every round. You can still look at your team in the other tabs."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="NewRunButton" type="Button" parent="Box/Round/RunWon/Panel/Margin/Texts"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 72)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 34
+text = "New run"
+
+[node name="CritterInfoPanel" parent="Box" instance=ExtResource("2_info")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+columns = 1

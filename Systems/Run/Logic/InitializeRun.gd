@@ -28,7 +28,10 @@ func _load_save() -> void:
 	RunManager.villagers = loaded_run.villagers
 	RunManager.reserve_villagers = loaded_run.reserve_villagers
 	RunManager.skill_pools = loaded_run.skill_pools
+	RunManager.round_number = loaded_run.round_number
 	RunManager.levels = loaded_run.levels
+	if RunManager.round_number == 0: # it was saved before there were rounds
+		RunManager.start_round(1)
 	RunManager.critters = loaded_run.critters
 	RunManager.arena_record = loaded_run.arena_record
 	RunManager.skill_pool = loaded_run.skill_pool
@@ -39,25 +42,6 @@ func _load_save() -> void:
 
 func _start_new_run() -> void:
 	randomize()
-	RunManager.run_seed = randi()
-	RunManager.run_rng.seed = RunManager.run_seed
-	RunManager.skill_pool = SkillPool.new()
-	RunManager.skill_pool.setup(debug_data.skill_pool)
-	RunManager.shrines.assign(Utils.get_entries(Defines.perktrees))
-	RunManager.last_battle = null
-	RunManager.heroes = []
-	for x in range(Defines.TEAM_SIZE):
-		var hero = HeroState.new()
-		hero.id = x
-		hero.critter = _find_critter(Defines.STARTING_CRITTERS[x])
-		hero.picks[x] = 0 # start with the first skill of its own creature
-		RunManager.heroes.append(hero)
+	RunManager.start_new_run(randi(), debug_data.skill_pool)
 	RunManager.load_mode = RunManager.RunLoadMode.RESUME_RUN
 	EventBus.emit("run_started")
-
-func _find_critter(critter_id: String) -> Critter:
-	for critter in RunManager.critters:
-		if critter.id == critter_id:
-			return critter
-	push_error("The player has no critter called " + critter_id)
-	return null

@@ -45,7 +45,7 @@ static func from_level(level: LevelData, team: Array[HeroState], run_seed: int, 
 	var setup := BattleSetup.new()
 	for hero in heroes:
 		setup.fighters.append(FighterSetup.from_hero(hero, heroes, run_seed))
-	for enemy in [level.enemy0, level.enemy1, level.enemy2, level.enemy3]:
+	for enemy in level.get_enemies():
 		setup.fighters.append(FighterSetup.from_enemy(enemy, run_seed))
 	setup.stage = level.stage
 	setup.rng_seed = _rng_seed

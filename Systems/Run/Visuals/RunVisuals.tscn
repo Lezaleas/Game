@@ -37,7 +37,6 @@ size_flags_vertical = 3
 
 [node name="LevelSelectionScreen" parent="CanvasLayer/VBoxContainer" unique_id=1535403199 instance=ExtResource("9_extra")]
 unique_name_in_owner = true
-visible = false
 layout_mode = 2
 size_flags_vertical = 3
 
@@ -96,6 +95,7 @@ size_flags_vertical = 3
 
 [node name="EventsScreen" type="Control" parent="CanvasLayer/VBoxContainer" unique_id=1705575431]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 size_flags_vertical = 3
 

@@ -1,15 +1,15 @@
 extends Node
 class_name TestScene
 
-## Base class for the test scenes. Override run() and call check() for each thing to test. The game
-## closes at the end, with an error code if something failed
+## Base class for the test scenes. Override run(), which can wait, and call check() for each thing to test.
+## The game closes at the end, with an error code if something failed
 
 const MAX_SHOWN = 5 # how many problems of each check are printed
 
 var _failed := false
 
 func _ready() -> void:
-	run()
+	await run()
 	print("TESTS ", "FAILED" if _failed else "passed")
 	get_tree().quit(1 if _failed else 0)
 

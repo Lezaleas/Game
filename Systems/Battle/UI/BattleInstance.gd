@@ -40,7 +40,7 @@ func _ready() -> void:
 	var timeline := BattleAnimator.animate(battle)
 	view.is_replay = is_replay
 	view.capture_requested.connect(_on_capture_requested)
-	view.leave_requested.connect(_leave)
+	view.leave_requested.connect(_on_leave_requested)
 	player.start(timeline, BattleReport.new(battle))
 
 func on_1_released() -> void: _use_speed_key(0)
@@ -68,11 +68,12 @@ func on_q_pressed() -> void:
 	player.go_to(player.timeline.duration)
 
 func _on_capture_requested(fighter_id: int) -> void:
-	RunManager.critters.append(Critter.from_enemy(battle.setup.fighters[fighter_id].enemy))
-	level.cleared = true
-	for reward in level.rewards:
-		if reward:
-			reward.apply_reward()
+	RunManager.win_level(level, battle.setup.fighters[fighter_id].enemy)
+	_leave()
+
+func _on_leave_requested() -> void:
+	if not is_replay:
+		RunManager.lose_level(level)
 	_leave()
 
 func _leave() -> void:

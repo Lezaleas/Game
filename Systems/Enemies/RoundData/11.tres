@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="RoundData" format=3 uid="uid://dqqmt0cbv26pi"]
+
+[ext_resource type="Script" uid="uid://cofdrpl7bsusr" path="res://Systems/Enemies/Logic/RoundData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+stage = 3
+creature_stage = 1
+strength = 0.74

@@ -220,7 +220,7 @@ func _use_summary() -> PackedStringArray:
 			problems.append("battle %d: %s. %s" % [index, summary.get_node("%Result").text, summary.get_node("%Reason").text])
 		var asked := []
 		view.capture_requested.disconnect(instance._on_capture_requested)
-		view.leave_requested.disconnect(instance._leave)
+		view.leave_requested.disconnect(instance._on_leave_requested)
 		view.capture_requested.connect(asked.append)
 		view.leave_requested.connect(asked.append.bind("leave"))
 		var buttons := view.panels.map(func(panel): return panel.get_node("%CaptureButton"))

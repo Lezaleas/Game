@@ -5,12 +5,16 @@ class_name CritterInfoPanel
 
 const SKILL_CARD = preload("res://Systems/Run/Visuals/CritterSelection/SkillCard.tscn")
 
+@export var columns := 2 # of skill cards
+
 func _ready() -> void:
+	%Cards.columns = columns
 	clear()
 
 func display_critter(critter: Critter) -> void:
 	if not critter:
 		return
+	%OtherAttributes.show()
 	var users := RunManager.heroes.filter(func(hero): return hero.critter == critter)
 	var user := "With fighter %d" % users[0].id if users else "Not on your team"
 	_display(critter, user, critter.attributes, critter.skills)
@@ -18,7 +22,15 @@ func display_critter(critter: Critter) -> void:
 func display_fighter(fighter: HeroState) -> void:
 	if not fighter:
 		return
+	%OtherAttributes.show()
 	_display(fighter.critter, "Fighter %d" % fighter.id, fighter.get_base_attributes(), SkillGrid.get_skills(fighter))
+
+## the creature that the player gets by catching this enemy
+func display_enemy(enemy: EnemyData) -> void:
+	var owned := RunManager.critters.filter(func(critter): return critter.id == enemy.id).size()
+	var critter := Critter.from_enemy(enemy)
+	%OtherAttributes.hide() # every creature gets the same ones
+	_display(critter, "If you catch it" + (" (you have %d)" % owned if owned else ""), critter.attributes, critter.skills)
 
 func _display(critter: Critter, user: String, attributes: Array, skills: Array[Skill]) -> void:
 	%Hint.hide()

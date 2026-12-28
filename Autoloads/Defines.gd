@@ -72,8 +72,15 @@ const SNIPER_DISTANCE = 1000 # distance to the target that gives Sniper its whol
 # creatures
 const CRITTER_ATTRIBUTES = [0,0,0,0, 1,1,1,1,1,1,1] # a creature before it gets the main ones from an enemy
 const CRITTER_WEAKENING = 2 # the main attributes of an enemy are divided by this when it's caught
+# rounds of a run. How hard each one is, and how many there are, is in the Rounds registry
+const LEVELS_PER_ROUND = 3 # the player has to beat one of them to go on
 # enemies
 const NUMBER_OF_STAGES = 4
+const TEAM_ATTEMPTS = 100 # random enemy teams to try, to keep the best one
+const NEEDED_ROLES = [ # a random enemy team needs at least one from each list
+	[ENEMY_ROLES.F, ENEMY_ROLES.FM, ENEMY_ROLES.FT, ENEMY_ROLES.FR],
+	[ENEMY_ROLES.M, ENEMY_ROLES.FM, ENEMY_ROLES.MT, ENEMY_ROLES.MR],
+	[ENEMY_ROLES.T, ENEMY_ROLES.R, ENEMY_ROLES.FT, ENEMY_ROLES.FR, ENEMY_ROLES.MT, ENEMY_ROLES.MR]]
 const ENEMY_ATTRIBUTES = [10,10,10,10, 0,0,0,0,0,0,0] # a new enemy before it gets its own
 const ENEMY_STAGE_POWER = [10, 20, 40, 80] # main attributes of a medium enemy, by stage
 const ENEMY_ATTRIBUTE_MULT = [0.5, 0.7, 1, 1.4, 2.0] # multiplies the power of the stage, by ENEMY_ATTRIBUTE
@@ -90,11 +97,6 @@ const ARENA_REWARDS = [6,7.5,9,10.5,12,15,18,21,24,30,36,42,48,60,72,84,96] # qu
 const ARENA_DROPS = 4
 const ARENA_SKILL_ODDS = 4 # one in this many drops has a skill
 const ARENA_TIME_LIMIT = 120.0 # seconds the player has to win a wave before losing it
-const ARENA_TEAM_ATTEMPTS = 100 # random enemy teams to try before accepting one with missing roles
-const ARENA_NEEDED_ROLES = [ # an enemy team needs at least one from each list
-	[ENEMY_ROLES.F, ENEMY_ROLES.FM, ENEMY_ROLES.FT, ENEMY_ROLES.FR],
-	[ENEMY_ROLES.M, ENEMY_ROLES.FM, ENEMY_ROLES.MT, ENEMY_ROLES.MR],
-	[ENEMY_ROLES.T, ENEMY_ROLES.R, ENEMY_ROLES.FT, ENEMY_ROLES.FR, ENEMY_ROLES.MT, ENEMY_ROLES.MR]]
 # buildings
 const BUILDING_QUALITY = 10.0
 const BUILDING_QUALITY_UP = 1.0 # quality gained with each upgrade
@@ -108,18 +110,12 @@ const PERK_COST = 1
 const PERK_UNLOCKED_TIER = 3
 # what a new run starts with, by the names in the registries
 const STARTING_CRITTERS = ["Agumon", "Gazimon", "Elecmon", "Tentomon"] # creature of each fighter when a run starts
-const STARTING_COLLECTION = ["Agumon_Stage0", "Elecmon_Stage0", "Gazimon_Stage0", "Gomamon_Stage0",
-	"Penguinmon_Stage0", "Salamon_Stage0", "Tentomon_Stage0", "ToyAgumon_Stage0"] # creatures the player has
+const STARTING_COLLECTION = ["Agumon_Stage0", "Gazimon_Stage0", "Elecmon_Stage0", "Tentomon_Stage0"] # creatures the player has
 const STARTING_EQUIPMENT = [
 	"Sword_1", "Sword_2", "Sword_3", "Sword_4",
 	"Staff_1", "Staff_2", "Staff_3", "Staff_4",
 	"Armor_1", "Armor_2", "Armor_3", "Armor_4",
 	"Boots_1", "Boots_2", "Boots_3", "Boots_4"]
-const STARTING_LEVELS = [
-	"11", "12", "13", "14",
-	"21", "22", "23", "24",
-	"31", "32", "33", "34",
-	"41", "42", "43", "44"]
 const STARTING_SKILL_POOLS = {
 	PROG_TAG.Smithing: ["FrostShield"],
 	PROG_TAG.Warfare: ["Berserk", "Anger"],
@@ -185,7 +181,8 @@ var enemies_by_level: Array[Registry] = [
 	preload("res://Data/Registries/Enemies2.tres"),
 	preload("res://Data/Registries/Enemies3.tres")]
 var advantage_table: AdvantageTable = preload("res://Data/AdvantageTable.tres")
-var levels: Registry = preload("res://Data/Registries/Levels.tres")
+var levels: Registry = preload("res://Data/Registries/Levels.tres") # made by hand, for the tests and the balance runs
+var rounds: Registry = preload("res://Data/Registries/Rounds.tres")
 var critters: Registry = preload("res://Data/Registries/Critters.tres")
 var equipment: Registry = preload("res://Data/Registries/Equipment.tres")
 var buildings: Registry = preload("res://Data/Registries/Buildings.tres")

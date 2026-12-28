@@ -14,7 +14,8 @@ var buildings: Array[Building]
 var villagers: Array[Villager]
 var reserve_villagers: Array[Villager]
 var loaded_run: RunState
-var levels: Array[LevelData] = []
+var round_number: int = 0 # the first one is 1
+var levels: Array[LevelData] = [] # the ones to choose from in this round
 var critters: Array[Critter] = []
 var arena_record: = 0
 var last_battle: LastBattle # null before the first one
@@ -32,29 +33,60 @@ var skill_pool: SkillPool
 }
 
 func _ready() -> void:
+	reset()
+
+## everything that a new run starts with
+func start_new_run(new_seed: int, skills: Array[Skill]) -> void:
+	reset()
+	run_seed = new_seed
+	run_rng.seed = new_seed
+	skill_pool = SkillPool.new()
+	skill_pool.setup(skills)
+	shrines.assign(Utils.get_entries(Defines.perktrees))
+	heroes = []
+	for x in Defines.TEAM_SIZE:
+		var hero := HeroState.new()
+		hero.id = x
+		hero.critter = _find_critter(Defines.STARTING_CRITTERS[x])
+		hero.picks[x] = 0 # start with the first skill of its own creature
+		heroes.append(hero)
+	start_round(1)
+
+func reset() -> void:
 	equipment.assign(_load_copies(Defines.equipment, Defines.STARTING_EQUIPMENT))
+	arena_record = 0
+	last_battle = null
+	reset_skill_pools()
+	reset_progression_data()
+	reset_critters()
 
-	if levels.is_empty():
-		reset_levels()
+## the player gets other levels to choose from. There are none after the last round, because the run is over
+func start_round(number: int) -> void:
+	round_number = number
+	levels = []
+	if not is_run_over():
+		levels = LevelGenerator.generate_levels(get_round(), run_rng)
 
-	# Initialize skill pools if empty
-	var all_empty = true
-	for pool in skill_pools.values():
-		if not pool.is_empty():
-			all_empty = false
-			break
-	
-	if all_empty:
-		reset_skill_pools()
-		
-	if buildings.is_empty():
-		reset_progression_data()
-		
-	if critters.is_empty():
-		reset_critters()
+func get_round() -> RoundData:
+	return Utils.get_entries(Defines.rounds)[round_number - 1]
 
-func reset_levels() -> void:
-	levels.assign(_load_copies(Defines.levels, Defines.STARTING_LEVELS))
+func get_number_of_rounds() -> int:
+	return Defines.rounds.size()
+
+func is_run_over() -> bool:
+	return round_number > get_number_of_rounds()
+
+## the player beat a level and caught one of its enemies
+func win_level(level: LevelData, caught: EnemyData) -> void:
+	critters.append(Critter.from_enemy(caught))
+	for reward in level.rewards:
+		if reward:
+			reward.apply_reward()
+	start_round(round_number + 1)
+
+## the player can try again as many times as they want
+func lose_level(level: LevelData) -> void:
+	level.losses += 1
 
 func reset_critters() -> void:
 	critters.assign(_load_copies(Defines.critters, Defines.STARTING_COLLECTION))
@@ -69,6 +101,21 @@ func reset_progression_data() -> void:
 		buildings[x].rooms.assign(_load_copies(Defines.rooms, Defines.STARTING_BUILDINGS.values()[x]))
 	villagers.clear()
 	reserve_villagers.assign(_load_copies(Defines.villagers, Defines.STARTING_VILLAGERS))
+
+## true if some item that nobody wears fits in an empty slot of a fighter
+func can_wear_more_items() -> bool:
+	var worn: Array[EquipmentState] = []
+	for hero in heroes:
+		worn.append_array(hero.equipment_slots)
+	return equipment.any(func(item): return not item in worn and heroes.any(func(hero):
+		return not hero.equipment_slots[item.type] and hero.weight + item.weight <= Defines.MAX_WEIGHT))
+
+func _find_critter(critter_id: String) -> Critter:
+	for critter in critters:
+		if critter.id == critter_id:
+			return critter
+	push_error("The player has no critter called " + critter_id)
+	return null
 
 ## returns the entries with these names from a registry
 func _load_entries(registry: Registry, names: Array) -> Array:

@@ -1,69 +1,48 @@
 extends Control
 class_name LevelSelection
 
-@onready var grid: GridContainer = %GridContainer
-@onready var info_panel: LevelInfoPanel = %LevelInfoPanel
-@onready var randomize_rewards_btn: Button = %RandomizeRewardsBtn
-@onready var increase_quality_btn: Button = %IncreaseQualityBtn
-@export var level_card_scene: PackedScene = preload("res://Systems/Enemies/Visuals/LevelCard.tscn")
+## The Battle tab: the levels to choose from in this round, and the creature that the player would get
+## by catching the enemy under the mouse
 
-var current_levels: Array[LevelData] = []
+const LEVEL_CARD = preload("res://Systems/Enemies/Visuals/LevelCard.tscn")
 
 func _ready() -> void:
-	randomize_rewards_btn.pressed.connect(_on_randomize_rewards_pressed)
-	increase_quality_btn.pressed.connect(_on_increase_quality_pressed)
-	refresh(current_levels)
+	%ProduceButton.pressed.connect(ProgressionManager.produce_items)
+	%QualityButton.pressed.connect(_increase_quality)
+	%NewRunButton.pressed.connect(_start_new_run)
 
-func refresh(levels: Array[LevelData] = []) -> void:
-	if not levels: levels = RunManager.levels
-	current_levels = levels
-	for child in grid.get_children():
-		child.queue_free()
-	
-	for level in levels:
-		if level:
-			var card = level_card_scene.instantiate() as LevelCard
-			grid.add_child(card)
-			card.setup(level)
-			card.selected.connect(_on_level_selected)
-			card.hovered.connect(_on_level_hovered)
-
-func _on_level_hovered(data: LevelData) -> void:
-	info_panel.display(data)
-
-func _on_level_selected(data: LevelData) -> void:
-	BattleInstance.open(data)
-
-func _on_randomize_rewards_pressed() -> void:
-	ProgressionManager.produce_items()
-	"""var all_skills = Utils.get_entries(Defines.skills)
-	var all_categories = Defines.PROG_TAG.values()
-	
+func refresh() -> void:
+	var rounds := RunManager.get_number_of_rounds()
+	var is_over := RunManager.is_run_over()
+	%RoundLabel.text = "Run complete" if is_over else "Round %d of %d" % [RunManager.round_number, rounds]
+	%RoundBar.fill_ratio = (RunManager.round_number - 1) / float(rounds)
+	%RulesLabel.visible = not is_over
+	%ItemsLabel.visible = not is_over and RunManager.can_wear_more_items()
+	%Levels.visible = not is_over
+	%CritterInfoPanel.visible = not is_over
+	%RunWon.visible = is_over
+	for card in %Levels.get_children():
+		%Levels.remove_child(card)
+		card.queue_free()
 	for level in RunManager.levels:
-		if level:
-			# Remove previous SkillRewards to prevent infinite stacking
-			var new_rewards: Array[LevelReward] = []
-			for r in level.rewards:
-				if not r is SkillReward:
-					new_rewards.append(r)
-			level.rewards = new_rewards
-			
-			var reward = SkillReward.new()
-			reward.skill = all_skills.pick_random() as Skill
-			reward.pool_category = all_categories.pick_random() as Defines.PROG_TAG
-			level.rewards.append(reward)
-			print("Added random skill %s to level %s" % [reward.skill.skill_name, level.id])
-			
-	refresh(RunManager.levels)"""
+		var card: LevelCard = LEVEL_CARD.instantiate()
+		%Levels.add_child(card)
+		card.display(level)
+		card.selected.connect(BattleInstance.open)
+		card.hovered.connect(_show_enemy)
+	if RunManager.levels:
+		_show_enemy(RunManager.levels[0].enemy0)
 
-func _on_increase_quality_pressed() -> void:
-	var count = 0
+func _show_enemy(enemy: EnemyData) -> void:
+	for card: LevelCard in %Levels.get_children():
+		card.show_enemy(enemy)
+	%CritterInfoPanel.display_enemy(enemy)
+
+func _start_new_run() -> void:
+	RunManager.load_mode = RunManager.RunLoadMode.NEW_RUN
+	get_tree().change_scene_to_file(Defines.RUN_SCENE)
+
+func _increase_quality() -> void:
 	for building in RunManager.buildings:
 		if building:
 			building.quality += Defines.BUILDING_QUALITY_UP
-			print("Increased quality of %s to %f" % [building.building_name, building.quality])
-			count += 1
-	
-	if count == 0:
-		push_warning("LevelSelection: No buildings found in RunManager.buildings.")
-		print("Increase Quality failed: No buildings found.")

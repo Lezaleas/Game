@@ -23,6 +23,7 @@ func _ready() -> void:
 	_update_background()
 	add_child(ThemePainter.new())
 	%LastBattleButton.disabled = RunManager.last_battle == null
+	open_level_selection_screen()
 
 func _update_background() -> void:
 	RenderingServer.set_default_clear_color(ThemeColors.get_color(&"SCREEN_BACKGROUND"))

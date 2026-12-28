@@ -8,13 +8,16 @@ class_name LevelData
 @export var enemy2: EnemyData
 @export var enemy3: EnemyData
 @export var rewards: Array[LevelReward] = []
+@export var losses: int = 0 # times that the player lost it in this run
 var battle_type: BattleState.BattleType = BattleState.BattleType.HUNT
-var cleared: bool = false
 var player_team :Array[HeroState] = []
 
 func _to_string() -> String:
-	var ids := [enemy0,enemy1,enemy2,enemy3].map(func(enemy): return enemy.id if enemy else "null")
+	var ids := get_enemies().map(func(enemy): return enemy.id if enemy else "null")
 	return "LevelData: %s" % ", ".join(ids)
+
+func get_enemies() -> Array[EnemyData]:
+	return [enemy0, enemy1, enemy2, enemy3]
 
 func array_to_enemies(enemies: Array[EnemyData]) -> void:
 	assert(enemies.size() == Defines.TEAM_SIZE, "array_to_enemies requires a full team of enemies")

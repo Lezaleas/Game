@@ -27,7 +27,7 @@ static func from_hero(hero: HeroState, team: Array[HeroState], run_seed: int) ->
 
 static func from_enemy(_enemy: EnemyData, run_seed: int) -> FighterSetup:
 	var setup := FighterSetup.new()
-	setup.attributes_base = _enemy.attributes_base.duplicate()
+	setup.attributes_base = _enemy.get_battle_attributes()
 	setup.attributes_mult = _enemy.attributes_mult.duplicate()
 	setup.skills.assign((_enemy.skills + _enemy.passives).filter(func(skill): return skill != null))
 	setup.sprite = _enemy.sprite
