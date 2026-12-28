@@ -6,4 +6,6 @@
 script = ExtResource("1_poison")
 id = 3
 display_name = "Poison"
-duration_turns = 50
+description = "Does not recover stamina with time"
+tint = Color(0.55, 1, 0.45, 1)
+duration_turns = 35

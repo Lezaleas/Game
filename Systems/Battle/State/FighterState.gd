@@ -54,6 +54,18 @@ func move_to(destination: float) -> void:
 	position_x = destination
 	battle.events.add(BattleEvent.Type.MOVED, null, self, distance, position_x)
 
+## moves forward to a place, but not past the enemies: it stops where it can clash with the first one
+func advance_to(destination: float) -> void:
+	var enemy_front := get_enemy_team().get_front_fighter().position_x
+	if (enemy_front - destination) * direction < Defines.CLASH_ENGAGE_RANGE:
+		destination = enemy_front - Defines.CLASH_ENGAGE_RANGE * direction
+	if (destination - position_x) * direction > 0.0:
+		move_to(destination)
+
+## if it was pushed back past its side of the screen
+func is_off_screen() -> bool:
+	return position_x < Defines.LEFT_BOUNDARY if direction == 1 else position_x > Defines.RIGHT_BOUNDARY
+
 func apply_buff(buff_id: Defines.BUFF, amount: float, applier: FighterState = null):
 	for buff: Buff in Utils.get_entries(Defines.buffs):
 		if buff.id == buff_id:

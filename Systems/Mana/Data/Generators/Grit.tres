@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Grit" format=3 uid="uid://7tin31qvdghg"]
+
+[ext_resource type="Script" uid="uid://kfrgwsk0nqsc" path="res://Systems/Mana/Data/Generators/Grit.gd" id="1_despe"]
+
+[resource]
+script = ExtResource("1_despe")
+regen = 10.0
+skill_name = "Grit"
+description = "Gain mana over time. The more stamina you are missing, the more mana"
+power = 0.4

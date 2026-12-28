@@ -161,8 +161,9 @@ func describe_fighter(id: int, moment: BattleMoment) -> String:
 	lines.append("Clashes won: %d of %d" % [stats.clashes_won, stats.clashes_fought])
 	lines.append(describe_casts(stats))
 	lines.append("Stamina: %d" % fighter.stamina)
-	for buff in fighter.buffs:
-		lines.append("%s: %d" % [Defines.BUFF.find_key(buff), fighter.buffs[buff]])
+	for buff in Buff.get_all(fighter.buffs):
+		var stacks := fighter.buffs[buff.id]
+		lines.append("%s%s: %s" % [buff.display_name, " x%d" % stacks if stacks > 0 else "", buff.description])
 	if fighter.ultimate_active:
 		lines.append("%s is active" % setup.fighters[id].ultimate.skill_name)
 	return "\n".join(lines)

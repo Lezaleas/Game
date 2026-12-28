@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MarkBuff" format=3 uid="uid://bv63ich2gdhr"]
+
+[ext_resource type="Script" uid="uid://jx0fe5w5p5hf" path="res://Systems/Buffs/Data/Mark.gd" id="1_mark"]
+
+[resource]
+script = ExtResource("1_mark")
+id = 5
+display_name = "Mark"
+description = "The attacks of the enemies that have a single target go to it"
+ring = Color(1, 0.25, 0.2, 0.9)
+duration_turns = 40

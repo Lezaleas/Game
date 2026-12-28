@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Rally" format=3 uid="uid://e805nn42k08l"]
+
+[ext_resource type="Script" uid="uid://n7arp2fdqykt" path="res://Systems/Mana/Data/Ultimates/Rally.gd" id="1_rally"]
+
+[resource]
+script = ExtResource("1_rally")
+stat = 3
+skill_name = "Rally"
+description = "Your whole team teleports to the position of its leader"

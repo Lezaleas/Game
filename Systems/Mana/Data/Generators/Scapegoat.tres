@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Scapegoat" format=3 uid="uid://ohvkkbluh3e6"]
+
+[ext_resource type="Script" uid="uid://o3sa6qk6qxf0" path="res://Systems/Mana/Data/Generators/Scapegoat.gd" id="1_scape"]
+
+[resource]
+script = ExtResource("1_scape")
+stat = 2
+skill_name = "Scapegoat"
+description = "Gain mana every time you are damaged. Each time in a row, before another ally is damaged, gives more than the last one"
+power = 10.0

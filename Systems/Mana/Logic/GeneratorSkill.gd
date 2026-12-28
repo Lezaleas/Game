@@ -12,6 +12,10 @@ class_name GeneratorSkill
 func generate(amount: float) -> void:
 	owner.battle.mana_handler.gain_mana(owner, amount)
 
+## for the ones that earn mana all the time. Call it every turn, with the mana of a second
+func generate_over_time(amount_per_second: float) -> void:
+	generate(amount_per_second * Defines.TURN_DURATION)
+
 func can_go_with(skill: Skill) -> bool:
 	return not exclusive_skills.any(func(exclusive): return exclusive.skill_name == skill.skill_name)
 

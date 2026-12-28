@@ -5,4 +5,5 @@
 [resource]
 script = ExtResource("1_burn")
 display_name = "Burn"
+description = "Does nothing yet"
 duration_turns = 50

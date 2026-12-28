@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MirrorBuff" format=3 uid="uid://xe257yegquit"]
+
+[ext_resource type="Script" uid="uid://xr67nk4uvi6m" path="res://Systems/Buffs/Data/Mirror.gd" id="1_mirro"]
+
+[resource]
+script = ExtResource("1_mirro")
+id = 6
+display_name = "Mirror"
+description = "Attacks back everyone who damages it"
+ring = Color(0.45, 0.85, 1, 0.9)
+is_debuff = false
+duration_turns = 30

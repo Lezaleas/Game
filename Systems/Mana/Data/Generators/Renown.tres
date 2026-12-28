@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Renown" format=3 uid="uid://surb81lc0gd0"]
+
+[ext_resource type="Script" uid="uid://klacx3viau1k" path="res://Systems/Mana/Data/Generators/Renown.gd" id="1_renow"]
+
+[resource]
+script = ExtResource("1_renow")
+skill_name = "Renown"
+description = "Gain mana over time. The bigger your share of the clashes that your team has won, the more mana"
+power = 65.0

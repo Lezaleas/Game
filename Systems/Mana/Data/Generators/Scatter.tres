@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Scatter" format=3 uid="uid://7fhda7cfssog"]
+
+[ext_resource type="Script" uid="uid://dl3gbkxwm10h" path="res://Systems/Mana/Data/Generators/Scatter.gd" id="1_scatt"]
+
+[resource]
+script = ExtResource("1_scatt")
+stat = 1
+skill_name = "Scatter"
+description = "Gain mana every time you hit a different target than the last time"
+power = 40.0

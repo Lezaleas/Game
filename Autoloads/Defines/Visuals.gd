@@ -119,6 +119,11 @@ const PROJECTILE_DURATION = 0.2 # from the caster to the target, no matter how f
 const PUSH_DURATION = 0.2 # for pushes, jumps and teleports
 const HIT_COLOR = Color.RED # tint of a fighter that gets hit
 const HIT_FADE = 0.1 # time to get the tint, and the same again to lose it
+# rings around the fighters with some buffs. Their colors are in the Buffs registry
+const BUFF_RING_RADIUS = 32.0
+const BUFF_RING_GAP = 6.0 # from each one to the next, on fighters with several
+const BUFF_RING_WIDTH = 4.0
+const BUFF_RING_FILL = 0.25 # how solid it is inside, compared to the ring
 # name shown when an ultimate is cast
 const ULTIMATE_COLOR = Color(1, 0.87, 0.45)
 const ULTIMATE_OUTLINE_COLOR = Color.BLACK

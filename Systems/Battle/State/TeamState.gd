@@ -33,5 +33,9 @@ func get_leftmost_fighter() -> FighterState:
 func get_front_fighter() -> FighterState:
 	return get_rightmost_fighter() if direction == 1 else get_leftmost_fighter()
 
+## returns the fighter farthest from the enemy side
+func get_back_fighter() -> FighterState:
+	return get_leftmost_fighter() if direction == 1 else get_rightmost_fighter()
+
 func _to_string() -> String:
 	return("Team: " + str(id))

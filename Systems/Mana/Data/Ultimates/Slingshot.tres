@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Slingshot" format=3 uid="uid://v7wg6ycjenbn"]
+
+[ext_resource type="Script" uid="uid://kric5b2xubqu" path="res://Systems/Mana/Data/Ultimates/Slingshot.gd" id="1_sling"]
+
+[resource]
+script = ExtResource("1_sling")
+stat = 3
+duration = 8.0
+skill_name = "Slingshot"
+description = "For a while, every time you get ahead of an ally your next attack deals more damage. Scales with your agility"
+power = 0.07

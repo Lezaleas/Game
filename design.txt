@@ -67,6 +67,14 @@ GENERATOR
 ULTIMATE
   The skill a fighter casts automatically when their mana bar is full.
 
+BUFF
+  Something that a fighter has for some turns (e.g. Poison). It's a debuff if it's bad for who
+  has it.
+
+OVERTAKING
+  Getting ahead of an ally on the battlefield, by any means: walking, jumping, or because the
+  ally is pushed back.
+
 RELAY
   Only one fighter per team is active and can earn mana. When they cast (or run
   out of time) the next one becomes active, in the order 1-2-3-4-1-2-3-4.
@@ -122,6 +130,10 @@ BATTLE FLOW
   Winner loses stamina. Loser receives link attacks from ally fighters.
 - Skills can intercept battle commands (CmdClashStart, CmdClashLink, etc.)
   to modify or cancel them before resolution.
+- An attack to a single target asks the skills who gets it (CmdAim) before it's cast. Its damage
+  starts from its potency (1 is a normal attack), then spirit, wisdom and the skills change it.
+- OvertakeHandler compares the order of each team once per tick, after everyone has moved, and
+  tells the skills who got ahead of whom (CmdOvertake).
 - ManaHandler runs once per tick, before fighters walk: it decays mana, casts
   ultimates that are ready, and moves the relay on.
 - WinHandler checks the win condition each tick (defined in WinHandler.gd).
@@ -394,6 +406,9 @@ code: if the change wasn't meant to affect the balance, every result has to stay
 After changing the balance on purpose, save the new results by adding "-- save" at the end.
 It also checks that the log of each battle is complete.
 
+SkillTests checks what each generator, ultimate and buff does, in small battles made for it. Add a
+check there for each new one.
+
 StatsTests checks that the numbers the player sees about a battle add up to what happened in it.
 SkillGridTests makes random changes to a team and checks that the rules for picking skills hold
 after each one, also with exclusive skills.
@@ -510,6 +525,13 @@ MANA (Systems/Mana/)
   It never picks a generator that is exclusive with a skill of the creature
   (GeneratorSkill.exclusive_skills, a column of the Generators registry).
   Relay rules and their numbers live in Defines. Decay depends on LevelData.stage.
+
+BUFFS (Systems/Buffs/)
+  The data of each one is a Buff, listed in the Buffs registry: how long it lasts, its text, and
+  how it looks on the fighter that has it (a tint, or a ring around it). To give one, resolve a
+  CmdApplyBuff, or call fighter.apply_buff(). The buff only says that it's there: what it does is
+  wherever it matters, which asks with fighter.buffs.has(). For example, FighterLogic for Poison
+  and Freeze, and the ultimates Manhunt and MirrorShield for their own Mark and Mirror.
 
 PERKS (Systems/Perks/)
   Perk trees are obtained from shrines and grafted onto fighters. They provide

@@ -4,7 +4,7 @@ class_name Hexstrike
 # Attack an enemy that got debuffed
 
 func ApplyBuff(command: CmdApplyBuff) -> CmdApplyBuff:
-	if command.defender in owner.get_enemy_team().fighters:
+	if command.is_debuff and command.defender in owner.get_enemy_team().fighters:
 		if AttackHandler.Tag.COUNTER in command.tags:
 			return command
 			

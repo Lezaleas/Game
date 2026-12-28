@@ -64,7 +64,7 @@ func _show_summary(open: bool) -> void:
 		panels[x].show_numbers = open or _open_numbers[x]
 
 func show_time(player: BattlePlayer) -> void:
-	field.show_time(player.time, player.speed)
+	field.show_time(player.time, player.speed, player.moment)
 	%Panels.show_moment(player.moment)
 	for panel in panels:
 		panel.show_capture((player.moment.winner == 0 or always_capture) and not is_replay)

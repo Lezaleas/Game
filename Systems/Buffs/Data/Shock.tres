@@ -6,4 +6,5 @@
 script = ExtResource("1_shock")
 id = 2
 display_name = "Shock"
+description = "Does nothing yet"
 duration_turns = 50

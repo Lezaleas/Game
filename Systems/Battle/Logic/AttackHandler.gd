@@ -4,11 +4,13 @@ class_name AttackHandler
 enum Tag { COUNTER }
 
 ## casts a magic attack from the caster to the targets in targetting type. target type choose allows
-## a manual target in the third argument. If skills changed the potency before the attack, the changes are
+## a manual target, or a list of them, in the fifth argument. If skills changed the potency before the attack, the changes are
 ## needed too for the log
 func cast(caster: FighterState, element: int, potency: float, target_type: Defines.TARGETING_TYPE, choose = null,
 		tags: Array = [], potency_changes: Array[CmdEvent.Change] = []):
 	var targets = _get_targets(caster, target_type, choose)
+	if targets.size() == 1:
+		targets = [battle.resolve(CmdAim.new(caster, targets[0])).target]
 	battle.events.open(battle.events.add(BattleEvent.Type.CAST, caster,
 		targets[0] if targets.size() == 1 else null, 0.0, 0.0, element))
 	battle.resolve(CmdCast.new(caster, tags))
@@ -19,7 +21,7 @@ func cast(caster: FighterState, element: int, potency: float, target_type: Defin
 func _get_targets(caster: FighterState, target_type: Defines.TARGETING_TYPE, choose = null) -> Array:
 	match target_type:
 		Defines.TARGETING_TYPE.Choose:
-			return [choose]
+			return choose if choose is Array else [choose]
 		Defines.TARGETING_TYPE.Leader:
 			return [caster.get_enemy_team().get_front_fighter()]
 		Defines.TARGETING_TYPE.Enemies:
@@ -85,7 +87,7 @@ func _apply_magic_damage(attacker: FighterState, defender: FighterState, element
 	changes.append_array(attack_event.changes)
 	#endregion -----------------------------------------------
 	
-	_apply_push(attacker, defender, damage, tags, crit_event.is_critical, changes)
+	_apply_push(attacker, defender, damage, potency, tags, crit_event.is_critical, changes)
 
 ## 1, except in the battles that measure something
 func _get_push_mult(attacker: FighterState) -> float:
@@ -96,14 +98,14 @@ func _get_push_mult(attacker: FighterState) -> float:
 		mult *= 1.0 + battle.rng.randf_range(-battle.setup.push_luck, battle.setup.push_luck)
 	return mult
 
-func _apply_push(attacker: FighterState, defender: FighterState, damage: float, tags: Array, critical: bool,
-		changes: Array[CmdEvent.Change]) -> void:
+func _apply_push(attacker: FighterState, defender: FighterState, damage: float, potency: float, tags: Array,
+		critical: bool, changes: Array[CmdEvent.Change]) -> void:
 	defender.position_x -= defender.parent.direction * damage
 	attacker.dmg_del += damage
 	defender.dmg_rec += damage
 	battle.events.open(battle.events.add(BattleEvent.Type.HIT, attacker, defender,
 		damage, defender.position_x, int(critical)))
 	battle.events.add_changes(BattleEvent.Type.DAMAGE_CHANGED, changes, defender, 1.0, battle.events.skill)
-	battle.resolve(CmdDealDmg.new(attacker, damage, tags))
-	battle.resolve(CmdReceiveDmg.new(defender, damage, tags))
+	battle.resolve(CmdDealDmg.new(attacker, defender, damage, tags))
+	battle.resolve(CmdReceiveDmg.new(defender, attacker, damage, potency, tags))
 	battle.events.close()

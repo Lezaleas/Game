@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Chorus" format=3 uid="uid://5fp8lokxmxpk"]
+
+[ext_resource type="Script" uid="uid://dd64w401nd20" path="res://Systems/Mana/Data/Generators/Chorus.gd" id="1_choru"]
+
+[resource]
+script = ExtResource("1_choru")
+skill_name = "Chorus"
+description = "Gain mana every time an ally casts an attack"
+power = 12.0

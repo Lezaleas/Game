@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Challenger" format=3 uid="uid://m3g76pcaokys"]
+
+[ext_resource type="Script" uid="uid://343u3f12pqab" path="res://Systems/Mana/Data/Generators/Challenger.gd" id="1_chall"]
+
+[resource]
+script = ExtResource("1_chall")
+regen = 12.0
+skill_name = "Challenger"
+description = "Gain a bit of mana over time, and a lot every time you win a clash against an enemy with full stamina"
+power = 80.0

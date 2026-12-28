@@ -7,7 +7,7 @@ extends TestScene
 const NUMBER_WORDS: Dictionary[SkillStats.Kind, Array] = {SkillStats.Kind.DAMAGE: ["dmg"], SkillStats.Kind.DAMAGE_ADDED: ["dmg"],
 	SkillStats.Kind.DAMAGE_PREVENTED: ["dmg"], SkillStats.Kind.CLASHES: ["clash"], SkillStats.Kind.DISTANCE: ["dist"],
 	SkillStats.Kind.STAMINA: ["sta"], SkillStats.Kind.ATTRIBUTE: ["Pwr", "Spi", "Wis", "Agi"], SkillStats.Kind.MANA: ["mana"],
-	SkillStats.Kind.STRENGTH: ["str"], SkillStats.Kind.BUFF: ["Burn", "Freeze", "Shock", "Poison", "Shield"]}
+	SkillStats.Kind.STRENGTH: ["str"], SkillStats.Kind.BUFF: ["Burn", "Freeze", "Shock", "Poison", "Shield", "Mark", "Mirror"]}
 
 var _numbers_seen: Dictionary[SkillStats.Kind, bool] = {}
 
@@ -25,7 +25,7 @@ func run() -> void:
 	check("What skills change adds up to the total", wrong_changes)
 	check("The stats add up to what happened in the battle", wrong_stats)
 	for kind in NUMBER_WORDS:
-		if not kind in _numbers_seen and kind != SkillStats.Kind.BUFF: # no skill puts any in these battles
+		if not kind in _numbers_seen:
 			wrong_numbers.append("no skill shows %s" % SkillStats.Kind.find_key(kind))
 	check("Each skill shows the number that it chooses", wrong_numbers)
 

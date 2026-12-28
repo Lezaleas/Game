@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Miasma" format=3 uid="uid://menhengr04bp"]
+
+[ext_resource type="Script" uid="uid://toi7pwx12lgt" path="res://Systems/Mana/Data/Ultimates/Miasma.gd" id="1_miasm"]
+
+[resource]
+script = ExtResource("1_miasm")
+stat = 2
+skill_name = "Miasma"
+description = "Poison every enemy. Poisoned fighters do not recover stamina with time"
+number_shown = 9

@@ -6,6 +6,7 @@
 script = ExtResource("1_shield")
 id = 4
 display_name = "Shield"
+description = "Does nothing yet"
 is_debuff = false
 duration_turns = 99
 apply_immediately = true

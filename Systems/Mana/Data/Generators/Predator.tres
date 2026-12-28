@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Predator" format=3 uid="uid://6j5cbndj1o5e"]
+
+[ext_resource type="Script" uid="uid://416tc3ccd2sw" path="res://Systems/Mana/Data/Generators/Predator.gd" id="1_preda"]
+
+[resource]
+script = ExtResource("1_preda")
+regen = 8.0
+skill_name = "Predator"
+description = "Gain a bit of mana over time, and more every time you win a clash. The more stamina the enemy is missing, the more mana"
+power = 2.0

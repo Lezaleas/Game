@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="MirrorShield" format=3 uid="uid://qhrapphqx0sp"]
+
+[ext_resource type="Script" uid="uid://j55i6fitx8aq" path="res://Systems/Mana/Data/Ultimates/MirrorShield.gd" id="1_mirro"]
+
+[resource]
+script = ExtResource("1_mirro")
+stat = 2
+skill_name = "Mirror Shield"
+description = "For a while, the leader of your team attacks back everyone who damages it, with the same strength as their attack"

@@ -14,16 +14,34 @@ _scan_rulesets = Array[Dictionary]([{
 &"scan_regex_include": ""
 }])
 _uids_to_string_ids = Dictionary[StringName, StringName]({
+&"uid://5fp8lokxmxpk": &"Chorus",
+&"uid://6j5cbndj1o5e": &"Predator",
+&"uid://7fhda7cfssog": &"Scatter",
+&"uid://7tin31qvdghg": &"Grit",
 &"uid://b2cf4sr6pd5fx": &"Channeling",
 &"uid://cxpaq7b5n2p2f": &"Conquest",
 &"uid://dl7uk46vnxa7q": &"Spite",
+&"uid://ecwtnbbwetur": &"Slipstream",
+&"uid://f26al8tg06rt": &"Fixation",
+&"uid://m3g76pcaokys": &"Challenger",
+&"uid://ohvkkbluh3e6": &"Scapegoat",
 &"uid://ow4otvyair0r": &"Siphon",
+&"uid://surb81lc0gd0": &"Renown",
 &"uid://tu3a7js4ug2c": &"Momentum"
 })
 _string_ids_to_uids = Dictionary[StringName, StringName]({
+&"Challenger": &"uid://m3g76pcaokys",
 &"Channeling": &"uid://b2cf4sr6pd5fx",
+&"Chorus": &"uid://5fp8lokxmxpk",
 &"Conquest": &"uid://cxpaq7b5n2p2f",
+&"Fixation": &"uid://f26al8tg06rt",
+&"Grit": &"uid://7tin31qvdghg",
 &"Momentum": &"uid://tu3a7js4ug2c",
+&"Predator": &"uid://6j5cbndj1o5e",
+&"Renown": &"uid://surb81lc0gd0",
+&"Scapegoat": &"uid://ohvkkbluh3e6",
+&"Scatter": &"uid://7fhda7cfssog",
 &"Siphon": &"uid://ow4otvyair0r",
+&"Slipstream": &"uid://ecwtnbbwetur",
 &"Spite": &"uid://dl7uk46vnxa7q"
 })

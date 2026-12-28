@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Slipstream" format=3 uid="uid://ecwtnbbwetur"]
+
+[ext_resource type="Script" uid="uid://reeyprmn8q31" path="res://Systems/Mana/Data/Generators/Slipstream.gd" id="1_slips"]
+
+[resource]
+script = ExtResource("1_slips")
+stat = 3
+skill_name = "Slipstream"
+description = "Gain mana every time you get ahead of an ally"
+power = 40.0

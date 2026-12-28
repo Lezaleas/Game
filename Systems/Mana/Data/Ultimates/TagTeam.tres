@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TagTeam" format=3 uid="uid://cncexe16cms8"]
+
+[ext_resource type="Script" uid="uid://66l1gci0hvty" path="res://Systems/Mana/Data/Ultimates/TagTeam.gd" id="1_tagte"]
+
+[resource]
+script = ExtResource("1_tagte")
+push_back = 30.0
+duration = 8.0
+skill_name = "Tag Team"
+description = "For a while, every time you win a clash you go back and your ally with the most wisdom goes forward"
+power = 160.0

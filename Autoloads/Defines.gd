@@ -148,7 +148,7 @@ const SAVE_VERSION = 2 # raise it when a change makes older saves unusable
 enum ATTRIBUTE {Pwr, Spi, Wis, Agi, Crit, Cdmg, Cdef, Acc, Eva, Datk, Ddef}
 enum PERKATT {Pwr, Spi, Wis, Agi}
 enum ELEMENT {Red, Blue, Yellow, Green}
-enum BUFF {Burn, Freeze, Shock, Poison, Shield}
+enum BUFF {Burn, Freeze, Shock, Poison, Shield, Mark, Mirror}
 enum EQUIP_TYPE {Sword, Staff, Armor, Boots}
 enum EQUIP_QUALITY {Common, Rare, Epic, Legendary}
 enum INVESTMENT {None, Minor, Major, Master, Grandmaster}
@@ -163,7 +163,7 @@ enum ModifierHook {CALCULATE_TAG_PRESSURE,BEFORE_PERK_ROLL,AFTER_PERK_ROLL,AFTER
 
 
 enum CMD_EVENT_TYPE {Walk, Attack, DealDmg, ReceiveDmg, TurnStart, ClashStart, ClashLink,
-					  StatsCalc, ApplyBuff, ClashEvasion, ClashCrit, AttackEvasion, AttackCrit, Cast}
+					  StatsCalc, ApplyBuff, ClashEvasion, ClashCrit, AttackEvasion, AttackCrit, Cast, Aim, Overtake}
 enum TARGETING_TYPE {Choose, Leader, Enemies, Self, NextAlly, Allies, Everyone, EveryoneButMe}
 # ----------------------------
 # Registries

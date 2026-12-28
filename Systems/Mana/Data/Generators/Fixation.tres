@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Fixation" format=3 uid="uid://f26al8tg06rt"]
+
+[ext_resource type="Script" uid="uid://f1qej3pegngh" path="res://Systems/Mana/Data/Generators/Fixation.gd" id="1_fixat"]
+
+[resource]
+script = ExtResource("1_fixat")
+stat = 1
+skill_name = "Fixation"
+description = "Gain mana every time you hit the same target as the last time"
+power = 60.0

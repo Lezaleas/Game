@@ -47,5 +47,8 @@ func process_turn() -> void:
 	# check for clashes and resolve them
 	battle.clash_handler.process_clash()
 
+	# see who got ahead of an ally
+	battle.overtake_handler.process_turn()
+
 	# check if the battle has ended
 	battle.win_handler.check_win_condition()

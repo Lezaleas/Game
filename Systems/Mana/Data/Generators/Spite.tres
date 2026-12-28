@@ -6,5 +6,5 @@
 script = ExtResource("1_yftb8")
 stat = 2
 skill_name = "Spite"
-description = "Gain mana every time you are damaged"
+description = "Gain mana every time you are damaged. The stronger the attack is before spirit and wisdom, the more mana"
 power = 27.0

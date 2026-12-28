@@ -32,9 +32,9 @@ func start(timeline: BattleTimeline, setup: BattleSetup) -> void:
 		_fighters.add_child(fighter)
 		fighter.sprite.sprite_frames = setup.fighters[id].sprite
 
-func show_time(time: float, speed: float) -> void:
+func show_time(time: float, speed: float, moment: BattleMoment) -> void:
 	for id in _timeline.tracks.size():
-		_fighters.get_child(id).show_time(_timeline.tracks[id], time)
+		_fighters.get_child(id).show_time(_timeline.tracks[id], time, Buff.get_all(moment.fighters[id].buffs))
 	_show_projectiles(time)
 	_show_clashes(time, speed)
 	_show_ultimates(time)

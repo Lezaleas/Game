@@ -18,6 +18,7 @@ var fighter_handler := FighterLogic.new(self)
 var clash_handler := ClashHandler.new(self)
 var attack_handler := AttackHandler.new(self)
 var mana_handler := ManaHandler.new(self)
+var overtake_handler := OvertakeHandler.new(self)
 var win_handler := WinHandler.new(self)
 
 ## the same setup always gives the same battle
@@ -33,6 +34,7 @@ func _init(_setup: BattleSetup) -> void:
 		for skill in fighter.skills:
 			state.skills.add_skill(fighter, skill)
 	mana_handler.setup()
+	overtake_handler.setup()
 	for attribute in state.attributes:
 		attribute.update()
 	events.start = BattleMoment.from_state(state)
