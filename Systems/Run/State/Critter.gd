@@ -24,5 +24,9 @@ static func from_enemy(enemy: EnemyData) -> Critter:
 func get_skill(slot: int) -> Skill:
 	return skills[slot] if slot >= 0 and slot < skills.size() else null
 
+## returns a picture of the creature, or null if it has none
+func get_portrait() -> Texture2D:
+	return sprite.get_frame_texture("default", 0) if sprite and sprite.get_frame_count("default") > 0 else null
+
 func _to_string() -> String:
 	return "critter: " + id

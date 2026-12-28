@@ -4,29 +4,49 @@
 [ext_resource type="PackedScene" uid="uid://dmo4kw52jfynx" path="res://Visuals/Intermission/SkillInfoPanel.tscn" id="2_info"]
 [ext_resource type="PackedScene" uid="uid://cx55o3f4i4oja" path="res://Scenes/Panel.tscn" id="3_panel"]
 [ext_resource type="PackedScene" path="res://Systems/Battle/UI/InfoBox.tscn" id="4_box"]
+[ext_resource type="PackedScene" path="res://Systems/Run/Visuals/SkillSelection/FighterInfoPanel.tscn" id="5_fighter"]
 
-[node name="SkillSelection" type="VBoxContainer"]
+[node name="SkillSelection" type="HBoxContainer"]
 script = ExtResource("1_screen")
 
-[node name="Top" type="HBoxContainer" parent="."]
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="SkillInfoPanel" parent="Top" instance=ExtResource("2_info")]
-unique_name_in_owner = true
+[node name="Left" type="VBoxContainer" parent="."]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="LastBattlePanel" parent="Top" instance=ExtResource("3_panel")]
+[node name="FighterInfoPanel" parent="Left" instance=ExtResource("5_fighter")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="VBox" type="VBoxContainer" parent="Top/LastBattlePanel/Content" index="0"]
+[node name="GridPanel" type="PanelContainer" parent="Left"]
+custom_minimum_size = Vector2(0, 464)
 layout_mode = 2
 
-[node name="LastBattleTitle" type="Label" parent="Top/LastBattlePanel/Content/VBox"]
+[node name="Grid" type="GridContainer" parent="Left/GridPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/v_separation = 4
+columns = 4
+
+[node name="Right" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+
+[node name="SkillInfoPanel" parent="Right" instance=ExtResource("2_info")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LastBattlePanel" parent="Right" instance=ExtResource("3_panel")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 500)
+layout_mode = 2
+size_flags_horizontal = 1
+
+[node name="VBox" type="VBoxContainer" parent="Right/LastBattlePanel/Content" index="0"]
+layout_mode = 2
+
+[node name="LastBattleTitle" type="Label" parent="Right/LastBattlePanel/Content/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 1
@@ -34,24 +54,14 @@ theme_type_variation = &"TitleLabel"
 theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 
-[node name="Numbers" type="Control" parent="Top/LastBattlePanel/Content/VBox"]
+[node name="Numbers" type="Control" parent="Right/LastBattlePanel/Content/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-
-[node name="GridPanel" type="PanelContainer" parent="."]
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="Grid" type="GridContainer" parent="GridPanel"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/v_separation = 4
-columns = 4
 
 [node name="InfoBox" parent="." instance=ExtResource("4_box")]
 unique_name_in_owner = true
 top_level = true
 layout_mode = 2
 
-[editable path="Top/LastBattlePanel"]
+[editable path="Right/LastBattlePanel"]

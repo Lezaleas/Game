@@ -23,9 +23,3 @@ static func get_pair(creature_id: String, creature_skills: Array[Skill], run_see
 	var ultimates: Array = Utils.get_entries(Defines.ultimates).filter(
 		func(ultimate): return is_clean(generator, ultimate) == wants_clean)
 	return [generator, ultimates[rng.randi_range(0, ultimates.size() - 1)]]
-
-## text that explains a creature's pair, for the screens between battles
-static func describe(critter: Critter) -> String:
-	var pair := get_pair(critter.id, critter.skills, RunManager.run_seed)
-	return "Generator - %s: %s\nUltimate - %s: %s" % [pair[0].skill_name, pair[0].get_text(),
-		pair[1].skill_name, pair[1].get_text()]

@@ -2,6 +2,7 @@ extends Button
 class_name SkillIcon
 
 ## A skill that a fighter can pick. Left click picks it and right click marks it as a favorite.
+## It has the portrait of the creature of its column.
 ## It only shows the result, the rules are in SkillGrid
 
 var hero: HeroState
@@ -15,6 +16,7 @@ func setup(_hero: HeroState, _column: int, _slot: int, _skill: Skill) -> void:
 	slot = _slot
 	skill = _skill
 	%SkillNameLabel.text = skill.skill_name
+	%Portrait.texture = RunManager.heroes[column].critter.get_portrait()
 	disabled = not SkillGrid.get_generator(hero).can_go_with(skill)
 	modulate = Defines.Visuals.SKILL_EXCLUSIVE_SHADE if disabled else Color.WHITE
 	mouse_entered.connect(_on_mouse_entered)

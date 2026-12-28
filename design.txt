@@ -513,12 +513,19 @@ SKILLS (Systems/Skills/)
   Between battles, SkillGrid (Logic/) has all the rules for picking skills.
   HeroState only stores which slot the fighter picked on each column, and SkillGrid
   works out the skills from that, so there are no copies to keep in sync:
-	- get_options, get_pick, is_picked and get_skills to show or use skills
+	- get_options, get_pick, get_slot_skill, is_picked and get_skills to show or use skills
 	- toggle_pick to pick a skill, give_critter to change a fighter's creature
 	- check_pick after anything else changes the skills of a column (e.g. items)
   Don't change HeroState.picks or HeroState.critter from anywhere else during a
-  run. The screen is in Systems/Run/Visuals/SkillSelection/. Enemies don't use the
-  grid, they bring all the skills in their data.
+  run. Enemies don't use the grid, they bring all the skills in their data.
+
+  The screen is in Systems/Run/Visuals/SkillSelection/, one for each fighter:
+	- FighterInfoPanel, top left: the creature, the stats, the skill of each slot and the
+	  generator and ultimate of the fighter that is picking
+	- The grid, under it. Each SkillIcon has the portrait of the creature of its column
+	- SkillInfoPanel, top right: what the skill under the mouse does. Anything that shows a
+	  skill can emit "skill_hovered" to show it there
+	- The numbers of the fighter in the last battle, under it
 
 MANA (Systems/Mana/)
   Generators extend GeneratorSkill and call generate() from any skill event.

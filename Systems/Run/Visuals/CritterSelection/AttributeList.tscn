@@ -1,0 +1,53 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Systems/Run/Visuals/CritterSelection/AttributeList.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://Systems/Run/Visuals/CritterSelection/AttributeRow.tscn" id="2_row"]
+
+[node name="AttributeList" type="HBoxContainer"]
+theme_override_constants/separation = 40
+script = ExtResource("1_script")
+
+[node name="MainAttributes" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.6
+theme_override_constants/separation = 0
+
+[node name="Power" parent="MainAttributes" instance=ExtResource("2_row")]
+layout_mode = 2
+attribute = 0
+
+[node name="Spirit" parent="MainAttributes" instance=ExtResource("2_row")]
+layout_mode = 2
+attribute = 1
+
+[node name="Wisdom" parent="MainAttributes" instance=ExtResource("2_row")]
+layout_mode = 2
+attribute = 2
+
+[node name="Agility" parent="MainAttributes" instance=ExtResource("2_row")]
+layout_mode = 2
+attribute = 3
+
+[node name="OtherAttributes" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Critical" parent="OtherAttributes" instance=ExtResource("2_row")]
+layout_mode = 2
+attribute = 4
+
+[node name="CriticalDefense" parent="OtherAttributes" instance=ExtResource("2_row")]
+layout_mode = 2
+attribute = 6
+
+[node name="Accuracy" parent="OtherAttributes" instance=ExtResource("2_row")]
+layout_mode = 2
+attribute = 7
+
+[node name="Evasion" parent="OtherAttributes" instance=ExtResource("2_row")]
+layout_mode = 2
+attribute = 8

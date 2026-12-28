@@ -14,8 +14,8 @@ func _ready() -> void:
 
 func setup(critter: Critter) -> void:
 	critter_state = critter
-	if critter and critter.sprite and critter.sprite.get_frame_count("default") > 0:
-		portrait_texture.texture = critter.sprite.get_frame_texture("default", 0)
+	if critter:
+		portrait_texture.texture = critter.get_portrait()
 
 func _on_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -31,8 +31,7 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	# Create visual feedback for drag
 	var preview = Control.new()
 	var tex = TextureRect.new()
-	if critter_state.sprite and critter_state.sprite.get_frame_count("default") > 0:
-		tex.texture = critter_state.sprite.get_frame_texture("default", 0)
+	tex.texture = critter_state.get_portrait()
 	tex.custom_minimum_size = Defines.Visuals.DRAG_SIZE
 	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

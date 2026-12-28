@@ -17,9 +17,7 @@ func _ready() -> void:
 func setup(hero: HeroState, idx: int) -> void:
 	hero_state = hero
 	index = idx
-	portrait_texture.texture = null
-	if hero and hero.critter and hero.critter.sprite and hero.critter.sprite.get_frame_count("default") > 0:
-		portrait_texture.texture = hero.critter.sprite.get_frame_texture("default", 0)
+	portrait_texture.texture = hero.critter.get_portrait() if hero and hero.critter else null
 
 func _on_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:

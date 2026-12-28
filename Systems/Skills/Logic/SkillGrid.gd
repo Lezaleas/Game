@@ -37,13 +37,17 @@ static func get_pick(hero: HeroState, column: int, team := RunManager.heroes, ru
 			return skill
 	return options[0] if options else null
 
+## returns the skill a fighter takes to battle from a slot, or null if there is none
+static func get_slot_skill(hero: HeroState, slot: int, team := RunManager.heroes, run_seed := RunManager.run_seed) -> Skill:
+	var column := hero.picks.find(slot)
+	return get_pick(hero, column, team, run_seed) if column != NONE else null
+
 ## returns the skills a fighter takes to battle: its picks from the first slot to the last, and
 ## then the ones that don't come from the grid
 static func get_skills(hero: HeroState, team := RunManager.heroes, run_seed := RunManager.run_seed) -> Array[Skill]:
 	var skills: Array[Skill] = []
 	for slot in range(Defines.SKILL_SLOTS):
-		var column := hero.picks.find(slot)
-		var skill := get_pick(hero, column, team, run_seed) if column != NONE else null
+		var skill := get_slot_skill(hero, slot, team, run_seed)
 		if skill: # a saved run can have picks from before the skill became exclusive
 			skills.append(skill)
 	skills.append_array(hero.granted_skills)

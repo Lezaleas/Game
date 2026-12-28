@@ -1,8 +1,8 @@
-extends VBoxContainer
+extends HBoxContainer
 class_name SkillSelection
 
-## The skill screen. Shows the skill grid of the team and what one fighter picked on it, with the numbers of
-## that fighter in the last battle
+## The skill screen of a fighter. Shows the fighter, the skill grid of the team and what it picked on it, what
+## the skill under the mouse does, and the numbers of the fighter in the last battle
 
 const SKILL_ICON = preload("res://Systems/Run/Visuals/SkillSelection/SkillIcon.tscn")
 const NUMBERS = preload("res://Systems/Battle/UI/FighterNumbers.tscn")
@@ -10,12 +10,21 @@ const NUMBERS = preload("res://Systems/Battle/UI/FighterNumbers.tscn")
 @onready var info_panel: AbilityInfoPanel = %SkillInfoPanel
 @onready var grid: GridContainer = %Grid
 
+var _hero: HeroState # the one that is picking skills
 var _last_battle: BattleReport # it doesn't change until the next battle, which loads this screen again
 var _is_battle_ready := false
 var _numbers: Dictionary[int, FighterNumbers] = {} # of each fighter that has been shown
 
+func _ready() -> void:
+	EventBus.subscribe("skills_changed", self)
+
+func on_skills_changed(_changed_hero: HeroState) -> void:
+	%FighterInfoPanel.display(_hero)
+
 func display(hero: HeroState) -> void:
-	info_panel.show_mana_pair(hero)
+	_hero = hero
+	info_panel.set_hero(hero)
+	%FighterInfoPanel.display(hero)
 	_show_last_battle(RunManager.heroes.find(hero))
 	for cell in grid.get_children():
 		cell.queue_free()

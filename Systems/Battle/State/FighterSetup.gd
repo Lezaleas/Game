@@ -15,10 +15,7 @@ var enemy: EnemyData # the enemy it comes from, which can be caught. The fighter
 ## the skills of a fighter depend on the creatures of its whole team
 static func from_hero(hero: HeroState, team: Array[HeroState], run_seed: int) -> FighterSetup:
 	var setup := FighterSetup.new()
-	var base := hero.get_base_attributes()
-	var equipment := hero.get_equip_attributes()
-	for x in range(Defines.ATTRIBUTE.size()):
-		setup.attributes_base.append(base[x] + equipment[x])
+	setup.attributes_base.assign(hero.get_attributes())
 	setup.attributes_mult = hero.attributes_mult.duplicate()
 	setup.skills.assign(SkillGrid.get_skills(hero, team, run_seed) + hero.passives)
 	setup.sprite = hero.critter.sprite

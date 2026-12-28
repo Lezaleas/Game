@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://Systems/Run/Visuals/CritterSelection/CritterInfoPanel.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://Systems/Run/Visuals/CritterSelection/AttributeRow.tscn" id="2_row"]
+[ext_resource type="PackedScene" path="res://Systems/Run/Visuals/CritterSelection/AttributeList.tscn" id="2_attributes"]
 
 [sub_resource type="StyleBoxEmpty" id="nothing"]
 content_margin_left = 6.0
@@ -64,54 +64,9 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
 
-[node name="Attributes" type="HBoxContainer" parent="Scroll/Details"]
-layout_mode = 2
-theme_override_constants/separation = 40
-
-[node name="MainAttributes" type="VBoxContainer" parent="Scroll/Details/Attributes"]
+[node name="Attributes" parent="Scroll/Details" instance=ExtResource("2_attributes")]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.6
-theme_override_constants/separation = 0
-
-[node name="Power" parent="Scroll/Details/Attributes/MainAttributes" instance=ExtResource("2_row")]
-layout_mode = 2
-attribute = 0
-
-[node name="Spirit" parent="Scroll/Details/Attributes/MainAttributes" instance=ExtResource("2_row")]
-layout_mode = 2
-attribute = 1
-
-[node name="Wisdom" parent="Scroll/Details/Attributes/MainAttributes" instance=ExtResource("2_row")]
-layout_mode = 2
-attribute = 2
-
-[node name="Agility" parent="Scroll/Details/Attributes/MainAttributes" instance=ExtResource("2_row")]
-layout_mode = 2
-attribute = 3
-
-[node name="OtherAttributes" type="VBoxContainer" parent="Scroll/Details/Attributes"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 0
-
-[node name="Critical" parent="Scroll/Details/Attributes/OtherAttributes" instance=ExtResource("2_row")]
-layout_mode = 2
-attribute = 4
-
-[node name="CriticalDefense" parent="Scroll/Details/Attributes/OtherAttributes" instance=ExtResource("2_row")]
-layout_mode = 2
-attribute = 6
-
-[node name="Accuracy" parent="Scroll/Details/Attributes/OtherAttributes" instance=ExtResource("2_row")]
-layout_mode = 2
-attribute = 7
-
-[node name="Evasion" parent="Scroll/Details/Attributes/OtherAttributes" instance=ExtResource("2_row")]
-layout_mode = 2
-attribute = 8
 
 [node name="Cards" type="GridContainer" parent="Scroll/Details"]
 unique_name_in_owner = true

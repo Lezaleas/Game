@@ -161,6 +161,7 @@ const FRONT_ULTIMATE_SIZE = 8.0
 # pictures under the mouse while dragging something
 const DRAG_SIZE = Vector2(64, 64)
 const DRAG_ALPHA = 0.5
+const FIGHTER_NAMES = ["Red Fighter", "Blue Fighter", "Green Fighter", "Yellow Fighter"] # by id
 # names of the attributes, by ATTRIBUTE. The last two have none yet, because nothing uses them
 const ATTRIBUTE_NAMES = ["Power", "Spirit", "Wisdom", "Agility", "Critical", "Critical damage",
 	"Critical defense", "Accuracy", "Evasion"]

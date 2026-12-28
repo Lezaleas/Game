@@ -6,6 +6,9 @@ extends TestScene
 const RUNS = 40 # each with other mana pairs
 const CHANGES = 60 # things the player does in each run
 
+const SCREENS = 6 # runs to look at on the skill screen
+const CHANGES_ON_SCREEN = 12 # for each fighter
+
 var _rng := RandomNumberGenerator.new()
 
 func run() -> void:
@@ -20,6 +23,7 @@ func run() -> void:
 	check("The rules hold after any change", _change_things())
 	check("The generator of a creature can go with its skills", _compare_pairs())
 	check("A skill that can't go with the generator can't be picked, and the texts say so", _pick_exclusive())
+	check("The skill screen shows the fighter, and the creature of each skill, while it changes", _show_screen())
 	check("A saved pick that became exclusive isn't used in battle", _load_old_pick())
 	for x in generators.size():
 		generators[x].exclusive_skills = before[x]
@@ -154,8 +158,8 @@ func _pick_exclusive() -> PackedStringArray:
 	SkillGrid.toggle_pick(hero, 1, 0, skill)
 	if SkillGrid.is_picked(hero, 1, 0, skill) or hero.picks[1] != SkillGrid.NONE:
 		problems.append("%s was picked with %s" % [skill, generator])
-	if not skill.skill_name in ManaPairing.describe(hero.critter):
-		problems.append("the text doesn't say it: %s" % ManaPairing.describe(hero.critter))
+	if not skill.skill_name in generator.get_text():
+		problems.append("the text doesn't say it: %s" % generator.get_text())
 	# the skill screen
 	var screen: SkillSelection = load("res://Systems/Run/Visuals/SkillSelection/SkillSelection.tscn").instantiate()
 	add_child(screen)
@@ -173,6 +177,51 @@ func _pick_exclusive() -> PackedStringArray:
 		problems.append("%s isn't on the screen" % skill)
 	screen.free()
 	return problems
+
+func _show_screen() -> PackedStringArray:
+	var problems := PackedStringArray()
+	for x in SCREENS:
+		_start_run(x)
+		for hero in RunManager.heroes: # different pictures, to know which one is shown
+			hero.critter.sprite = SpriteFrames.new()
+			hero.critter.sprite.add_frame("default", PlaceholderTexture2D.new())
+			hero.attributes_bonus[hero.id] = hero.id + x
+		var screen: SkillSelection = load("res://Systems/Run/Visuals/SkillSelection/SkillSelection.tscn").instantiate()
+		add_child(screen)
+		for hero in RunManager.heroes:
+			screen.display(hero)
+			var icons := screen.find_children("*", "SkillIcon", true, false).filter(func(icon): return icon.hero == hero)
+			for change in CHANGES_ON_SCREEN:
+				var problem := _find_screen_problem(screen, hero, icons)
+				if problem:
+					problems.append("run %d, fighter %d after %d changes: %s" % [x, hero.id, change, problem])
+				var icon: SkillIcon = icons[_rng.randi_range(0, icons.size() - 1)]
+				if not icon.disabled:
+					icon._pressed()
+		screen.free()
+	return problems
+
+## compares what the skill screen shows with the fighter
+func _find_screen_problem(screen: SkillSelection, hero: HeroState, icons: Array) -> String:
+	for icon: SkillIcon in icons:
+		if icon.get_node("%Portrait").texture != RunManager.heroes[icon.column].critter.get_portrait():
+			return "%s has the picture of another creature" % icon.skill
+		if icon.get_node("%Selector").visible != (icon.skill == SkillGrid.get_slot_skill(hero, icon.slot)):
+			return "%s is wrong about being picked" % icon.skill
+	var panel: FighterInfoPanel = screen.get_node("%FighterInfoPanel")
+	if panel.get_node("%NameLabel").text != hero.critter.id or panel.get_node("%Portrait").texture != hero.critter.get_portrait():
+		return "it shows another creature"
+	var setup := FighterSetup.from_hero(hero, RunManager.heroes, RunManager.run_seed)
+	for row: AttributeRow in panel.find_children("*", "AttributeRow", true, false):
+		if row.get_node("%ValueLabel").text != str(int(setup.attributes_base[row.attribute])):
+			return "the attribute %d is %s instead of %d" % [row.attribute, row.get_node("%ValueLabel").text, setup.attributes_base[row.attribute]]
+	if panel.get_node("%GeneratorCard").get_node("%NameLabel").text != setup.generator.skill_name \
+			or panel.get_node("%UltimateCard").get_node("%NameLabel").text != setup.ultimate.skill_name:
+		return "it shows other mana skills"
+	var shown := panel.get_node("%Skills").get_children().filter(func(picked): return picked.get_node("%NameLabel").visible)
+	var names := shown.map(func(picked): return picked.get_node("%NameLabel").text)
+	var expected := setup.skills.map(func(skill): return skill.skill_name)
+	return "" if names == expected else "it shows the skills %s instead of %s" % [names, expected]
 
 func _load_old_pick() -> PackedStringArray:
 	_start_run(2)

@@ -58,6 +58,14 @@ func get_base_attributes() -> Array[int]:
 		result.append(critter.attributes[x] + attributes_bonus[x])
 	return result
 
+## returns the stats that the fighter takes to battle, with its items
+func get_attributes() -> Array[int]:
+	var result := get_base_attributes()
+	var equipment := get_equip_attributes()
+	for x in range(result.size()):
+		result[x] += equipment[x]
+	return result
+
 func is_favorite(skill: Skill) -> bool:
 	return skill.skill_name in favorites
 
