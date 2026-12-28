@@ -17,7 +17,6 @@ func refresh() -> void:
 	%RoundLabel.text = "Run complete" if is_over else "Round %d of %d" % [RunManager.round_number, rounds]
 	%RoundBar.fill_ratio = (RunManager.round_number - 1) / float(rounds)
 	%RulesLabel.visible = not is_over
-	%ItemsLabel.visible = not is_over and RunManager.can_wear_more_items()
 	%Levels.visible = not is_over
 	%CritterInfoPanel.visible = not is_over
 	%RunWon.visible = is_over

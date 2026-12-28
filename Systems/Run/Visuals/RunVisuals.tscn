@@ -3,8 +3,6 @@
 [ext_resource type="PackedScene" uid="uid://ca5gfo26ni6ly" path="res://Scenes/ReusableButton.tscn" id="1_gsqkf"]
 [ext_resource type="Script" uid="uid://b7y2ojtvkfodh" path="res://Systems/Run/Visuals/RunVisuals.gd" id="1_hvrjw"]
 [ext_resource type="PackedScene" uid="uid://crgm613q5md6g" path="res://Systems/Run/Visuals/SkillSelection/SkillSelection.tscn" id="2_skills"]
-[ext_resource type="PackedScene" uid="uid://dlu1hpkw80bl8" path="res://Systems/Equipment/Visuals/EquipmentSelection.tscn" id="6_mkt83"]
-[ext_resource type="PackedScene" uid="uid://bouvmsry88ra1" path="res://Systems/Choice/UI/ChoiceMatrixUI.tscn" id="8_m08gm"]
 [ext_resource type="PackedScene" uid="uid://c1d2e3f4g5h6i" path="res://Systems/Enemies/Visuals/LevelSelection.tscn" id="9_extra"]
 [ext_resource type="Script" uid="uid://r3vvqaspeuft" path="res://Systems/Run/Visuals/CritterSelection/CritterSelectionController.gd" id="10_critter_script"]
 [ext_resource type="PackedScene" path="res://Systems/Run/Visuals/CritterSelection/CritterInfoPanel.tscn" id="11_critter_panel"]
@@ -25,12 +23,6 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="SkillSelectionScreen" parent="CanvasLayer/VBoxContainer" unique_id=1601230323 instance=ExtResource("2_skills")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="EquipmentSelectionScreen" parent="CanvasLayer/VBoxContainer" unique_id=1045977731 instance=ExtResource("6_mkt83")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -94,16 +86,6 @@ size_flags_horizontal = 3
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="EventsScreen" type="Control" parent="CanvasLayer/VBoxContainer" unique_id=1705575431]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="ChoiceMatrix" parent="CanvasLayer/VBoxContainer/EventsScreen" unique_id=1099015474 instance=ExtResource("8_m08gm")]
-unique_name_in_owner = true
-layout_mode = 1
-
 [node name="SettingsScreen" parent="CanvasLayer/VBoxContainer" unique_id=1890326293 instance=ExtResource("12_settings")]
 unique_name_in_owner = true
 visible = false
@@ -120,21 +102,6 @@ theme_override_constants/separation = 3
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-
-[node name="EventsButton" parent="CanvasLayer/VBoxContainer/BottomHBox" unique_id=1882603865 instance=ExtResource("1_gsqkf")]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 26
-text = "Events"
-item_id = 8
-
-[node name="EquipMenuButton" parent="CanvasLayer/VBoxContainer/BottomHBox" unique_id=858936267 instance=ExtResource("1_gsqkf")]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 1
-theme_override_font_sizes/font_size = 26
-text = "Equipment"
-item_id = 2
 
 [node name="FighterButton0" parent="CanvasLayer/VBoxContainer/BottomHBox" unique_id=1876555765 instance=ExtResource("1_gsqkf")]
 layout_mode = 2

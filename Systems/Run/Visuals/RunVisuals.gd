@@ -1,19 +1,15 @@
 extends Node2D
 
 @onready var skill_selection_screen := %SkillSelectionScreen
-@onready var equipment_selection_screen := %EquipmentSelectionScreen
 @onready var level_selection_screen := %LevelSelectionScreen
 @onready var progression_screen := %ProgressionScreen
-@onready var events_screen := %EventsScreen
 @onready var settings_screen := %SettingsScreen
 @onready var last_battle_screen: LastBattleScreen = %LastBattleScreen # over any of the others
 
 @onready var all_screens: Array[Control] = [
 	skill_selection_screen,
-	equipment_selection_screen,
 	level_selection_screen,
 	progression_screen,
-	events_screen,
 	settings_screen,
 	last_battle_screen
 ]
@@ -37,11 +33,6 @@ func open_skill_screen(hero_id: int) -> void:
 	skill_selection_screen.visible = true
 	skill_selection_screen.display(RunManager.heroes[hero_id])
 
-func open_equipment_screen() -> void:
-	hide_all_screens()
-	equipment_selection_screen.visible = true
-	equipment_selection_screen.refresh()
-
 func open_level_selection_screen() -> void:
 	hide_all_screens()
 	level_selection_screen.visible = true
@@ -51,11 +42,6 @@ func open_progression_screen() -> void:
 	hide_all_screens()
 	progression_screen.visible = true
 	
-func open_events_screen() -> void:
-	hide_all_screens()
-	%ChoiceMatrix.setup(ChoiceSession.new(), ChoiceMatrix.new())
-	events_screen.visible = true
-
 func open_settings_screen() -> void:
 	hide_all_screens()
 	settings_screen.visible = true

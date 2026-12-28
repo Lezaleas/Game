@@ -24,8 +24,6 @@ func _ready() -> void:
 	
 func on_item_activated(item_id: ITEM_IDS) -> void:
 	match item_id:
-		ITEM_IDS.equip_menu_button:
-			run_visuals.open_equipment_screen()
 		ITEM_IDS.status_menu_button:
 			get_tree().quit()
 		ITEM_IDS.shrines_menu_button:
@@ -38,8 +36,6 @@ func on_item_activated(item_id: ITEM_IDS) -> void:
 			run_visuals.open_skill_screen(2)
 		ITEM_IDS.fighter_3:
 			run_visuals.open_skill_screen(3)
-		ITEM_IDS.events:
-			run_visuals.open_events_screen()
 		ITEM_IDS.save_button:
 			RunState.save_run()
 		ITEM_IDS.load_button:

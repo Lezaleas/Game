@@ -102,14 +102,6 @@ func reset_progression_data() -> void:
 	villagers.clear()
 	reserve_villagers.assign(_load_copies(Defines.villagers, Defines.STARTING_VILLAGERS))
 
-## true if some item that nobody wears fits in an empty slot of a fighter
-func can_wear_more_items() -> bool:
-	var worn: Array[EquipmentState] = []
-	for hero in heroes:
-		worn.append_array(hero.equipment_slots)
-	return equipment.any(func(item): return not item in worn and heroes.any(func(hero):
-		return not hero.equipment_slots[item.type] and hero.weight + item.weight <= Defines.MAX_WEIGHT))
-
 func _find_critter(critter_id: String) -> Critter:
 	for critter in critters:
 		if critter.id == critter_id:

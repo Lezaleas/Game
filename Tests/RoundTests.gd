@@ -212,8 +212,6 @@ func _show_tab() -> PackedStringArray:
 		var info: CritterInfoPanel = tab.get_node("%CritterInfoPanel")
 		if info.get_node("%NameLabel").text != enemies[3].id:
 			problems.append("card %d doesn't show the enemy under the mouse" % x)
-	if not tab.get_node("%ItemsLabel").visible:
-		problems.append("it doesn't remind the player of the items")
 	RunManager.start_round(RunManager.get_number_of_rounds() + 1)
 	tab.refresh()
 	if not tab.get_node("%RunWon").visible or tab.get_node("%Levels").visible:

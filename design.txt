@@ -580,6 +580,10 @@ RUN (Systems/Run/)
   with the run: Settings, QuickSave, QuickLoad and Quit. To add one, copy a button of its
   OptionList.
 
+  The screens for equipment and events are out of the menu for now. Their files are still in
+  Systems/Equipment/Visuals/ and Systems/Choice/UI/, but nothing opens them. So no item can be
+  worn, and the Battle tab doesn't say that some are waiting.
+
 ROUNDS (Systems/Enemies/)
   Each entry of the Rounds registry is a round (RoundData), in the order of their names: how
   fast mana decays, which creatures its enemies are, and how strong they are in battle. The
