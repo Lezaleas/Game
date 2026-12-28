@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=8 format=3 uid="uid://dvwiv071cic74"]
+[gd_resource type="SpriteFrames" format=3 uid="uid://dvwiv071cic74"]
 
 [ext_resource type="Texture2D" uid="uid://dmba3bkmc4sep" path="res://Assets/Sprites/Fighters/Stage 0/Gomamon.png" id="1_1bjl6"]
 

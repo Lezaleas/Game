@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Registry" load_steps=2 format=3 uid="uid://ccyqwmdwcbcpf"]
+[gd_resource type="Resource" script_class="Registry" format=3 uid="uid://ccyqwmdwcbcpf"]
 
 [ext_resource type="Script" uid="uid://dqtv77mng5dyh" path="res://addons/yard/registry.gd" id="1_ah3wq"]
 

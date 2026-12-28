@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=7 format=3 uid="uid://bb3vhg4cg4joa"]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://bb3vhg4cg4joa"]
 
 [ext_resource type="Texture2D" uid="uid://bcnogy66keeu0" path="res://Assets/Sprites/Fighters/Stage 0/Elecmon.png" id="1_a7pbm"]
 [ext_resource type="Script" uid="uid://biwdr6illl1qd" path="res://Systems/Skills/Logic/Skill.gd" id="2_vmvd0"]

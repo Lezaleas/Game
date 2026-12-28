@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=7 format=3 uid="uid://d51nd3k2jrvs"]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://d51nd3k2jrvs"]
 
 [ext_resource type="Texture2D" uid="uid://dmba3bkmc4sep" path="res://Assets/Sprites/Fighters/Stage 0/Gomamon.png" id="1_f4qms"]
 [ext_resource type="Script" uid="uid://biwdr6illl1qd" path="res://Systems/Skills/Logic/Skill.gd" id="1_ggffr"]

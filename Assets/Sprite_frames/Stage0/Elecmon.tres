@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=8 format=3 uid="uid://de3dk68ftynmt"]
+[gd_resource type="SpriteFrames" format=3 uid="uid://de3dk68ftynmt"]
 
 [ext_resource type="Texture2D" uid="uid://bcnogy66keeu0" path="res://Assets/Sprites/Fighters/Stage 0/Elecmon.png" id="1_yejgg"]
 

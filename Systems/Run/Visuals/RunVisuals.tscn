@@ -98,7 +98,7 @@ layout_mode = 2
 size_flags_vertical = 8
 theme_override_constants/separation = 3
 
-[node name="GameMenuButton" parent="CanvasLayer/VBoxContainer/BottomHBox" instance=ExtResource("14_menu")]
+[node name="GameMenuButton" parent="CanvasLayer/VBoxContainer/BottomHBox" unique_id=543470494 instance=ExtResource("14_menu")]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
