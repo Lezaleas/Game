@@ -36,6 +36,8 @@ func _load_save() -> void:
 	RunManager.arena_record = loaded_run.arena_record
 	RunManager.skill_pool = loaded_run.skill_pool
 	RunManager.last_battle = loaded_run.last_battle
+	if RunManager.heroes.all(func(hero): return hero.weight == 0): # it was saved before new runs did this
+		RunManager.wear_items()
 	RunManager.loaded_run = null
 	RunManager.load_mode = RunManager.RunLoadMode.RESUME_RUN
 	EventBus.emit("run_loaded")

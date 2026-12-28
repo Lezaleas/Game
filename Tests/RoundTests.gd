@@ -15,6 +15,7 @@ func run() -> void:
 	check("Winning a level gives the creature and goes to the next round, until the last one", _win_run())
 	check("Losing a level leaves the same ones to choose from", _lose_level())
 	check("A new run keeps nothing from the last one", _start_again())
+	check("A run starts with the items on, and an old one gets them when it's loaded", _wear_items())
 	check("A saved run has the same levels, and one from before the rounds gets new ones", _save_run())
 	check("The Battle tab shows the levels, and the end of the run", _show_tab())
 	check("Every button of the main menu works, and the small one closes when an option is picked", _use_menu())
@@ -145,13 +146,38 @@ func _start_again() -> PackedStringArray:
 	var amounts := [RunManager.critters.size(), RunManager.equipment.size()]
 	RunManager.win_level(RunManager.levels[0], RunManager.levels[0].enemy0)
 	RunManager.equipment.pop_back()
-	RunManager.heroes[0].equip(RunManager.equipment[0])
+	RunManager.heroes[0].unequip(Defines.EQUIP_TYPE.Sword)
 	RunManager.arena_record = 9
 	_start_run(4)
 	if [RunManager.critters.size(), RunManager.equipment.size()] != amounts:
 		problems.append("the creatures or the items are from the last run")
-	if RunManager.heroes[0].weight != 0 or RunManager.arena_record != 0 or RunManager.round_number != 1:
+	if RunManager.heroes[0].weight != Defines.MAX_WEIGHT or RunManager.arena_record != 0 or RunManager.round_number != 1:
 		problems.append("the fighters, the arena or the round are from the last run")
+	return problems
+
+func _wear_items() -> PackedStringArray:
+	var problems := PackedStringArray()
+	var look := func(when: String) -> void:
+		var worn := []
+		for hero in RunManager.heroes:
+			worn.append_array(hero.equipment_slots.filter(func(item): return item != null))
+			if hero.weight > Defines.MAX_WEIGHT:
+				problems.append("%s carries %d %s" % [hero, hero.weight, when])
+		var names := {}
+		for item in worn:
+			names["%d %d" % [item.type, item.weight]] = true
+		if worn.size() != Defines.STARTING_EQUIPMENT.size() or names.size() != worn.size():
+			problems.append("%d items are on, %d of them different, %s" % [worn.size(), names.size(), when])
+	_start_run(8)
+	look.call("in a new run")
+	for hero in RunManager.heroes:
+		for type in Defines.EQUIP_TYPE.values():
+			hero.unequip(type)
+	RunState.save_run(TEMP_FILE)
+	var run := _load_run(RunState.load_run(TEMP_FILE))
+	look.call("in an old run")
+	run.free()
+	DirAccess.remove_absolute(TEMP_FILE)
 	return problems
 
 func _save_run() -> PackedStringArray:

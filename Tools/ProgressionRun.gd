@@ -4,7 +4,7 @@ extends SharedRun
 ##   godot --headless --path . res://Tools/ProgressionRun.tscn
 ##
 ## The numbers of each round are in the Rounds registry. The player of these runs is an average one: it uses its
-## strongest creatures, puts on the items that a run starts with, and picks its skills at random. It
+## strongest creatures with the items that a run starts with, and picks its skills at random. It
 ## tries every level some times, beats the one that it wins the most, and catches the strongest creature of it.
 ##
 ## Options, after "--" and separated by spaces:
@@ -77,24 +77,11 @@ func _sum_attributes(fighters: Array) -> int:
 			sum += attributes[x]
 	return sum
 
-## the strongest creatures, and each item for the fighter that has the most of its attribute
 func _prepare_team() -> void:
 	var critters := RunManager.critters.duplicate()
 	critters.sort_custom(func(a, b): return _sum_attributes([a.attributes]) > _sum_attributes([b.attributes]))
 	for hero in RunManager.heroes:
 		hero.critter = critters[hero.id]
-		for type in hero.equipment_slots.size():
-			hero.unequip(type)
-	var items := RunManager.equipment.duplicate()
-	for type in Defines.EQUIP_TYPE.values():
-		var heroes := RunManager.heroes.duplicate()
-		heroes.sort_custom(func(a, b): return a.critter.attributes[type] > b.critter.attributes[type])
-		for hero in heroes:
-			var fitting := items.filter(func(item): return item.type == type and hero.weight + item.weight <= Defines.MAX_WEIGHT)
-			fitting.sort_custom(func(a, b): return a.attributes[type] > b.attributes[type])
-			if fitting:
-				hero.equip(fitting[0])
-				items.erase(fitting[0])
 
 ## as many as each fighter can have
 func _pick_skills(rng: RandomNumberGenerator) -> void:

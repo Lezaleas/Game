@@ -581,8 +581,9 @@ RUN (Systems/Run/)
   OptionList.
 
   The screens for equipment and events are out of the menu for now. Their files are still in
-  Systems/Equipment/Visuals/ and Systems/Choice/UI/, but nothing opens them. So no item can be
-  worn, and the Battle tab doesn't say that some are waiting.
+  Systems/Equipment/Visuals/ and Systems/Choice/UI/, but nothing opens them. So
+  the player can't change what the fighters wear. RunManager.wear_items() puts the starting items on
+  them when a run starts, because without items nobody wins the first round.
 
 ROUNDS (Systems/Enemies/)
   Each entry of the Rounds registry is a round (RoundData), in the order of their names: how
