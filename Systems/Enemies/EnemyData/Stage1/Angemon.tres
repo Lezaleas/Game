@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://j8kwd8rlsl57"]
+
+[ext_resource type="Texture2D" uid="uid://2xfe8npym1d5" path="res://Assets/Sprites/Fighters/Stage 1/Angemon.png" id="1_art"]
+[ext_resource type="Script" uid="uid://biwdr6illl1qd" path="res://Systems/Skills/Logic/Skill.gd" id="2_skill"]
+[ext_resource type="Script" uid="uid://do8fq684wbi2r" path="res://Systems/Enemies/Logic/EnemyData.gd" id="3_enemy"]
+[ext_resource type="Resource" uid="uid://c8a8y7m1m7m" path="res://Systems/Skills/Data/Sniper.tres" id="4_sniper"]
+[ext_resource type="Resource" uid="uid://c6v8y7m1m7m" path="res://Systems/Skills/Data/Focus.tres" id="5_focus"]
+[ext_resource type="SpriteFrames" uid="uid://dls8jwhviaskd" path="res://Assets/Sprite_frames/Stage1/Angemon.tres" id="9_sprite"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("1_art")
+region = Rect2(0, 0, 16, 16)
+
+[resource]
+script = ExtResource("3_enemy")
+id = "Angemon"
+skills = Array[ExtResource("2_skill")]([ExtResource("4_sniper"), ExtResource("5_focus"), null, null])
+attributes_base = [10, 40, 14, 28, 0, 0, 0, 0, 0, 0, 0]
+sprite = ExtResource("9_sprite")
+icon = SubResource("AtlasTexture_icon")
+role = 8

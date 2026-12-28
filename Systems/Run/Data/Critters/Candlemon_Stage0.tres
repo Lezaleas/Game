@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Critter" format=3 uid="uid://2s8npw5f7gxh"]
+
+[ext_resource type="Script" uid="uid://b8cgagvdwx0xu" path="res://Systems/Run/State/Critter.gd" id="1_critter"]
+[ext_resource type="Script" uid="uid://biwdr6illl1qd" path="res://Systems/Skills/Logic/Skill.gd" id="2_skill"]
+[ext_resource type="Resource" uid="uid://bjknvk8rfpmxx" path="res://Systems/Skills/Data/Teleport.tres" id="4_teleport"]
+[ext_resource type="SpriteFrames" uid="uid://r2rqtwh56uxt" path="res://Assets/Sprite_frames/Stage0/Candlemon.tres" id="9_sprite"]
+
+[resource]
+script = ExtResource("1_critter")
+id = "Candlemon"
+skills = Array[ExtResource("2_skill")]([ExtResource("4_teleport"), null, null, null])
+attributes = [3, 10, 7, 2, 1, 1, 1, 1, 1, 1, 1]
+sprite = ExtResource("9_sprite")

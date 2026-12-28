@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Critter" format=3 uid="uid://0ewurxlitu1e"]
+
+[ext_resource type="Script" uid="uid://b8cgagvdwx0xu" path="res://Systems/Run/State/Critter.gd" id="1_critter"]
+[ext_resource type="Script" uid="uid://biwdr6illl1qd" path="res://Systems/Skills/Logic/Skill.gd" id="2_skill"]
+[ext_resource type="Resource" uid="uid://d3m4pwprey7jt" path="res://Systems/Skills/Data/Adrenaline.tres" id="4_adrenaline"]
+[ext_resource type="Resource" uid="uid://c808y7m1m7m" path="res://Systems/Skills/Data/Triumph.tres" id="5_triumph"]
+[ext_resource type="SpriteFrames" uid="uid://cshbro77glu44" path="res://Assets/Sprite_frames/Stage1/Monochromon.tres" id="9_sprite"]
+
+[resource]
+script = ExtResource("1_critter")
+id = "Monochromon"
+skills = Array[ExtResource("2_skill")]([ExtResource("4_adrenaline"), ExtResource("5_triumph"), null, null])
+attributes = [14, 5, 20, 7, 1, 1, 1, 1, 1, 1, 1]
+sprite = ExtResource("9_sprite")

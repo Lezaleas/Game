@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://r5d417h22lwi"]
+
+[ext_resource type="Texture2D" uid="uid://jlv8t4p7leoh" path="res://Assets/Sprites/Fighters/Stage 0/Candmon.png" id="1_art"]
+[ext_resource type="Script" uid="uid://biwdr6illl1qd" path="res://Systems/Skills/Logic/Skill.gd" id="2_skill"]
+[ext_resource type="Script" uid="uid://do8fq684wbi2r" path="res://Systems/Enemies/Logic/EnemyData.gd" id="3_enemy"]
+[ext_resource type="Resource" uid="uid://bjknvk8rfpmxx" path="res://Systems/Skills/Data/Teleport.tres" id="4_teleport"]
+[ext_resource type="SpriteFrames" uid="uid://r2rqtwh56uxt" path="res://Assets/Sprite_frames/Stage0/Candlemon.tres" id="9_sprite"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("1_art")
+region = Rect2(0, 0, 16, 16)
+
+[resource]
+script = ExtResource("3_enemy")
+id = "Candlemon"
+skills = Array[ExtResource("2_skill")]([ExtResource("4_teleport"), null, null, null])
+attributes_base = [7, 20, 14, 5, 0, 0, 0, 0, 0, 0, 0]
+sprite = ExtResource("9_sprite")
+icon = SubResource("AtlasTexture_icon")
+role = 1

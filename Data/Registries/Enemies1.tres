@@ -15,21 +15,37 @@ _scan_rulesets = Array[Dictionary]([{
 }])
 _uids_to_string_ids = Dictionary[StringName, StringName]({
 &"uid://0s3764jk378u": &"Wings",
+&"uid://4wta6jffeyc5": &"Bakemon",
+&"uid://5ulygv06egkm": &"Ikkakumon",
 &"uid://63x022fgcsw5": &"Tyranomon",
+&"uid://8uig07tsylqb": &"Kabuterimon",
 &"uid://bb5ohhw8y8kqb": &"Garurumon",
 &"uid://binayp7xv8wsx": &"Coelamon",
 &"uid://c5n1px1sipn6c": &"Greymon",
 &"uid://cymlhkklag4yq": &"Kuwagamon",
 &"uid://f81fp3t0vqiu": &"Airdramon",
+&"uid://g7qvoou7t4xl": &"Monochromon",
+&"uid://i4qv22ysucxg": &"Togemon",
+&"uid://j8kwd8rlsl57": &"Angemon",
+&"uid://s1cexdn7hnqy": &"Centarumon",
+&"uid://wvuqsifyvtkd": &"Devimon",
 &"uid://wwesrl8130hg": &"Seadramon"
 })
 _string_ids_to_uids = Dictionary[StringName, StringName]({
 &"Airdramon": &"uid://f81fp3t0vqiu",
+&"Angemon": &"uid://j8kwd8rlsl57",
+&"Bakemon": &"uid://4wta6jffeyc5",
+&"Centarumon": &"uid://s1cexdn7hnqy",
 &"Coelamon": &"uid://binayp7xv8wsx",
+&"Devimon": &"uid://wvuqsifyvtkd",
 &"Garurumon": &"uid://bb5ohhw8y8kqb",
 &"Greymon": &"uid://c5n1px1sipn6c",
+&"Ikkakumon": &"uid://5ulygv06egkm",
+&"Kabuterimon": &"uid://8uig07tsylqb",
 &"Kuwagamon": &"uid://cymlhkklag4yq",
+&"Monochromon": &"uid://g7qvoou7t4xl",
 &"Seadramon": &"uid://wwesrl8130hg",
+&"Togemon": &"uid://i4qv22ysucxg",
 &"Tyranomon": &"uid://63x022fgcsw5",
 &"Wings": &"uid://0s3764jk378u"
 })

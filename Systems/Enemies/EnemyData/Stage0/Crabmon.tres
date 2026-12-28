@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://wfbxhq3qc5r4"]
+
+[ext_resource type="Texture2D" uid="uid://d1f048srdlwes" path="res://Assets/Sprites/Fighters/Stage 0/Ganimon.png" id="1_art"]
+[ext_resource type="Script" uid="uid://biwdr6illl1qd" path="res://Systems/Skills/Logic/Skill.gd" id="2_skill"]
+[ext_resource type="Script" uid="uid://do8fq684wbi2r" path="res://Systems/Enemies/Logic/EnemyData.gd" id="3_enemy"]
+[ext_resource type="Resource" uid="uid://c6t8y7m1m7m" path="res://Systems/Skills/Data/Counter.tres" id="4_counter"]
+[ext_resource type="SpriteFrames" uid="uid://y5473slyvtao" path="res://Assets/Sprite_frames/Stage0/Crabmon.tres" id="9_sprite"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("1_art")
+region = Rect2(0, 0, 16, 16)
+
+[resource]
+script = ExtResource("3_enemy")
+id = "Crabmon"
+skills = Array[ExtResource("2_skill")]([ExtResource("4_counter"), null, null, null])
+attributes_base = [5, 14, 20, 7, 0, 0, 0, 0, 0, 0, 0]
+sprite = ExtResource("9_sprite")
+icon = SubResource("AtlasTexture_icon")
+role = 7

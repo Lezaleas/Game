@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://4wta6jffeyc5"]
+
+[ext_resource type="Texture2D" uid="uid://c523ob2bum4gw" path="res://Assets/Sprites/Fighters/Stage 1/Bakemon.png" id="1_art"]
+[ext_resource type="Script" uid="uid://biwdr6illl1qd" path="res://Systems/Skills/Logic/Skill.gd" id="2_skill"]
+[ext_resource type="Script" uid="uid://do8fq684wbi2r" path="res://Systems/Enemies/Logic/EnemyData.gd" id="3_enemy"]
+[ext_resource type="Resource" uid="uid://bjknvk8rfpmxx" path="res://Systems/Skills/Data/Teleport.tres" id="4_teleport"]
+[ext_resource type="Resource" uid="uid://c788y7m1m7m" path="res://Systems/Skills/Data/ShadowCast.tres" id="5_shadowcast"]
+[ext_resource type="SpriteFrames" uid="uid://ci0k3omgu12wd" path="res://Assets/Sprite_frames/Stage1/Bakemon.tres" id="9_sprite"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("1_art")
+region = Rect2(0, 0, 16, 16)
+
+[resource]
+script = ExtResource("3_enemy")
+id = "Bakemon"
+skills = Array[ExtResource("2_skill")]([ExtResource("4_teleport"), ExtResource("5_shadowcast"), null, null])
+attributes_base = [14, 40, 28, 10, 0, 0, 0, 0, 0, 0, 0]
+sprite = ExtResource("9_sprite")
+icon = SubResource("AtlasTexture_icon")
+role = 1

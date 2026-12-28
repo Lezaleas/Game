@@ -9,6 +9,7 @@ const START_DATA = "res://Systems/Run/Logic/DebugData.tres"
 
 func run() -> void:
 	check("Every round offers different levels with good teams", _look_at_levels())
+	check("Every creature of the enemies has one to catch that is the same", _compare_creatures())
 	check("The levels get harder, and mana never decays slower", _compare_rounds())
 	check("The same seed gives the same levels", _repeat_run())
 	check("Winning a level gives the creature and goes to the next round, until the last one", _win_run())
@@ -23,6 +24,22 @@ func _start_run(run_seed: int) -> void:
 func _describe_levels() -> Array:
 	return RunManager.levels.map(func(level): return [level.id, level.stage, level.losses,
 		level.get_enemies().map(func(enemy): return [enemy.id, enemy.get_battle_attributes(), enemy.skills])])
+
+func _compare_creatures() -> PackedStringArray:
+	var problems := PackedStringArray()
+	for stage in Defines.enemies_by_level.size():
+		for enemy: EnemyData in Utils.get_entries(Defines.enemies_by_level[stage]):
+			var id := "%s_Stage%d" % [enemy.id, stage]
+			if not Defines.critters.has_string_id(id):
+				problems.append("%s isn't in the list of creatures" % id)
+				continue
+			var critter: Critter = Defines.critters.load_entry(id)
+			var expected := Critter.from_enemy(enemy)
+			if critter.id != enemy.id or critter.skills != expected.skills or critter.sprite != expected.sprite:
+				problems.append("%s has another name, skills or picture" % id)
+			if critter.attributes != expected.attributes:
+				problems.append("%s has the attributes %s instead of %s" % [id, critter.attributes, expected.attributes])
+	return problems
 
 func _look_at_levels() -> PackedStringArray:
 	var problems := PackedStringArray()

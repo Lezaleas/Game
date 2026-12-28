@@ -33,6 +33,11 @@ CREATURE
   to 4 skills, each in its own numbered slot. The player gets new ones by catching
   an enemy after winning a battle. Called Critter in the code.
 
+EVOLUTION LINE
+  A creature of stage 0 and its stronger form of stage 1, which has the same skill, a second
+  one, and twice its attributes. It's only a rule for making creatures: nothing in the code
+  joins the two forms yet.
+
 TEAM
   A group of up to 4 fighters on the same side (blue team = index 0,
   red team = index 1).

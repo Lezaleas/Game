@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://i4qv22ysucxg"]
+
+[ext_resource type="Texture2D" uid="uid://c4mlmm4dpk8nj" path="res://Assets/Sprites/Fighters/Stage 1/Togemon.png" id="1_art"]
+[ext_resource type="Script" uid="uid://biwdr6illl1qd" path="res://Systems/Skills/Logic/Skill.gd" id="2_skill"]
+[ext_resource type="Script" uid="uid://do8fq684wbi2r" path="res://Systems/Enemies/Logic/EnemyData.gd" id="3_enemy"]
+[ext_resource type="Resource" uid="uid://dil2o0envpeo4" path="res://Systems/Skills/Data/BloodMage.tres" id="4_bloodmage"]
+[ext_resource type="Resource" uid="uid://c718y7m1m7m" path="res://Systems/Skills/Data/Monk.tres" id="5_monk"]
+[ext_resource type="SpriteFrames" uid="uid://dbgh15dkh7i5u" path="res://Assets/Sprite_frames/Stage1/Togemon.tres" id="9_sprite"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("1_art")
+region = Rect2(0, 0, 16, 16)
+
+[resource]
+script = ExtResource("3_enemy")
+id = "Togemon"
+skills = Array[ExtResource("2_skill")]([ExtResource("4_bloodmage"), ExtResource("5_monk"), null, null])
+attributes_base = [20, 20, 40, 10, 0, 0, 0, 0, 0, 0, 0]
+sprite = ExtResource("9_sprite")
+icon = SubResource("AtlasTexture_icon")
+role = 2

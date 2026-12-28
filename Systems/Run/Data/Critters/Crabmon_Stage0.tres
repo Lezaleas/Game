@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Critter" format=3 uid="uid://rhf31p1gbbsu"]
+
+[ext_resource type="Script" uid="uid://b8cgagvdwx0xu" path="res://Systems/Run/State/Critter.gd" id="1_critter"]
+[ext_resource type="Script" uid="uid://biwdr6illl1qd" path="res://Systems/Skills/Logic/Skill.gd" id="2_skill"]
+[ext_resource type="Resource" uid="uid://c6t8y7m1m7m" path="res://Systems/Skills/Data/Counter.tres" id="4_counter"]
+[ext_resource type="SpriteFrames" uid="uid://y5473slyvtao" path="res://Assets/Sprite_frames/Stage0/Crabmon.tres" id="9_sprite"]
+
+[resource]
+script = ExtResource("1_critter")
+id = "Crabmon"
+skills = Array[ExtResource("2_skill")]([ExtResource("4_counter"), null, null, null])
+attributes = [2, 7, 10, 3, 1, 1, 1, 1, 1, 1, 1]
+sprite = ExtResource("9_sprite")

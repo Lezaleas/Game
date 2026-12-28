@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Critter" format=3 uid="uid://mn3u53phr8xa"]
+
+[ext_resource type="Script" uid="uid://b8cgagvdwx0xu" path="res://Systems/Run/State/Critter.gd" id="1_critter"]
+[ext_resource type="Script" uid="uid://biwdr6illl1qd" path="res://Systems/Skills/Logic/Skill.gd" id="2_skill"]
+[ext_resource type="Resource" uid="uid://c768y7m1m7m" path="res://Systems/Skills/Data/Rogue.tres" id="4_rogue"]
+[ext_resource type="Resource" uid="uid://b8y7m1m7m7m" path="res://Systems/Skills/Data/Block.tres" id="5_block"]
+[ext_resource type="SpriteFrames" uid="uid://b8c86j6tt72jj" path="res://Assets/Sprite_frames/Stage1/Kabuterimon.tres" id="9_sprite"]
+
+[resource]
+script = ExtResource("1_critter")
+id = "Kabuterimon"
+skills = Array[ExtResource("2_skill")]([ExtResource("4_rogue"), ExtResource("5_block"), null, null])
+attributes = [14, 5, 7, 20, 1, 1, 1, 1, 1, 1, 1]
+sprite = ExtResource("9_sprite")

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://lmxsopfvpmm2"]
+
+[ext_resource type="Texture2D" uid="uid://cjhldqjutq7xt" path="res://Assets/Sprites/Fighters/Stage 0/Hagurumon.png" id="1_art"]
+[ext_resource type="Script" uid="uid://biwdr6illl1qd" path="res://Systems/Skills/Logic/Skill.gd" id="2_skill"]
+[ext_resource type="Script" uid="uid://do8fq684wbi2r" path="res://Systems/Enemies/Logic/EnemyData.gd" id="3_enemy"]
+[ext_resource type="Resource" uid="uid://c608y7m1m7m" path="res://Systems/Skills/Data/Lancer.tres" id="4_lancer"]
+[ext_resource type="SpriteFrames" uid="uid://lqngqtfnd3b7" path="res://Assets/Sprite_frames/Stage0/Hagurumon.tres" id="9_sprite"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("1_art")
+region = Rect2(0, 0, 16, 16)
+
+[resource]
+script = ExtResource("3_enemy")
+id = "Hagurumon"
+skills = Array[ExtResource("2_skill")]([ExtResource("4_lancer"), null, null, null])
+attributes_base = [20, 14, 7, 5, 0, 0, 0, 0, 0, 0, 0]
+sprite = ExtResource("9_sprite")
+icon = SubResource("AtlasTexture_icon")
+role = 4
