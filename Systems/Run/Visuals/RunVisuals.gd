@@ -59,15 +59,3 @@ func open_events_screen() -> void:
 func open_settings_screen() -> void:
 	hide_all_screens()
 	settings_screen.visible = true
-
-func open_save_load_screen() -> void:
-	# Note: save_load_screen reference was commented out in original code
-	# but for consistency we should probably add it to all_screens if implemented
-	hide_all_screens()
-	# save_load_screen.visible = true
-
-#func open_save_load_screen() -> void:
-	#skill_selection_screen.visible = false
-	#equipment_selection_screen.visible = false
-	#level_selection_screen.visible = false
-	#save_load_screen.visible = true

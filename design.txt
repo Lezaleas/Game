@@ -186,7 +186,7 @@ DIRECTORY STRUCTURE
   Systems/Perks/      — Perk tree system, split into Data/, Logic/
   Systems/Run/        — Run management, split into Data/, Logic/, State/, Visuals/.
 						The creatures are in Data/Critters/.
-  Systems/Settings/   — The Settings tab
+  Systems/Settings/   — The Settings screen
   Systems/Skills/     — Skill system, split into Data/, Logic/, State/
   State/Intermission/ — State for the between-battle intermission scene
   Scenes/             — Godot scenes (.tscn). Scene scripts follow the Visuals
@@ -565,7 +565,7 @@ THEME (Assets/Themes/)
   not use Defines.Visuals.TEXT. ThemeColors.events.changed says when they change.
 
 SETTINGS (Systems/Settings/)
-  The Settings tab. For now it only changes the colors of the game. The player picks one of
+  The Settings screen. For now it only changes the colors of the game. The player picks one of
   Defines.Visuals.THEMES and can change its colors, one for each group of
   Defines.Visuals.THEME_COLORS that the rest of the group follows. They are saved in
   Defines.Visuals.SETTINGS_FILE, apart from the run. To add a theme, write it in THEMES. To
@@ -574,6 +574,11 @@ SETTINGS (Systems/Settings/)
 RUN (Systems/Run/)
   Manages the roguelike run loop: tracks run progress, applies rewards, and
   orchestrates scene transitions between intermission and battle.
+
+  RunVisuals has the screens of the run and the menu at the bottom that opens them.
+  GameMenuButton is the "Menu" button at the left of it, with the options that have nothing to do
+  with the run: Settings, QuickSave, QuickLoad and Quit. To add one, copy a button of its
+  OptionList.
 
 ROUNDS (Systems/Enemies/)
   Each entry of the Rounds registry is a round (RoundData), in the order of their names: how

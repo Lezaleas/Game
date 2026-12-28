@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://Systems/Run/Visuals/CritterSelection/CritterInfoPanel.tscn" id="11_critter_panel"]
 [ext_resource type="PackedScene" path="res://Systems/Settings/SettingsScreen.tscn" id="12_settings"]
 [ext_resource type="PackedScene" path="res://Systems/Battle/UI/LastBattleScreen.tscn" id="13_last"]
+[ext_resource type="PackedScene" path="res://Systems/Run/Visuals/GameMenuButton.tscn" id="14_menu"]
 
 [node name="RunVisuals" type="Node2D" unique_id=1865448252]
 script = ExtResource("1_hvrjw")
@@ -55,12 +56,12 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 offset_left = 16.0
 offset_top = 16.0
 offset_right = -16.0
 offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_constants/separation = 16
 
 [node name="LeftBox" type="VBoxContainer" parent="CanvasLayer/VBoxContainer/ProgressionScreen/HBoxContainer" unique_id=178935372]
@@ -81,9 +82,9 @@ size_flags_stretch_ratio = 3.0
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-columns = 4
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 10
+columns = 4
 
 [node name="RightBox" type="VBoxContainer" parent="CanvasLayer/VBoxContainer/ProgressionScreen/HBoxContainer" unique_id=1174023145]
 layout_mode = 2
@@ -103,7 +104,7 @@ size_flags_vertical = 3
 unique_name_in_owner = true
 layout_mode = 1
 
-[node name="SettingsScreen" parent="CanvasLayer/VBoxContainer" instance=ExtResource("12_settings")]
+[node name="SettingsScreen" parent="CanvasLayer/VBoxContainer" unique_id=1890326293 instance=ExtResource("12_settings")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -115,11 +116,10 @@ layout_mode = 2
 size_flags_vertical = 8
 theme_override_constants/separation = 3
 
-[node name="QuitButton" parent="CanvasLayer/VBoxContainer/BottomHBox" unique_id=1190262692 instance=ExtResource("1_gsqkf")]
+[node name="GameMenuButton" parent="CanvasLayer/VBoxContainer/BottomHBox" instance=ExtResource("14_menu")]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 26
-text = "Quit"
+size_flags_vertical = 1
 
 [node name="EventsButton" parent="CanvasLayer/VBoxContainer/BottomHBox" unique_id=1882603865 instance=ExtResource("1_gsqkf")]
 layout_mode = 2
@@ -168,23 +168,6 @@ theme_override_font_sizes/font_size = 26
 text = "Yellow Fighter"
 item_id = 7
 
-[node name="SaveButton" parent="CanvasLayer/VBoxContainer/BottomHBox" unique_id=1541258784 instance=ExtResource("1_gsqkf")]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 1
-theme_override_font_sizes/font_size = 26
-text = "QuickSave"
-item_id = 9
-
-[node name="LoadButton" parent="CanvasLayer/VBoxContainer/BottomHBox" unique_id=1240459164 instance=ExtResource("1_gsqkf")]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 1
-theme_override_font_sizes/font_size = 26
-text = "QuickLoad
-"
-item_id = 10
-
 [node name="ShrinesMenuButton" parent="CanvasLayer/VBoxContainer/BottomHBox" unique_id=1168152879 instance=ExtResource("1_gsqkf")]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -201,15 +184,7 @@ theme_override_font_sizes/font_size = 26
 text = "Creatures"
 item_id = 11
 
-[node name="SettingsMenuButton" parent="CanvasLayer/VBoxContainer/BottomHBox" instance=ExtResource("1_gsqkf")]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 1
-theme_override_font_sizes/font_size = 26
-text = "Settings"
-item_id = 12
-
-[node name="LastBattleButton" parent="CanvasLayer/VBoxContainer/BottomHBox" instance=ExtResource("1_gsqkf")]
+[node name="LastBattleButton" parent="CanvasLayer/VBoxContainer/BottomHBox" unique_id=1787678308 instance=ExtResource("1_gsqkf")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -218,7 +193,7 @@ theme_override_font_sizes/font_size = 26
 text = "Last Battle"
 item_id = 13
 
-[node name="LastBattleScreen" parent="CanvasLayer" instance=ExtResource("13_last")]
+[node name="LastBattleScreen" parent="CanvasLayer" unique_id=1761343549 instance=ExtResource("13_last")]
 unique_name_in_owner = true
 visible = false
 offset_bottom = -61.0

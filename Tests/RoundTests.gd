@@ -17,6 +17,7 @@ func run() -> void:
 	check("A new run keeps nothing from the last one", _start_again())
 	check("A saved run has the same levels, and one from before the rounds gets new ones", _save_run())
 	check("The Battle tab shows the levels, and the end of the run", _show_tab())
+	check("Every button of the main menu works, and the small one closes when an option is picked", _use_menu())
 
 func _start_run(run_seed: int) -> void:
 	RunManager.start_new_run(run_seed, load(START_DATA).skill_pool)
@@ -217,5 +218,37 @@ func _show_tab() -> PackedStringArray:
 	tab.refresh()
 	if not tab.get_node("%RunWon").visible or tab.get_node("%Levels").visible:
 		problems.append("the end of the run isn't shown")
+	run.free()
+	return problems
+
+func _use_menu() -> PackedStringArray:
+	var problems := PackedStringArray()
+	_start_run(7)
+	RunManager.load_mode = RunManager.RunLoadMode.RESUME_RUN
+	var run := _open_run()
+	var screens: Array[Control] = run.get_node("%RunVisuals").all_screens
+	var expect := func(button: String, expected: String) -> void:
+		var open := screens.filter(func(screen): return screen.visible).map(func(screen): return str(screen.name))
+		if open != [expected]:
+			problems.append("%s opens %s instead of %s" % [button, open, expected])
+	var buttons := {"GameMenuButton": "LevelSelectionScreen", "FighterButton0": "SkillSelectionScreen",
+		"ProgressionMenuButton": "ProgressionScreen", "FighterButton3": "SkillSelectionScreen", "ShrinesMenuButton": "LevelSelectionScreen"}
+	for button in buttons:
+		run.find_child(button, true, false).pressed.emit()
+		expect.call(button, buttons[button])
+	var menu: GameMenuButton = run.find_child("GameMenuButton", true, false)
+	var options := menu.get_node("%Options")
+	if not options.visible:
+		problems.append("the small menu doesn't open")
+	# the other options save, load and quit for real
+	var ids := menu.get_node("%OptionList").get_children().map(func(option): return option.item_id)
+	var expected_ids := [ButtonHandler.ITEM_IDS.settings_menu_button, ButtonHandler.ITEM_IDS.save_button,
+		ButtonHandler.ITEM_IDS.load_button, ButtonHandler.ITEM_IDS.status_menu_button]
+	if ids != expected_ids:
+		problems.append("the options are %s instead of %s" % [ids, expected_ids])
+	menu.get_node("%OptionList").get_child(0).pressed.emit()
+	expect.call("Settings", "SettingsScreen")
+	if options.visible:
+		problems.append("the small menu stays open")
 	run.free()
 	return problems

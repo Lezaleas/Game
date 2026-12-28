@@ -1,0 +1,58 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" uid="uid://ca5gfo26ni6ly" path="res://Scenes/ReusableButton.tscn" id="1_button"]
+[ext_resource type="Script" path="res://Systems/Run/Visuals/GameMenuButton.gd" id="2_script"]
+
+[node name="GameMenuButton" instance=ExtResource("1_button")]
+theme_override_font_sizes/font_size = 26
+text = "Menu"
+script = ExtResource("2_script")
+
+[node name="Layer" type="CanvasLayer" parent="." index="1"]
+layer = 2
+
+[node name="Options" type="PanelContainer" parent="Layer" index="0"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_bottom = -61.0
+grow_vertical = 0
+
+[node name="OptionList" type="VBoxContainer" parent="Layer/Options" index="0"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SettingsButton" parent="Layer/Options/OptionList" index="0" instance=ExtResource("1_button")]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 1
+theme_override_font_sizes/font_size = 32
+text = "Settings"
+item_id = 12
+
+[node name="QuickSaveButton" parent="Layer/Options/OptionList" index="1" instance=ExtResource("1_button")]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 1
+theme_override_font_sizes/font_size = 32
+text = "QuickSave"
+item_id = 9
+
+[node name="QuickLoadButton" parent="Layer/Options/OptionList" index="2" instance=ExtResource("1_button")]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 1
+theme_override_font_sizes/font_size = 32
+text = "QuickLoad"
+item_id = 10
+
+[node name="QuitButton" parent="Layer/Options/OptionList" index="3" instance=ExtResource("1_button")]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 1
+theme_override_font_sizes/font_size = 32
+text = "Quit"
