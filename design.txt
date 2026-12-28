@@ -583,7 +583,9 @@ RUN (Systems/Run/)
   The screens for equipment and events are out of the menu for now. Their files are still in
   Systems/Equipment/Visuals/ and Systems/Choice/UI/, but nothing opens them. So
   the player can't change what the fighters wear. RunManager.wear_items() puts the starting items on
-  them when a run starts, because without items nobody wins the first round.
+  them when a run starts, because without items nobody wins the first round. "Produce items" and
+  "Improve buildings" are hidden on the Battle tab (LevelSelection) for the same reason: show them
+  again when the player can put items on.
 
 ROUNDS (Systems/Enemies/)
   Each entry of the Rounds registry is a round (RoundData), in the order of their names: how
