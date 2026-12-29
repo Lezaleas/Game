@@ -194,6 +194,8 @@ DIRECTORY STRUCTURE
   Assets/             — Art, audio, and other raw assets
   Tests/              — Checks that run without a window (see Tests section below)
   Tools/              — Things that help to make the game (see Balance runs below)
+  Prototypes/         — Playable ideas that are not in the game yet. Open their index.html in a
+						browser. Godot ignores this folder
 
 
 --------------------------------------------------------------------------------

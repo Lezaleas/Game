@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catch, train, teach</title>
+<meta name="claude:search" content="A small playable puzzle for a monster-catching autobattler. The player picks one of three lanes of fights, catches a creature, chooses which of four fighters makes room for it and who learns its skill, and tries to win 12 fights. Blue game panels with pixel monsters. Also: roguelike prototype, lane puzzle, team building sketch.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#051221;--deep:#00263f;--line:#03a6ff;--edge:#00182d;--ink:#ebf5ff;--soft:#a9cbe6;--title:#ffe68c;--lit:#1a80d1;--litline:#8cf2ff;--bad:#ff7468;--pow:#f0504a;--spi:#6cbcf5;--wis:#45bd68;--agi:#f3bf2f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:500 17px/1.4 'Saira Semi Condensed','Segoe UI',sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;font-weight:700;color:var(--title);text-shadow:0 3px 0 #00142b}
+h2{font-size:24px;line-height:1.15;color:var(--title)}h3{font-size:15px;font-weight:600;color:var(--soft)}
+.band{padding-inline:max(16px,calc((100vw - 1240px)/2))}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.b{min-height:44px;padding:6px 16px;border-radius:5px;border:2px solid var(--line);background:linear-gradient(#00609f,#003d6b);font-weight:600;white-space:nowrap}
+.b:hover:not(:disabled){background:linear-gradient(#0a7cc7,#00508c)}.b:disabled{opacity:.45;cursor:default}
+.panel{background:linear-gradient(#00508c,#00365f);border:2px solid var(--line);border-radius:6px;box-shadow:0 0 0 2px var(--edge),0 0 0 5px #56617a,inset 0 0 26px #03a6ff40}
+header{padding-block:22px 14px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header p{margin-top:6px}header div:last-child{display:flex;gap:8px;flex-wrap:wrap}
+/* the fights ahead, as a hill that your power has to climb */
+#road{background:linear-gradient(#0a2340,#071a30);border-block:2px solid #0d3a63;padding-block:10px 8px}#road p{color:var(--soft);font-size:16px}#numbers{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(2px,.5vw,6px);text-align:center;font-weight:600;color:var(--soft);line-height:1.5}#numbers .now{color:#fff}
+#hill{position:relative;height:112px;margin-top:-14px;border-bottom:2px solid #2a6b9c;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(2px,.5vw,6px);align-items:end}
+.f{height:calc(var(--h)*1%);background:#7d2b3c;border-top:3px solid #ff6257;border-radius:3px 3px 0 0;transition:background .3s}
+.f.ok{background:#0b4f86;border-color:#3fb6ff}.f.won{background:#083252;border-color:#2a6b9c}.f.now{background:var(--lit);border-color:#fff}.f.now.no{background:#c23a48}
+#mine{position:absolute;inset-inline:0;bottom:calc(var(--h)*1%);border-top:3px solid var(--title);transition:bottom .35s;pointer-events:none}
+#mine b{position:absolute;right:0;bottom:3px;background:var(--title);color:#1c1500;padding:1px 9px;border-radius:4px;font-size:16px;line-height:1.35}
+main{display:grid;gap:18px;padding-block:20px;grid-template-columns:minmax(0,1fr)}
+#lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lane{padding:10px;display:grid;gap:10px;align-content:space-between}
+.behind{background:var(--deep);border-radius:4px;padding:7px 9px;opacity:.92}.behind ul{font-size:16px;line-height:1.3}
+.behind li{padding-left:14px;position:relative;color:#d3e5f4}.behind li button{min-height:24px}.behind li button+button::before{content:"+ "}.behind li button+button{margin-left:5px}.behind li::before{content:"";position:absolute;left:0;top:.42em;width:7px;height:7px;background:var(--k)}
+.front{display:grid;gap:6px}
+.c{display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;min-height:56px;padding:3px 6px;border-radius:4px;background:#00294a;border:2px solid #0a5e9c;border-left:5px solid var(--k);width:100%}
+.c:hover:not(:disabled){border-color:var(--litline);background:#003a68}.c[aria-pressed=true]{background:var(--lit);border-color:#fff}.c:disabled{cursor:default}
+.c img{width:48px;height:48px}img{image-rendering:pixelated;object-fit:contain;object-position:bottom}
+.c b{display:block;font-size:18px;line-height:1.1;font-weight:700}.c small{display:flex;flex-wrap:wrap;gap:2px 7px;align-items:center;font-size:14px;color:#c6dcee;line-height:1.2;margin-top:2px}
+.pips{display:inline-flex;gap:3px}.pips i{width:8px;height:8px;background:var(--title);transform:rotate(45deg) scale(.85)}
+.k0{--k:var(--pow)}.k1{--k:var(--spi)}.k2{--k:var(--wis)}.k3{--k:var(--agi)}
+#say{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:var(--title);color:#1c1500;border-radius:6px;padding:10px 14px;font-weight:600;font-size:18px;line-height:1.25;min-height:64px}
+#say p{flex:1 1 260px}#say .b{background:#1c1500;color:#fff3c4;border-color:#1c1500}#say .b:hover{background:#453709}#say.over{background:#fff}
+#team{padding:12px 12px 14px;display:grid;grid-template-columns:18px repeat(4,minmax(0,1fr));gap:6px}
+.who{text-align:center;display:grid;justify-items:center;border-bottom:4px solid var(--k);padding-bottom:6px;align-content:end}.who img{width:72px;height:72px}.who b{font-size:18px;line-height:1.1;overflow-wrap:anywhere}
+.who small{font-size:14px;line-height:1.2;color:#c6dcee;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}.who small.can{color:#a5eeb0}.who.new b{color:var(--title)}
+.n{align-self:center;color:var(--soft);font-size:15px;text-align:center}
+.s{min-height:44px;border-radius:4px;border:2px solid #07446f;background:#00233f;display:grid;place-content:center;text-align:center;font-weight:600;font-size:17px;line-height:1.1;padding:2px;width:100%;overflow-wrap:anywhere}
+.s.lit{background:var(--lit);border-color:var(--litline)}.s.none{background:#00233f66;border-style:dashed;border-color:#0a4a78}
+.s.teach{border-color:var(--title);box-shadow:0 0 0 2px #ffe68c55}.s.lose{border-color:var(--bad);color:#ffb7b0}.s.learn{border:2px solid var(--title);background:#4b4210;color:#fff3c4}.s.learn em{font-style:normal;font-size:15px}.s.learn em.no{color:#ff9d94}
+button.s:hover{filter:brightness(1.25)}
+#skill{padding:14px 16px;display:grid;gap:8px;align-content:start}#skill p{font-size:18px;margin-top:4px}#skill ul{margin:4px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips li{background:#00233f;border-radius:4px;padding:2px 9px;font-size:16px}.chips b{color:#9fe8ff}.chips .no b{color:var(--bad)}
+#rules{background:#0a2340;border-top:2px solid #0d3a63;padding-block:28px 36px}
+#rules ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px 32px;margin-top:14px}#rules li b{display:block;color:var(--title);font-size:19px}
+#rules>p{margin-top:22px;color:var(--soft);max-width:92ch;font-size:16px}
+@media(min-width:1180px){main{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:18px 26px}#say,#skill{grid-column:1/-1}#team{grid-template-rows:auto repeat(4,1fr)}#skill{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px 32px}}
+@media(max-width:620px){body{font-size:16px}.lane{padding:5px;gap:6px}#lanes{gap:11px}.behind{padding:5px}.behind ul{font-size:14px}.behind li button+button{display:block;margin:0}.behind li button+button::before{content:none}.c{display:block;position:relative;padding:4px;border-left-width:4px}.c img{position:absolute;right:2px;bottom:2px;width:26px;height:28px}.c b{font-size:15px}.c small{min-height:27px}.c small span{display:none}#team{padding:8px 6px;grid-template-columns:12px repeat(4,minmax(0,1fr));gap:4px}.who img{width:52px;height:52px}.who b{font-size:14px}.who small{font-size:13px}.s{font-size:14px}.s.learn em{font-size:13px}#numbers{font-size:14px}#hill{height:96px}.pips i{width:7px;height:7px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div><h1>Catch, train, teach</h1><p>Win 12 fights. After each one you catch a creature, and it needs one of your four places.</p></div>
+<div><button class="b" id="undo">Undo</button><button class="b" id="again">Start over</button><button class="b" id="fresh">New lanes</button></div></header>
+<section id="road" class="band"><p>Power that each fight asks for</p><div id="hill"></div><div id="numbers"></div></section>
+<main class="band"><div id="say" role="status"></div><section id="lanes" aria-label="Fights"></section><section id="team" class="panel" aria-label="Your team"></section><section id="skill" class="panel" aria-label="About the skill"></section></main>
+<section id="rules" class="band"><h2>How it works</h2><ul>
+<li><b>Lanes</b>Beat the front team of a lane and the one behind it steps forward. The teams that you leave for later come with more evolved creatures, which bring two skills.</li>
+<li><b>Places</b>Your four fighters are all the room there is. A new creature always takes the place of one of them.</li>
+<li><b>Training</b>The yellow marks are the fights that a creature needs before it can teach. The best skills need three. If it leaves earlier, its skills are lost.</li>
+<li><b>Teaching</b>Who leaves teaches one skill to a teammate. It goes to the next free slot, and that teammate evolves (+5).</li>
+<li><b>Skills in use</b>One from each creature and one from each slot, as in our skill screen. The bright ones are the best set that you have, so the slot where a skill lands matters.</li>
+<li><b>Power</b>What the bright skills are worth alone, plus or minus how well they go together, plus the evolutions. If a fight asks for more than you have, the run ends.</li></ul>
+<p>This is only a sketch of the choices: there are no battles in it. The power of skills and pairs was measured in 15,600 simulated battles of the real game, but here the single skills are closer to each other and the pairs count double. As they are today, about six skills are so strong that pairs hardly matter. The creatures were drawn for this page.</p></section>
+<script src="data.js"></script><script src="engine.js"></script><script src="sprites.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), name = c => LINES[c.line][c.level ? 1 : 0], signed = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v), TOP = 128;
+let seed = 1, turns = [], game, past, choice = {}, skill = 0, rivals = {};
+const over = () => power(game.team) < NEED[game.round] || game.round === ROUNDS - 1;
+const won = () => game.round + (power(game.team) >= NEED[game.round] ? 1 : 0);
+const evolvedImg = c => `<img src="${drawing(c.line, c.level > 0)}" alt="">`, pips = n => n ? `<i class="pips" role="img" aria-label="${n} fights until it can teach">${'<i></i>'.repeat(n)}</i>` : '';
+function replay() { game = newGame(seed); past = [power(game.team)]; for (const t of turns) { game = play(game, t); past.push(power(game.team)); } choice = {}; }
+function start(s, t = []) { seed = s; turns = t; replay(); skill = game.team[0].skills[0]; rivals = {}; think(); draw(); }
+
+function road() {
+  const mine = power(game.team);
+  const when = i => i < game.round ? 'won' : i === game.round ? 'now' : '';
+  $('numbers').innerHTML = NEED.map((n, i) => `<span class="${when(i)}">${n}</span>`).join('');
+  $('hill').innerHTML = NEED.map((n, i) => `<div class="f ${when(i)} ${mine >= n ? 'ok' : 'no'}" style="--h:${n / TOP * 100}"></div>`).join('') + `<div id="mine" style="--h:${mine / TOP * 100}"><b>You have ${mine}</b></div>`;
+}
+function lanes() {
+  const last = game.round + 1 >= ROUNDS - 1;
+  $('lanes').innerHTML = [0, 1, 2].map(l => {
+    const front = [0, 1, 2, 3].map(x => { const c = catchable(game, l, x), on = choice.lane === l && choice.pick === x; return `<button class="c k${LINES[c.line][3]}" data-do="pick ${l} ${x}" aria-pressed="${on}" ${over() ? 'disabled' : ''}>${evolvedImg(c)}<span><b>${c.skills.filter(s => s !== NONE).map(s => SKILLS[s][0]).join('<br>')}</b><small><span>${name(c)}</span>${pips(c.training)}</small></span></button>`; }).join('');
+    const next = [0, 1, 2, 3].map(x => { const c = catchable(game, l, x, 1); return `<li class="k${LINES[c.line][3]}">${c.skills.filter(s => s !== NONE).map(s => `<button data-do="look ${s}">${SKILLS[s][0]}</button>`).join('')}</li>`; }).join('');
+    return `<section class="lane panel" aria-label="Lane ${l + 1}">${last ? '' : `<div class="behind"><h3>Behind them</h3><ul>${next}</ul></div>`}<div class="front">${front}</div></section>`;
+  }).join('');
+}
+function say() {
+  const mine = power(game.team), need = NEED[game.round]; let text, buttons = ''; $('say').className = over() ? 'over' : '';
+  if (over()) {
+    const w = won(), a = rivals.now, b = rivals.ahead;
+    text = (w === ROUNDS ? `You won all ${ROUNDS} fights, with ${mine} power at the end.` : `The run ends at fight ${game.round + 1}: it asks for ${need} and you have ${mine}.`) + ` On these lanes, always taking the best for now wins ${a}, and a computer that plans ahead wins ${b === undefined ? '… (still thinking)' : b}.`;
+    buttons = '<button class="b" data-do="again">Try these lanes again</button><button class="b" data-do="fresh">New lanes</button>';
+  } else if (choice.lane === undefined) text = `Fight ${game.round + 1} asks for ${need} and you have ${mine}, so you'll win it. Pick the creature that you want from one of the front teams.`;
+  else {
+    const c = catchable(game, choice.lane, choice.pick);
+    if (choice.leaver === undefined) { text = `${name(c)} comes with you. Pick a skill of your team to pass on: its owner leaves and makes room.${game.team.some(c => c.training) ? " The red ones can't teach yet, so they would be lost." : ''}`; buttons = '<button class="b" data-do="keep">Keep my team</button>'; }
+    else { text = `${name(game.team[choice.leaver])} leaves. Who learns ${SKILLS[choice.skill][0]}? The next fight asks for ${NEED[game.round + 1]}.`; buttons = '<button class="b" data-do="nobody">Nobody</button>'; }
+    buttons += '<button class="b" data-do="back">Back</button>';
+  }
+  $('say').innerHTML = `<p>${text}</p>${buttons}`;
+}
+function team() {
+  const step = over() || choice.lane === undefined ? 0 : choice.leaver === undefined ? 1 : 2, shown = step === 2 ? teamAfter(game, { ...choice, learner: undefined }) : game.team, lit = bestSet(shown).map(([c, s]) => c * 4 + s);
+  let html = '<span></span>' + shown.map((c, i) => `<div class="who k${LINES[c.line][3]} ${step === 2 && i === choice.leaver ? 'new' : ''}">${evolvedImg(c)}<b>${name(c)}</b><small class="${c.training ? '' : 'can'}">${c.training ? pips(c.training) : 'can teach'}</small></div>`).join('');
+  for (let slot = 0; slot < 4; slot++) html += `<span class="n">${slot + 1}</span>` + shown.map((c, i) => {
+    const s = c.skills[slot], on = lit.includes(i * 4 + slot) ? 'lit' : '';
+    if (s !== NONE) { const label = SKILLS[s][0]; if (step === 1) return c.training ? `<button class="s ${on} lose" data-do="lose ${i} ${s}" aria-label="${name(c)} leaves and ${label} is lost">${label}</button>` : `<button class="s ${on} teach" data-do="teach ${i} ${s}" aria-label="${name(c)} leaves and teaches ${label}">${label}</button>`; return `<button class="s ${on}" data-do="look ${s}">${label}</button>`; }
+    if (step === 2 && i !== choice.leaver && slot === known(c) && canLearn(c, choice.skill)) { const p = power(teamAfter(game, { ...choice, learner: i })); return `<button class="s learn" data-do="learn ${i}">${SKILLS[choice.skill][0]}<em class="${p < NEED[game.round + 1] ? 'no' : ''}">you'd have ${p}</em></button>`; }
+    return '<span class="s none"></span>';
+  }).join('');
+  $('team').innerHTML = html;
+}
+function about() {
+  const chip = s => { const v = TOGETHER[skill * SIZE + s]; return `<li class="${v < 0 ? 'no' : ''}">${SKILLS[s][0]} <b>${signed(v)}</b></li>`; }, others = SKILLS.map((_, i) => i).filter(i => i !== skill).sort((a, b) => TOGETHER[skill * SIZE + b] - TOGETHER[skill * SIZE + a]);
+  const mine = [...new Set(game.team.flatMap(c => c.skills))].filter(s => s !== NONE && s !== skill);
+  $('skill').innerHTML = `<div><h2>${SKILLS[skill][0]}: ${SKILLS[skill][2]} power</h2><p>${SKILLS[skill][1]}</p></div><div>${mine.length ? `<h3>Together with the skills in your team</h3><ul class="chips">${mine.sort((a, b) => TOGETHER[skill * SIZE + b] - TOGETHER[skill * SIZE + a]).map(chip).join('')}</ul>` : ''}<h3>Its best and worst partners</h3><ul class="chips">${[...others.slice(0, 5), ...others.slice(-4)].map(chip).join('')}</ul></div>`;
+}
+function draw() {
+  const focus = document.activeElement?.dataset?.do; road(); lanes(); say(); team(); about(); $('undo').disabled = !turns.length;
+  if (focus) document.querySelector(`[data-do="${focus}"]`)?.focus({ preventScroll: true });
+  try { localStorage.setItem('run', JSON.stringify({ seed, turns })); } catch { }
+}
+const finish = turn => { delete turn.power; turns.push(turn); replay(); };
+const fresh = () => start(1 + Math.floor(Math.random() * 1e6));
+const ACTIONS = {
+  pick(lane, pick) { const same = choice.lane === lane && choice.pick === pick; choice = same ? {} : { lane, pick }; skill = catchable(game, lane, pick).skills[0]; },
+  look(s) { skill = s; }, back() { choice = choice.leaver === undefined ? {} : { lane: choice.lane, pick: choice.pick }; }, keep() { finish({ lane: choice.lane, pick: choice.pick }); },
+  lose(leaver, s) { skill = s; finish({ lane: choice.lane, pick: choice.pick, leaver }); }, teach(leaver, s) { skill = s; choice.leaver = leaver; choice.skill = s; },
+  learn(learner) { finish({ ...choice, learner }); }, nobody() { finish({ lane: choice.lane, pick: choice.pick, leaver: choice.leaver }); }, again() { start(seed); }, fresh,
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b) return; const [what, ...n] = b.dataset.do.split(' '); ACTIONS[what](...n.map(Number)); draw(); });
+$('undo').onclick = () => { turns.pop(); replay(); draw(); }; $('again').onclick = () => start(seed); $('fresh').onclick = fresh;
+
+// how far the two computers get on the same lanes, a bit at a time so that the page stays smooth
+let thinking = 0;
+function think() {
+  const id = ++thinking, first = newGame(seed), end = s => { let n = 0; for (; ;) { if (power(s.team) < NEED[s.round]) return n; if (++n === ROUNDS) return n; s = play(s, bestNow(s)); } };
+  rivals.now = end(first);
+  const job = (function* () { const r = new Random(seed ^ 77); let s = first, n = 0; for (; ;) { if (power(s.team) < NEED[s.round]) return n; if (++n === ROUNDS) return n; s = play(s, yield* thinkAhead(s, r)); } })();
+  (function work() { if (id !== thinking) return; const t = performance.now(); let x; do x = job.next(); while (!x.done && performance.now() - t < 9); if (x.done) { rivals.ahead = x.value; if (over()) say(); } else setTimeout(work, 8); })();
+}
+const open = data => { let d = data?.turns ? data : null; if (!d) try { d = JSON.parse(localStorage.getItem('run')); } catch { } try { start(d.seed, d.turns); } catch { start(19); } };
+const hot = window.claude?.hot; hot?.snapshot?.(() => ({ seed, turns })); if (hot?.ready) hot.ready(open); else open(hot?.data);
+}
+</script>
+</body>
+</html>
