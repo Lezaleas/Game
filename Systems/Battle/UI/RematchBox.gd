@@ -9,7 +9,6 @@ const ANSWERS = ["%DecisiveSkills", "%EnemyStrength", "%Advantage", "%Progress",
 const WAITING = "Fighting it again to see what decided it..."
 const STRENGTH_DESCRIPTION = "The same battle, with enemies that have more or less of every attribute. It can be off by around %d%%."
 const ADVANTAGE_DESCRIPTION = "The same battle, fought %d times with a bit of luck, wins or loses about as fast as if one of two equal teams pushed this much harder."
-const UNCLEAR = "unclear" # instead of a value, when luck matters more than the skill
 const RANGE_DESCRIPTION = "It's worth between %s and %s."
 const VALUES_DESCRIPTION = "How much harder your team pushes thanks to each skill, from how long the battle takes without it:\n%s"
 
@@ -97,10 +96,7 @@ func _add_label(grid: GridContainer, text: String, id: int) -> Label:
 	return label
 
 func _get_value(id: int) -> String:
-	var limits := _rematch.get_skill_range(id)
-	if limits[0] > 0.0 or limits[1] < 0.0:
-		return _get_percent(_rematch.get_skill_value(id))
-	return "0%" if maxf(-limits[0], limits[1]) < Defines.REMATCH_NO_VALUE else UNCLEAR
+	return _get_percent(_rematch.get_skill_value(id))
 
 func _get_percent(value: float) -> String:
 	var percent := roundi(value * 100.0)

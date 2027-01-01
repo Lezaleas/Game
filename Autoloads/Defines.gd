@@ -39,7 +39,6 @@ const ADVANTAGE_TIME_LIMIT = 120.0 # seconds of battle time. Longer battles are 
 const REMATCH_ROUNDS = 8
 const REMATCH_ROUND_BATTLES = 10 # for each skill
 const REMATCH_SURENESS = 2.0 # how many standard errors a value can be off by. With 2, it's right about 95% of the time
-const REMATCH_NO_VALUE = 0.02 # a skill is worth nothing if we know that it's worth less than this
 # and with stronger or weaker enemies, to see how close it was
 const REMATCH_MAX_STRENGTH = 4.0 # times stronger or weaker that we try
 const REMATCH_PRECISION = 0.02 # stop looking when we know the strength this well
