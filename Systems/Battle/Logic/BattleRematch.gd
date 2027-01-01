@@ -56,12 +56,28 @@ func is_out_of_reach() -> bool:
 
 ## how many times harder than the enemies the player's team seems to push, with all its skills or without one
 func get_push(without_skill: int = BattleEvent.NONE) -> float:
-	var speeds := _speeds[without_skill].slice(0, _finished_battles)
-	return Defines.advantage_table.get_push(_setup.stage, speeds.reduce(func(sum, speed): return sum + speed, 0.0) / maxi(speeds.size(), 1))
+	return Defines.advantage_table.get_push(_setup.stage, _get_speed(without_skill))
 
 ## how much harder the team pushes thanks to the skill, where 0.2 is 20%. Negative if it does better without it
 func get_skill_value(skill_id: int) -> float:
 	return get_push() / get_push(skill_id) - 1.0
+
+## the least and the most that the skill can be worth, because some luck is left in the value. If one of them is
+## negative and the other one isn't, we don't know if the skill helps
+func get_skill_range(skill_id: int) -> Array[float]:
+	var slope := _get_slope(BattleEvent.NONE)
+	var slope_without := _get_slope(skill_id)
+	var changes: Array[float] = [] # of each battle, with the same luck with and without the skill
+	var sum := 0.0
+	for x in _finished_battles:
+		changes.append(_speeds[BattleEvent.NONE][x] * slope - _speeds[skill_id][x] * slope_without)
+		sum += changes[x]
+	var squares := 0.0
+	for change in changes:
+		squares += pow(change - sum / changes.size(), 2.0)
+	var error: float = Defines.REMATCH_SURENESS * sqrt(squares / maxi(changes.size() - 1, 1) / maxi(changes.size(), 1))
+	var value := 1.0 + get_skill_value(skill_id)
+	return [value * exp(-error) - 1.0, value * exp(error) - 1.0]
 
 ## the skills of the player, from the one that is worth the most
 func get_best_skills() -> Array[int]:
@@ -75,6 +91,17 @@ func get_best_skills() -> Array[int]:
 ## how many battles the values come from, for each skill
 func get_number_of_battles() -> int:
 	return _finished_battles
+
+func _get_speed(without_skill: int) -> float:
+	var speeds := _speeds[without_skill].slice(0, _finished_battles)
+	return speeds.reduce(func(sum, speed): return sum + speed, 0.0) / maxi(speeds.size(), 1)
+
+## how much the logarithm of the push changes when the team wins a bit faster
+func _get_slope(without_skill: int) -> float:
+	const STEP = 0.001
+	var speed := _get_speed(without_skill)
+	var table := Defines.advantage_table
+	return log(table.get_push(_setup.stage, speed + STEP) / table.get_push(_setup.stage, speed - STEP)) / (2.0 * STEP)
 
 func _answer_all() -> void:
 	_find_decisive_skills()

@@ -9,6 +9,8 @@ const ANSWERS = ["%DecisiveSkills", "%EnemyStrength", "%Advantage", "%Progress",
 const WAITING = "Fighting it again to see what decided it..."
 const STRENGTH_DESCRIPTION = "The same battle, with enemies that have more or less of every attribute. It can be off by around %d%%."
 const ADVANTAGE_DESCRIPTION = "The same battle, fought %d times with a bit of luck, wins or loses about as fast as if one of two equal teams pushed this much harder."
+const UNCLEAR = "unclear" # instead of a value, when luck matters more than the skill
+const RANGE_DESCRIPTION = "It's worth between %s and %s."
 const VALUES_DESCRIPTION = "How much harder your team pushes thanks to each skill, from how long the battle takes without it:\n%s"
 
 var _report: BattleReport
@@ -95,7 +97,13 @@ func _add_label(grid: GridContainer, text: String, id: int) -> Label:
 	return label
 
 func _get_value(id: int) -> String:
-	var percent := roundi(_rematch.get_skill_value(id) * 100.0)
+	var limits := _rematch.get_skill_range(id)
+	if limits[0] > 0.0 or limits[1] < 0.0:
+		return _get_percent(_rematch.get_skill_value(id))
+	return "0%" if maxf(-limits[0], limits[1]) < Defines.REMATCH_NO_VALUE else UNCLEAR
+
+func _get_percent(value: float) -> String:
+	var percent := roundi(value * 100.0)
 	return "%+d%%" % percent if percent != 0 else "0%"
 
 func _get_advantage(push: float) -> String:
@@ -112,8 +120,9 @@ func _describe_values() -> String:
 	return VALUES_DESCRIPTION % "\n".join(_rematch.get_best_skills().map(func(id): return "%s: %s" % [_get_name(id), _get_value(id)]))
 
 func _describe_skill(id: int) -> String:
-	return "%s\n%s without it." % [_report.describe_skill(_report.setup.get_skill_owner(id), id, _report.end),
-		_get_advantage(_rematch.get_push(id))]
+	var limits := _rematch.get_skill_range(id)
+	return "%s\n%s without it. %s" % [_report.describe_skill(_report.setup.get_skill_owner(id), id, _report.end),
+		_get_advantage(_rematch.get_push(id)), RANGE_DESCRIPTION % [_get_percent(limits[0]), _get_percent(limits[1])]]
 
 func _get_decisive_skills() -> String:
 	var skills := _rematch.decisive_skills

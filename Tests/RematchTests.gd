@@ -18,6 +18,7 @@ func run() -> void:
 	check("Battles take as long to win as the table says. If not, run Tools/AdvantageRun.tscn", _compare_table())
 	check("The same battle always gives the same answers", _answer_twice())
 	check("The answers are what happens in those battles", _check_answers())
+	check("It knows how far off each value can be", _check_ranges())
 	check("The battle that is fought again doesn't change", _compare_setups())
 	check("It says something for each question, and it fits", _show_answers())
 	check("It can stop in the middle", _stop())
@@ -131,6 +132,24 @@ func _check_answers() -> PackedStringArray:
 			pushes.append(Defines.advantage_table.get_push(TestBattles.get_setup(index).stage, sum / rematch.get_number_of_battles()))
 		if not is_equal_approx(pushes[0] / pushes[1] - 1.0, rematch.get_skill_value(best)) or pushes[1] >= pushes[0]:
 			problems.append("battle %d: the best skill is worth %.3f, not %.3f" % [index, pushes[0] / pushes[1] - 1.0, rematch.get_skill_value(best)])
+	return problems
+
+## the value has to be inside of its range, and a skill that does nothing can't be good or bad
+func _check_ranges() -> PackedStringArray:
+	var problems := PackedStringArray()
+	for index in BATTLES:
+		var rematch := _rematches[index]
+		for skill_id in rematch.get_best_skills():
+			var limits := rematch.get_skill_range(skill_id)
+			var value := rematch.get_skill_value(skill_id)
+			if limits[0] > value or limits[1] < value or (limits[0] == limits[1] and not is_zero_approx(value)):
+				problems.append("battle %d: skill %d is worth %.3f, and its range is %s" % [index, skill_id, value, limits])
+	var setup := TestBattles.get_setup(BATTLES[0])
+	setup.fighters[0].skills = [Skill.new()] as Array[Skill]
+	var useless := BattleRematch.new(setup, true)
+	useless._fight_round()
+	if useless.get_skill_range(0) != ([0.0, 0.0] as Array[float]):
+		problems.append("a skill that does nothing is worth %s" % [useless.get_skill_range(0)])
 	return problems
 
 func _compare_setups() -> PackedStringArray:

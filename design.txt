@@ -393,6 +393,10 @@ the harder one of them pushes the other, the sooner it wins:
   pushes a bit more or less. push_advantage is the advantage of the blue team. Both are only for
   this, and they are 0 in the battles of the game.
 - Every skill is tried with the same luck, so the difference is because of the skill.
+- There is a lot of luck (ADVANTAGE_LUCK) on purpose. With little, every battle goes almost the same way, and
+  a good skill can seem bad because of one unlucky clash.
+- Some luck is always left in the values. get_skill_range() says how far off a value can be, and RematchBox says
+  "unclear" when it doesn't know if the skill helps or not.
 - BattleRematch also looks for skills that decided the result, and for how much stronger or weaker the
   enemies could have been. It works on other threads, and RematchBox shows each answer when it's ready.
 

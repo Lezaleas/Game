@@ -30,12 +30,16 @@ const BATTLE_SAFETY_LIMIT = 600.0
 # the ones that are measured, where 0.1 is 10%. Smaller ones take too many battles to tell them from a tie, and with
 # bigger ones the battle doesn't get any shorter
 const ADVANTAGE_STEPS = [0.1, 0.2, 0.4, 0.8, 1.6, 3.2]
-const ADVANTAGE_LUCK = 0.1 # each attack pushes up to 10% more or less, so no two battles are the same
+# each attack pushes up to 50% more or less. With little luck all the battles go almost the same way, and a skill that
+# was unlucky in that one seems bad. Make the AdvantageTable again after changing it
+const ADVANTAGE_LUCK = 0.5
 const ADVANTAGE_TIME_LIMIT = 120.0 # seconds of battle time. Longer battles are ties
 # when a battle is over, it's fought again many times without each skill, to see how much each one is worth. The
 # player sees the values after each round. More battles are more exact, but the player waits longer
-const REMATCH_ROUNDS = 4
+const REMATCH_ROUNDS = 8
 const REMATCH_ROUND_BATTLES = 10 # for each skill
+const REMATCH_SURENESS = 2.0 # how many standard errors a value can be off by. With 2, it's right about 95% of the time
+const REMATCH_NO_VALUE = 0.02 # a skill is worth nothing if we know that it's worth less than this
 # and with stronger or weaker enemies, to see how close it was
 const REMATCH_MAX_STRENGTH = 4.0 # times stronger or weaker that we try
 const REMATCH_PRECISION = 0.02 # stop looking when we know the strength this well
