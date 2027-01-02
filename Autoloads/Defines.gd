@@ -38,10 +38,15 @@ const ADVANTAGE_STEPS = [0.1, 0.2, 0.4, 0.8, 1.6, 3.2]
 # was unlucky in that one seems bad. Make the AdvantageTable again after changing it
 const ADVANTAGE_LUCK = 0.5
 const ADVANTAGE_TIME_LIMIT = 120.0 # seconds of battle time. Longer battles are ties
-# when a battle is over, it's fought again many times without each skill, to see how much each one is worth. The
-# player sees the values after each round. More battles are more exact, but the player waits longer
-const REMATCH_ROUNDS = 8
+# each battle is fought again many times without each skill, to see how much each one is worth. The player sees the
+# values after each round. More battles are more exact, but the player waits longer
 const REMATCH_ROUND_BATTLES = 10 # for each skill
+# a skill gets battles until its value is good enough. Most of them only need a few
+const REMATCH_BATTLES = {least = 30, most = 300}
+const REMATCH_VALUE_ERROR = 0.05 # a good enough value has a standard error under this
+# and it's this many standard errors away from being worth nothing. Few skills do harm, so when one seems to, it's
+# probably bad luck and it has to be surer
+const REMATCH_MARGIN = {good = 1.5, bad = 3.0}
 const REMATCH_SURENESS = 2.0 # how many standard errors a value can be off by. With 2, it's right about 95% of the time
 # and with stronger or weaker enemies, to see how close it was
 const REMATCH_MAX_STRENGTH = 4.0 # times stronger or weaker that we try

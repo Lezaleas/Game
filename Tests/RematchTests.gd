@@ -4,7 +4,8 @@ extends TestScene
 ## know how big an advantage is (AdvantageTable):
 ##   godot --headless --path . res://Tests/RematchTests.tscn
 
-const BATTLES = [41, 28] # the player wins the first one and loses the second one
+const BATTLES = [299, 202] # the player wins the first one and loses the second one. Some skills decide both
+const SKILLS = 2 # for each creature of the player, like in the last rounds of a run. With all of them it takes longer
 const FAR = 1.5 # times stronger or weaker than the limit, where it's clear who wins
 # to see if the table is too old, some battles like the ones that made it
 const TABLE_ADVANTAGE = 0.8
@@ -18,10 +19,10 @@ var _rematches: Dictionary[int, BattleRematch] = {} # of each report
 func run() -> void:
 	check("The table gives back the advantages that it was made with", _read_table())
 	check("Battles take as long to win as the table says. If not, run Tools/AdvantageRun.tscn", _compare_table())
-	check("The same battle always gives the same answers", _answer_twice())
-	await get_tree().process_frame # it tells them in the next one
+	check("The same battle always gives the same answers", await _answer_twice())
 	check("The answers are what happens in those battles", _check_answers())
 	check("It knows how far off each value can be", _check_ranges())
+	check("A skill gets battles until its value is good enough", await _count_battles())
 	check("The battle that is fought again doesn't change", _compare_setups())
 	check("It says something for each question, and it fits", _show_answers())
 	check("It can stop in the middle", _stop())
@@ -70,21 +71,27 @@ func _compare_table() -> PackedStringArray:
 	return problems
 
 func _answer_twice() -> PackedStringArray:
-	var problems := PackedStringArray()
-	var second: Dictionary[int, BattleRematch] = {}
 	for index in BATTLES: # all at the same time
 		_reports[index] = _start(index)
 		_rematches[index] = _reports[index].rematch
-		second[index] = _start(index).rematch
-	for index in BATTLES:
-		_rematches[index].wait()
-		second[index].wait()
-		if _describe(_rematches[index]) != _describe(second[index]):
-			problems.append("battle %d: %s\n               and then %s" % [index, _describe(_rematches[index]), _describe(second[index])])
-	return problems
+	var first := _rematches[BATTLES[1]]
+	var second := _start(BATTLES[1]).rematch
+	for rematch in _rematches.values() + [second]:
+		rematch.wait()
+	await get_tree().process_frame # it tells them in the next one
+	if _describe(first) != _describe(second):
+		return ["%s\n               and then %s" % [_describe(first), _describe(second)]]
+	return []
+
+## a test battle, without some of its skills
+func _get_setup(index: int) -> BattleSetup:
+	var setup := TestBattles.get_setup(index)
+	for id in Defines.TEAM_SIZE:
+		setup.fighters[id].skills.resize(mini(SKILLS, setup.fighters[id].skills.size()))
+	return setup
 
 func _start(index: int) -> BattleReport:
-	var battle := Battle.new(TestBattles.get_setup(index))
+	var battle := Battle.new(_get_setup(index))
 	battle.simulator.simulate(Defines.BATTLE_SAFETY_LIMIT)
 	var report := BattleReport.new(battle)
 	report.rematch.start()
@@ -92,7 +99,7 @@ func _start(index: int) -> BattleReport:
 
 func _describe(rematch: BattleRematch) -> String:
 	return "%s %s %s %s" % [rematch.decisive_skills, rematch.enemy_strength, rematch.get_push(),
-		rematch.get_best_skills().map(func(id): return [id, rematch.get_skill_value(id)])]
+		rematch.get_best_skills().map(func(id): return [id, rematch.get_skill_value(id), rematch.get_number_of_battles(id)])]
 
 func _fight(setup: BattleSetup) -> bool:
 	return Battle.new(setup).simulator.simulate(Defines.BATTLE_SAFETY_LIMIT)
@@ -101,11 +108,11 @@ func _check_answers() -> PackedStringArray:
 	var problems := PackedStringArray()
 	for index in BATTLES:
 		var rematch := _rematches[index]
-		var won := _fight(TestBattles.get_setup(index))
+		var won := _fight(_get_setup(index))
 		var decisive: Array[int] = []
 		for id in Defines.TEAM_SIZE:
-			for place in TestBattles.get_setup(index).fighters[id].skills.size():
-				var setup := TestBattles.get_setup(index)
+			for place in _get_setup(index).fighters[id].skills.size():
+				var setup := _get_setup(index)
 				if setup.fighters[id].skills[place].show_to_player:
 					var skill_id := setup.get_skill_id(id, place)
 					setup.fighters[id].skills.remove_at(place)
@@ -115,7 +122,7 @@ func _check_answers() -> PackedStringArray:
 			problems.append("battle %d: the skills %s decide it, not %s" % [index, decisive, rematch.decisive_skills])
 
 		for times in [1.0 / FAR, FAR]:
-			var setup := TestBattles.get_setup(index)
+			var setup := _get_setup(index)
 			for id in range(Defines.TEAM_SIZE, setup.fighters.size()):
 				for x in setup.fighters[id].attributes_base.size():
 					setup.fighters[id].attributes_base[x] *= rematch.enemy_strength * times
@@ -124,23 +131,24 @@ func _check_answers() -> PackedStringArray:
 
 		# the best skill has to be worth what it changes in the battles with it and without it
 		var best := rematch.get_best_skills()[0]
+		var battles := rematch.get_number_of_battles(best)
 		var pushes: Array[float] = []
 		for without_best in [false, true]:
 			var sum := 0.0
-			for x in rematch.get_number_of_battles():
-				var setup := TestBattles.get_setup(index)
+			for x in battles:
+				var setup := _get_setup(index)
 				var owner_id := setup.get_skill_owner(best)
 				if without_best:
 					setup.fighters[owner_id].skills.erase(setup.get_skill(best))
 				setup.rng_seed = hash([setup.rng_seed, x])
 				setup.push_luck = Defines.ADVANTAGE_LUCK
 				sum += AdvantageTable.measure(setup)
-			pushes.append(Defines.advantage_table.get_push(TestBattles.get_setup(index).stage, sum / rematch.get_number_of_battles()))
+			pushes.append(Defines.advantage_table.get_push(_get_setup(index).stage, sum / battles))
 		if not is_equal_approx(pushes[0] / pushes[1] - 1.0, rematch.get_skill_value(best)) or pushes[1] >= pushes[0]:
 			problems.append("battle %d: the best skill is worth %.3f, not %.3f" % [index, pushes[0] / pushes[1] - 1.0, rematch.get_skill_value(best)])
 	return problems
 
-## the value has to be inside of its range, and a skill that does nothing can't be good or bad
+## the value has to be inside of its range
 func _check_ranges() -> PackedStringArray:
 	var problems := PackedStringArray()
 	for index in BATTLES:
@@ -150,19 +158,45 @@ func _check_ranges() -> PackedStringArray:
 			var value := rematch.get_skill_value(skill_id)
 			if limits[0] > value or limits[1] < value or (limits[0] == limits[1] and not is_zero_approx(value)):
 				problems.append("battle %d: skill %d is worth %.3f, and its range is %s" % [index, skill_id, value, limits])
-	var setup := TestBattles.get_setup(BATTLES[0])
-	setup.fighters[0].skills = [Skill.new()] as Array[Skill]
-	var useless := BattleRematch.new(setup, true)
-	useless._fight_round()
-	if useless.get_skill_range(0) != ([0.0, 0.0] as Array[float]):
-		problems.append("a skill that does nothing is worth %s" % [useless.get_skill_range(0)])
+	return problems
+
+func _count_battles() -> PackedStringArray:
+	var problems := PackedStringArray()
+	var limits := Defines.REMATCH_BATTLES
+	for index in BATTLES:
+		var rematch := _rematches[index]
+		if not rematch.get_unsure_skills().is_empty():
+			problems.append("battle %d: it isn't sure of %s" % [index, rematch.get_unsure_skills()])
+		var most := 0
+		for skill_id in rematch.get_best_skills():
+			var battles := rematch.get_number_of_battles(skill_id)
+			most = maxi(most, battles)
+			if battles > limits.least and rematch._is_sure(skill_id, battles - Defines.REMATCH_ROUND_BATTLES):
+				problems.append("battle %d: skill %d didn't need %d battles" % [index, skill_id, battles])
+		if most != rematch.get_number_of_battles():
+			problems.append("battle %d: %d battles with all the skills, and %d without one" % [index, rematch.get_number_of_battles(), most])
+
+	# a skill that does nothing can't be good or bad, and a team without skills also has an advantage
+	for skills in [[Skill.new()], []]:
+		var setup := _get_setup(BATTLES[0])
+		for id in Defines.TEAM_SIZE:
+			setup.fighters[id].skills = Array(skills if id == 0 else [], TYPE_OBJECT, "Resource", Skill)
+		var rematch := BattleRematch.new(setup, true)
+		rematch.start()
+		rematch.wait()
+		await get_tree().process_frame
+		if rematch.get_number_of_battles() != limits.least or not rematch.is_known(BattleRematch.Question.SKILL_VALUES):
+			problems.append("with %d skills that do nothing, it fights %d battles" % [skills.size(), rematch.get_number_of_battles()])
+		for skill_id in rematch.get_best_skills():
+			if rematch.get_skill_range(skill_id) != ([0.0, 0.0] as Array[float]):
+				problems.append("a skill that does nothing is worth %s" % [rematch.get_skill_range(skill_id)])
 	return problems
 
 func _compare_setups() -> PackedStringArray:
 	var problems := PackedStringArray()
 	for index in BATTLES:
 		var used := Battle.new(_rematches[index]._setup)
-		var clean := Battle.new(TestBattles.get_setup(index))
+		var clean := Battle.new(_get_setup(index))
 		used.simulator.simulate()
 		clean.simulator.simulate()
 		if str(BattleMoment.from_state(used.state).to_array()) != str(BattleMoment.from_state(clean.state).to_array()):
@@ -197,7 +231,7 @@ func _stop() -> PackedStringArray:
 	for index in BATTLES:
 		var rematch := _start(index).rematch
 		rematch.stop()
-		if rematch.get_number_of_battles() == _rematches[index].get_number_of_battles():
+		if rematch._fought[BattleEvent.NONE] == _rematches[index].get_number_of_battles():
 			problems.append("battle %d: it went on until the end" % index)
 	return problems
 
@@ -236,14 +270,14 @@ func _keep_answers() -> PackedStringArray:
 	return problems
 
 func _open(index: int) -> BattleInstance:
-	var instance := BattleInstance.create(TestBattles.get_setup(index))
+	var instance := BattleInstance.create(_get_setup(index))
 	add_child(instance)
 	return instance
 
 func _compare_lists() -> PackedStringArray:
 	var problems := PackedStringArray()
 	for index in BATTLES:
-		var setup := TestBattles.get_setup(index)
+		var setup := _get_setup(index)
 		var copied := BattleRematch.new(setup, true)._setup
 		if is_same(setup.fighters, copied.fighters):
 			problems.append("battle %d: it has the same fighters" % index)

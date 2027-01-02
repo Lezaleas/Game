@@ -394,9 +394,9 @@ the harder one of them pushes the other, the sooner it wins:
 - Data/AdvantageTable.tres has how many seconds it takes to win with each advantage (ADVANTAGE_STEPS)
   in each stage. An advantage of 10% is one team that pushes 10% harder than an identical one.
   Tools/AdvantageRun.tscn makes the table, with thousands of battles between identical teams.
-- BattleRematch fights a battle again many times with different luck (REMATCH_ROUNDS), and looks for
-  its average time in the table. Then it does the same without each skill of the player. What the
-  advantage changes is what that skill is worth.
+- BattleRematch fights a battle again many times with different luck, and looks for its average time in
+  the table. Then it does the same without each skill of the player. What the advantage changes is
+  what that skill is worth.
 - The same setup always gives the same battle, so the luck is BattleSetup.push_luck: each attack
   pushes a bit more or less. push_advantage is the advantage of the blue team. Both are only for
   this, and they are 0 in the battles of the game.
@@ -405,6 +405,10 @@ the harder one of them pushes the other, the sooner it wins:
   a good skill can seem bad because of one unlucky clash.
 - Some luck is always left in the values. get_skill_range() says how far off a value can be, and RematchBox shows
   it when the mouse is over a skill.
+- Each skill gets battles in rounds, between the two numbers of REMATCH_BATTLES, until its value isn't far off
+  (REMATCH_VALUE_ERROR) and it's clear that it helps or does harm (REMATCH_MARGIN). Few skills do harm, so a
+  negative value has to be clearer than a positive one. Most of the time goes to the skills that are worth little,
+  which are the ones that can look bad because of the luck.
 - BattleRematch also looks for skills that decided the result, and for how much stronger or weaker the
   enemies could have been.
 - It works on other threads. BattleInstance starts it when the battle appears on screen, so most of it is

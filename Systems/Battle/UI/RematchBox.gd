@@ -9,6 +9,7 @@ const ANSWERS = ["%DecisiveSkills", "%EnemyStrength", "%Advantage", "%Progress",
 const WAITING = "Fighting it again to see what decided it..."
 const STRENGTH_DESCRIPTION = "The same battle, with enemies that have more or less of every attribute. It can be off by around %d%%."
 const ADVANTAGE_DESCRIPTION = "The same battle, fought %d times with a bit of luck, wins or loses about as fast as if one of two equal teams pushed this much harder."
+const PROGRESS_DESCRIPTION = "The same battle is fought from %d to %d times without each skill. The ones that clearly help need fewer battles than the rest."
 const RANGE_DESCRIPTION = "It's worth between %s and %s."
 const VALUES_DESCRIPTION = "How much harder your team pushes thanks to each skill, from how long the battle takes without it:\n%s"
 
@@ -27,8 +28,8 @@ func start(report: BattleReport, info: InfoBox) -> void:
 	_rematch.answered.connect(_show_answers.unbind(1))
 	_describe(%DecisiveSkills, BattleRematch.Question.DECISIVE_SKILLS, _describe_decisive_skills)
 	_describe(%EnemyStrength, BattleRematch.Question.ENEMY_STRENGTH, _describe_strength)
-	for label in [%Advantage, %Progress]:
-		_describe(label, BattleRematch.Question.SKILL_VALUES, _describe_advantage)
+	_describe(%Advantage, BattleRematch.Question.SKILL_VALUES, _describe_advantage)
+	_describe(%Progress, BattleRematch.Question.SKILL_VALUES, _describe_progress)
 	for label in [%BestTitle, %WorstTitle]:
 		_describe(label, BattleRematch.Question.SKILL_VALUES, _describe_values)
 	_show_answers()
@@ -45,7 +46,7 @@ func _show_answers() -> void:
 	%EnemyStrength.text = _get_answer(BattleRematch.Question.ENEMY_STRENGTH, _get_enemy_strength)
 	%Advantage.text = _get_answer(BattleRematch.Question.SKILL_VALUES, func(): return _get_advantage(_rematch.get_push()))
 	if _rematch.is_known(BattleRematch.Question.SKILL_VALUES):
-		%Progress.text = "%d of %d battles" % [_rematch.get_number_of_battles(), Defines.REMATCH_ROUNDS * Defines.REMATCH_ROUND_BATTLES]
+		%Progress.text = _get_progress()
 		_show_skills()
 
 ## the first one that isn't known says that it's coming
@@ -102,6 +103,14 @@ func _get_advantage(push: float) -> String:
 
 func _describe_advantage() -> String:
 	return ADVANTAGE_DESCRIPTION % _rematch.get_number_of_battles()
+
+## how many values can still change
+func _get_progress() -> String:
+	var skills := _rematch.get_unsure_skills().size()
+	return "Still checking %d skill%s" % [skills, "" if skills == 1 else "s"] if skills > 0 else "All skills checked"
+
+func _describe_progress() -> String:
+	return PROGRESS_DESCRIPTION % [Defines.REMATCH_BATTLES.least, Defines.REMATCH_BATTLES.most]
 
 func _describe_values() -> String:
 	return VALUES_DESCRIPTION % "\n".join(_rematch.get_best_skills().map(func(id): return "%s: %s" % [_get_name(id), _get_value(id)]))
