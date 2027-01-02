@@ -12,6 +12,11 @@ var regular: float = 0.0
 ## Given by enemy casts. Never decays
 var undecayable: float = 0.0
 
+# of the whole battle, for the tools
+var earned: float = 0.0 # by the generator
+var turns_active: int = 0
+var casts: int = 0
+
 func _init(_parent: FighterState) -> void:
 	parent = _parent
 
@@ -24,6 +29,7 @@ func is_full() -> bool:
 ## called by generators. Does nothing unless it's the fighter's turn in the relay
 func generate(amount: float) -> void:
 	if amount > 0.0 and parent.parent.relay.get_active() == parent:
+		earned += amount
 		gain(amount)
 
 func gain(amount: float) -> void:
@@ -38,6 +44,7 @@ func decay(amount: float) -> void:
 ## empties the bar and returns the mana that was left above the cost
 func spend() -> float:
 	var overfill := maxf(0.0, total() - Defines.MANA_ULTIMATE_COST)
+	casts += 1
 	_set_regular(0.0)
 	_set_undecayable(0.0)
 	return overfill

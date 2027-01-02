@@ -4,5 +4,6 @@
 
 [resource]
 script = ExtResource("1_6x7uh")
+duration = 3.0
 skill_name = "Second Wind"
-description = "Recover all stamina and teleport forward to the closest enemy"
+description = "Recover all stamina and teleport forward to the closest enemy. For {duration} seconds, winning a clash does not cost you stamina"

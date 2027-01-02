@@ -6,4 +6,4 @@
 script = ExtResource("1_choru")
 skill_name = "Chorus"
 description = "Gain mana every time an ally casts an attack"
-power = 12.0
+power = 7.2

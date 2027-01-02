@@ -8,4 +8,4 @@ stat = 1
 duration = 6.0
 skill_name = "Arcane Surge"
 description = "Your whole team deals more magic damage for a while. Scales with your spirit"
-power = 0.02
+power = 0.05

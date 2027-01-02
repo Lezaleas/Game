@@ -71,6 +71,7 @@ const MANA_ULTIMATE_COST = 100.0 # mana needed to cast an ultimate
 const MANA_DECAY = [5.0, 10.0, 15.0, 20.0] # mana the active fighter loses per second, by level stage
 const MANA_GIVEN_TO_ENEMY = 30.0 # undecayable mana the enemy gets on each ultimate
 const MANA_TIME_LIMIT = 30.0 # seconds a fighter has to cast before losing the turn
+const ULTIMATE_BASELINE = 3.8 # each ultimate should help as much as an attack to every enemy this strong. See BaselineUltimate
 const MANA_CLEAN_PAIR_CHANCE = 5.0 # percent chance of a generator and ultimate that use the same attribute
 const VANGUARD_JUMP = 10.0 # how far ahead of the team's front fighter Vanguard lands
 const VANGUARD_MAX_REDUCTION = 0.8 # Vanguard can't reduce damage by more than this

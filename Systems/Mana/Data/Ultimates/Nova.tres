@@ -8,4 +8,4 @@ stat = 1
 cast_time = 1.0
 skill_name = "Nova"
 description = "Deal damage to every enemy"
-power = 1.0
+power = 4.2

@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_h8pbf")
-duration = 6.0
+duration = 8.0
 skill_name = "War Cry"
 description = "Your whole team gains power in clashes for a while. Scales with your power"
-power = 0.5
+power = 1.0

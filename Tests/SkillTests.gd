@@ -19,10 +19,11 @@ func run() -> void:
 	check("Grit earns more with less stamina", _try_desperation())
 	check("Challenger and Predator look at the stamina of the loser", _try_clash_generators())
 	check("Manhunt changes who the team attacks, until the enemy is out of the screen", _try_manhunt())
-	check("Mirror Shield attacks back with the same strength, and two of them stop", _try_mirror())
-	check("Rally puts the whole team with its leader", _try_rally())
+	check("Mirror Shield attacks back with its share of the strength, and two of them stop", _try_mirror())
+	check("Rally puts the whole team with its leader and gives it stamina", _try_rally())
+	check("Second Wind gives back the stamina of the clashes that it wins, for a while", _try_second_wind())
 	check("Slingshot makes the attack after overtaking stronger", _try_slingshot())
-	check("Tag Team moves the winner back and the wisest ally forward", _try_tag_team())
+	check("Tag Team moves the winner back and the wisest ally forward, and gives them stamina", _try_tag_team())
 	check("Miasma stops the enemies from recovering stamina, for a while", _try_miasma())
 	check("Hexstrike answers to debuffs, and only to them", _try_hexstrike())
 	check("The skills that attack do it when they have to, each one with its own strength", _try_attacks())
@@ -215,10 +216,11 @@ func _try_mirror() -> PackedStringArray:
 	_cast_ultimate() # the leader is the last one
 	_red[1].attributes[Defines.ATTRIBUTE.Wis].set_base(20).update()
 	_blue[3].attributes[Defines.ATTRIBUTE.Wis].set_base(40).update()
-	_compare(problems, "what the attacker gets", _damage_of(_red, _attack.bind(_red[1], _blue[3], 2.0)), [0, 100, 0, 0])
+	var back := 100.0 * _blue[0].mana.ultimate.power
+	_compare(problems, "what the attacker gets", _damage_of(_red, _attack.bind(_red[1], _blue[3], 2.0)), [0, back, 0, 0])
 	_compare(problems, "attacking another one", _damage_of(_red, _attack.bind(_red[1], _blue[2])), [0, 0, 0, 0])
 	_cast_ultimate(_red[0]) # which mirrors the last one
-	_compare(problems, "two mirrors", _damage_of(_red, _attack.bind(_red[3], _blue[3])), [0, 0, 0, 100])
+	_compare(problems, "two mirrors", _damage_of(_red, _attack.bind(_red[3], _blue[3])), [0, 0, 0, back])
 	for turn in Defines.buffs.load_entry("Mirror").duration_turns:
 		_blue[3].buffs.tick_all()
 	_compare(problems, "when it ends", _damage_of(_red, _attack.bind(_red[1], _blue[3])), [0, 0, 0, 0])
@@ -228,8 +230,32 @@ func _try_rally() -> PackedStringArray:
 	var problems := PackedStringArray()
 	_start("Slipstream", "Rally")
 	_blue[1].move_to(900)
+	for fighter in _battle.state.fighters:
+		fighter.gain_stamina(-80)
+	_blue[1].gain_stamina(70) # it can't have more than all of it
 	_cast_ultimate()
 	_compare(problems, "positions", _blue.map(func(fighter): return fighter.position_x), [900, 900, 900, 900])
+	var better: float = 20 + _blue[0].mana.ultimate.stamina
+	_compare(problems, "stamina", _battle.state.fighters.map(func(fighter): return fighter.stamina), [better, 100, better, better, 20, 20, 20, 20])
+	return problems
+
+func _try_second_wind() -> PackedStringArray:
+	var problems := PackedStringArray()
+	_start("Slipstream", "SecondWind")
+	# what its stamina changes. The clash itself takes it before
+	var win := func(winner: FighterState):
+		var before := winner.stamina
+		winner.gain_stamina(-Defines.STAMINA_LOSS_VICTORY)
+		_clash(winner, _red[0])
+		return winner.stamina - before
+	_compare(problems, "before casting it", win.call(_blue[0]), -Defines.STAMINA_LOSS_VICTORY)
+	_cast_ultimate()
+	_compare(problems, "stamina", _blue[0].stamina, Defines.MAX_STAMINA)
+	_compare(problems, "position", _blue[0].position_x, _red[3].position_x - Defines.CLASH_ENGAGE_RANGE)
+	_compare(problems, "after winning", win.call(_blue[0]), 0)
+	_compare(problems, "when an ally wins", win.call(_blue[1]), -Defines.STAMINA_LOSS_VICTORY)
+	_start_turns(_blue[0].mana.ultimate.duration)
+	_compare(problems, "when it ends", win.call(_blue[0]), -Defines.STAMINA_LOSS_VICTORY)
 	return problems
 
 func _try_slingshot() -> PackedStringArray:
@@ -262,9 +288,13 @@ func _try_tag_team() -> PackedStringArray:
 		var before := _blue.map(func(fighter): return fighter.position_x)
 		_battle.resolve(CmdClashLink.new(_blue[0], links, _red[0], 1.0))
 		return range(4).map(func(x): return _blue[x].position_x - before[x])
+	for fighter in _blue:
+		fighter.gain_stamina(-60)
 	_compare(problems, "before casting it", win.call(), [0, 0, 0, 0])
 	_cast_ultimate()
 	_compare(problems, "after winning", win.call(), [-ultimate.push_back, 0, ultimate.power, 0])
+	var better := 40 + ultimate.stamina
+	_compare(problems, "stamina", _blue.map(func(fighter): return fighter.stamina), [better, 40, better, 40])
 	_blue[2].move_to(_red[3].position_x - Defines.CLASH_ENGAGE_RANGE - 10)
 	_compare(problems, "next to the enemies", win.call(), [-ultimate.push_back, 0, 10, 0])
 	return problems

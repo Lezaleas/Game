@@ -63,6 +63,7 @@ func _process_team(team: TeamState) -> FighterState:
 		return fighter
 	fighter.mana.decay(_decay_per_turn)
 	relay.turns_active += 1
+	fighter.mana.turns_active += 1
 	if relay.turns_active >= _turn_limit:
 		relay.advance(true)
 	return null

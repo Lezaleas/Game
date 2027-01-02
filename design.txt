@@ -422,6 +422,17 @@ compared with is BaselineSkill: every attack of its fighter pushes SKILL_BASELIN
 the creatures: a skill can be worth more on a creature that fits it, and less on another. To give numbers to
 a new skill, use BalanceRun (see BALANCE RUNS) until its worth is about 1.
 
+An ultimate should do as much as clashes and magic do between two casts of its team. The one they are compared
+with is BaselineUltimate: it attacks every enemy, ULTIMATE_BASELINE times as hard as a normal attack. If every
+fighter had it, half of the damage of a battle would come from ultimates. The ones that don't attack are worth as
+much if they help to win as often.
+
+A generator should fill the mana bar in about 4 seconds in the last stage, if the fighter has two skills that
+help it. ManaRun measures that.
+
+Everything depends on everything else: stronger ultimates make the skills that only help in clashes worth less.
+After changing one of these three, measure the other two again.
+
 
 --------------------------------------------------------------------------------
 TESTS
@@ -476,13 +487,17 @@ one before if both had the same options: run it, change the balance, and run it 
 All the options are at the start of BalanceRun.gd.
 
 The worth of a skill is how much it helps to win next to BaselineSkill, so it should be about 1. Some
-fighters have it, or a skill that does nothing, instead of one of theirs. It needs many more battles:
+fighters have it, or a skill that does nothing, instead of one of theirs. It's the same for ultimates, next to
+BaselineUltimate. It needs many more battles:
 
   godot --headless --path . res://Tools/BalanceRun.tscn -- battles=25000 levels=0
 
+Tools/ManaRun.tscn says how many seconds each generator takes to cast in the last stage, with random skills
+and with two that help it, and which skills those are. It takes a minute.
+
 Tools/ProgressionRun.tscn plays whole runs with an average player, and says how many battles each
-round wins. Run it after changing the Rounds registry, the creatures, the skills or what a run starts
-with.
+round wins. Run it after changing the Rounds registry, the creatures, the skills, the mana or what a run
+starts with.
 
 Tools/AdvantageRun.tscn makes the AdvantageTable (see WHAT A SKILL IS WORTH) in some minutes.
 All of them extend SharedRun, which splits the work between several copies of the game to go faster.
@@ -574,6 +589,7 @@ MANA (Systems/Mana/)
   It never picks a generator that is exclusive with a skill of the creature
   (GeneratorSkill.exclusive_skills, a column of the Generators registry).
   Relay rules and their numbers live in Defines. Decay depends on LevelData.stage.
+  WHAT A SKILL IS WORTH says how strong generators and ultimates should be.
 
 BUFFS (Systems/Buffs/)
   The data of each one is a Buff, listed in the Buffs registry: how long it lasts, its text, and

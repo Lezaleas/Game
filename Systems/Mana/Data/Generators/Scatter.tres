@@ -7,4 +7,4 @@ script = ExtResource("1_scatt")
 stat = 1
 skill_name = "Scatter"
 description = "Gain mana every time you hit a different target than the last time"
-power = 40.0
+power = 18.5

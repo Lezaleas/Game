@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_chall")
-regen = 12.0
+regen = 30.0
 skill_name = "Challenger"
 description = "Gain a bit of mana over time, and a lot every time you win a clash against an enemy with full stamina"
-power = 80.0
+power = 70.0

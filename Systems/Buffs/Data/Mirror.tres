@@ -9,4 +9,4 @@ display_name = "Mirror"
 description = "Attacks back everyone who damages it"
 ring = Color(0.45, 0.85, 1, 0.9)
 is_debuff = false
-duration_turns = 30
+duration_turns = 50

@@ -6,4 +6,4 @@
 script = ExtResource("1_renow")
 skill_name = "Renown"
 description = "Gain mana over time. The bigger your share of the clashes that your team has won, the more mana"
-power = 65.0
+power = 160.0

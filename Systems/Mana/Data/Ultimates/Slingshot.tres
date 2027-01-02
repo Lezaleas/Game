@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_sling")
 stat = 3
-duration = 8.0
+duration = 10.0
 skill_name = "Slingshot"
 description = "For a while, every time you get ahead of an ally your next attack deals more damage. Scales with your agility"
-power = 0.07
+power = 0.28

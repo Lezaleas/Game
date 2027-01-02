@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_rally")
+stamina = 45.0
 stat = 3
 skill_name = "Rally"
-description = "Your whole team teleports to the position of its leader"
+description = "Your whole team teleports to the position of its leader and recovers {stamina} stamina"

@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="AdvantageTable" format=3 uid="uid://c2rhvixm38lqi"]
+[gd_resource type="Resource" script_class="AdvantageTable" format=3]
 
-[ext_resource type="Script" uid="uid://btnwfb5rq6nh5" path="res://Systems/Battle/Logic/AdvantageTable.gd" id="1"]
+[ext_resource type="Script" path="res://Systems/Battle/Logic/AdvantageTable.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
 advantages = Array[float]([0.1, 0.2, 0.4, 0.8, 1.6, 3.2])
-seconds = Array[PackedFloat64Array]([PackedFloat64Array(77.04, 43.33, 27.12, 18.16, 13.28, 10.73), PackedFloat64Array(40.82, 24.02, 14.79, 9.97, 7.18, 5.78), PackedFloat64Array(40.65, 23.93, 14.98, 10.01, 7.23, 5.8), PackedFloat64Array(41.23, 24.19, 15.11, 10.02, 7.29, 5.82)])
+seconds = Array[PackedFloat64Array]([PackedFloat64Array(87.42, 48.46, 26.47, 19.08, 13.31, 10.6), PackedFloat64Array(44.68, 25.54, 16.54, 10.21, 7.49, 5.79), PackedFloat64Array(48.61, 26.31, 14.99, 10.41, 7.1, 5.63), PackedFloat64Array(41.9, 26.32, 15.67, 10.2, 7.55, 5.49)])

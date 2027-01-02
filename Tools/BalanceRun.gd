@@ -6,8 +6,9 @@ extends SharedRun
 ## It fights two kinds of battles:
 ## - Random teams against each other: creatures of the same stage, with random skills, generators and
 ##   ultimates. Each thing should win about 50%. If a skill wins 60%, it's better than the others.
-##   The worth of a skill is how much it helps next to the BaselineSkill, so it should be about 1. It takes
-##   many battles to know it: with 25000 it can be off by 0.2, and they take about 5 minutes.
+##   The worth of a skill is how much it helps next to the BaselineSkill, and the one of an ultimate next to the
+##   BaselineUltimate, so it should be about 1. It takes many battles to know it: with 25000 it can be off by 0.2,
+##   and they take about 5 minutes.
 ## - Every level, against random teams of its stage with their own skills.
 ##
 ## The results are also saved in RESULTS_TEXT. Each run says how much it changed since the last one, so
@@ -27,6 +28,8 @@ const COMPARED = 0.4 # how many fighters have one of the skills that the others 
 var _run: RunState # only with team=run
 var _compared_with := [BaselineSkill.create(BaselineSkill.NOTHING, 0.0),
 	BaselineSkill.create(BaselineSkill.BASELINE, Defines.SKILL_BASELINE)]
+var _compared_ultimates := [BaselineUltimate.create(BaselineSkill.NOTHING, 0.0),
+	BaselineUltimate.create(BaselineSkill.BASELINE, Defines.ULTIMATE_BASELINE)]
 
 func _get_default_options() -> Dictionary:
 	return {"battles": 5000, "levels": 200, "skills": 2, "team": "random"}
@@ -79,10 +82,14 @@ func _get_random_setup(rng: RandomNumberGenerator) -> BattleSetup:
 		func(stage): return not Utils.get_entries(Defines.enemies_by_level[stage]).is_empty())
 	setup.stage = stages[rng.randi_range(0, stages.size() - 1)]
 	setup.rng_seed = rng.randi()
+	# the two that the others are compared with are as common as any other, or the battles wouldn't be like the real ones
+	var compared_chance := 2.0 / (Utils.get_entries(Defines.ultimates).size() + 2)
 	for x in Defines.TEAM_SIZE * Defines.NUMBER_OF_TEAMS:
 		var fighter := get_random_fighter(setup.stage, options.skills, rng)
 		if fighter.skills and rng.randf() < COMPARED:
 			fighter.skills[0] = _compared_with[rng.randi_range(0, 1)]
+		if rng.randf() < compared_chance:
+			fighter.ultimate = _compared_ultimates[rng.randi_range(0, 1)]
 		setup.fighters.append(fighter)
 	return setup
 

@@ -7,4 +7,4 @@ script = ExtResource("1_2akaj")
 stat = 1
 skill_name = "Channeling"
 description = "Gain mana every time you cast an attack"
-power = 27.0
+power = 15.5

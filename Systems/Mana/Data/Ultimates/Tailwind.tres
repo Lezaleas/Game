@@ -8,4 +8,4 @@ stat = 3
 duration = 6.0
 skill_name = "Tailwind"
 description = "Your whole team walks faster for a while. Scales with your agility"
-power = 0.03
+power = 0.037

@@ -6,4 +6,4 @@
 script = ExtResource("1")
 stage = 3
 creature_stage = 1
-strength = 0.84
+strength = 0.85

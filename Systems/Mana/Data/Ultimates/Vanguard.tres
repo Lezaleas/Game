@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_gok28")
 stat = 2
-duration = 6.0
+duration = 10.0
 skill_name = "Vanguard"
 description = "The next fighter jumps to the front and takes less damage for a while. Scales with your wisdom"
-power = 0.02
+power = 0.047

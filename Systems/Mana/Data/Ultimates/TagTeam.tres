@@ -4,8 +4,9 @@
 
 [resource]
 script = ExtResource("1_tagte")
+stamina = 25.0
 push_back = 30.0
-duration = 8.0
+duration = 10.0
 skill_name = "Tag Team"
-description = "For a while, every time you win a clash you go back and your ally with the most wisdom goes forward"
+description = "For a while, every time you win a clash you go back and your ally with the most wisdom goes forward. Both recover {stamina} stamina"
 power = 160.0

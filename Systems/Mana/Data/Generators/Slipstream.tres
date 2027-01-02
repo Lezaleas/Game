@@ -7,4 +7,4 @@ script = ExtResource("1_slips")
 stat = 3
 skill_name = "Slipstream"
 description = "Gain mana every time you get ahead of an ally"
-power = 40.0
+power = 25.0

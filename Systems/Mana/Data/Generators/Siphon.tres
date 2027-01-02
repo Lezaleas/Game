@@ -7,4 +7,4 @@ script = ExtResource("1_el7u6")
 stat = 1
 skill_name = "Siphon"
 description = "Gain mana by dealing damage. Bigger hits give more"
-power = 0.14
+power = 0.145

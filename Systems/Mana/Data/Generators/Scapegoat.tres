@@ -7,4 +7,4 @@ script = ExtResource("1_scape")
 stat = 2
 skill_name = "Scapegoat"
 description = "Gain mana every time you are damaged. Each time in a row, before another ally is damaged, gives more than the last one"
-power = 10.0
+power = 8.5

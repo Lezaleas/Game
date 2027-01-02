@@ -7,4 +7,4 @@ script = ExtResource("1_d845b")
 stat = 3
 skill_name = "Momentum"
 description = "Gain mana by walking. The longer the distance, the more mana"
-power = 0.14
+power = 0.18

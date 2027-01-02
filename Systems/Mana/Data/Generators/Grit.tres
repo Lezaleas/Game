@@ -7,4 +7,4 @@ script = ExtResource("1_despe")
 regen = 10.0
 skill_name = "Grit"
 description = "Gain mana over time. The more stamina you are missing, the more mana"
-power = 0.4
+power = 0.9

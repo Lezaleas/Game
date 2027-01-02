@@ -1,10 +1,13 @@
 [gd_resource type="Resource" script_class="Fixation" format=3 uid="uid://f26al8tg06rt"]
 
 [ext_resource type="Script" uid="uid://f1qej3pegngh" path="res://Systems/Mana/Data/Generators/Fixation.gd" id="1_fixat"]
+[ext_resource type="Script" uid="uid://biwdr6illl1qd" path="res://Systems/Skills/Logic/Skill.gd" id="2_skill"]
+[ext_resource type="Resource" uid="uid://c758y7m1m7m" path="res://Systems/Skills/Data/Reprisal.tres" id="3_repri"]
 
 [resource]
 script = ExtResource("1_fixat")
 stat = 1
+exclusive_skills = Array[ExtResource("2_skill")]([ExtResource("3_repri")])
 skill_name = "Fixation"
 description = "Gain mana every time you hit the same target as the last time"
-power = 60.0
+power = 115.0

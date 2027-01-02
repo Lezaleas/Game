@@ -7,4 +7,4 @@ script = ExtResource("1_manhu")
 stat = 1
 skill_name = "Manhunt"
 description = "Mark the enemy at the back. For a while, the attacks of your team that have a single target go to it. If it is pushed out of the screen, the mark ends and you attack all the other enemies"
-power = 1.5
+power = 5.2

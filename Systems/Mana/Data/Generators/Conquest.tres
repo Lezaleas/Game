@@ -6,4 +6,4 @@
 script = ExtResource("1_g6dff")
 skill_name = "Conquest"
 description = "Gain mana every time you win a clash"
-power = 70.0
+power = 67.0

@@ -6,4 +6,5 @@
 script = ExtResource("1_mirro")
 stat = 2
 skill_name = "Mirror Shield"
-description = "For a while, the leader of your team attacks back everyone who damages it, with the same strength as their attack"
+description = "For a while, the leader of your team attacks back everyone who damages it, with {power%} of the strength of their attack"
+power = 1.5
