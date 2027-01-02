@@ -3,7 +3,7 @@ class_name ShadowCast
 
 # cast an attack every x seconds
 
-@export var cooldown: float # seconds
+@export var cooldown: float = 5.0 # seconds
 
 var turns: int = 0 # since the last one
 

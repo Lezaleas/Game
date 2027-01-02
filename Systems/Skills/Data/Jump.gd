@@ -3,7 +3,7 @@ class_name Jump
 
 # every x seconds, jump as far as I walk in a time. Power is that time
 
-@export var cooldown: float # seconds
+@export var cooldown: float = 5.0 # seconds
 
 var turns: int = 0 # since the last one
 
