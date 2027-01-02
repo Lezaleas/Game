@@ -10,18 +10,22 @@ const FAR = 1.5 # times stronger or weaker than the limit, where it's clear who 
 const TABLE_ADVANTAGE = 0.8
 const TABLE_PAIRS = 32 # for each stage
 const TABLE_ERROR = 1.4 # times faster or slower than what the table says. Less than that can be luck
+const MAX_FRAMES = 600 # to wait for the first answer
 
-var _rematches: Dictionary[int, BattleRematch] = {} # by battle
+var _reports: Dictionary[int, BattleReport] = {} # by battle
+var _rematches: Dictionary[int, BattleRematch] = {} # of each report
 
 func run() -> void:
 	check("The table gives back the advantages that it was made with", _read_table())
 	check("Battles take as long to win as the table says. If not, run Tools/AdvantageRun.tscn", _compare_table())
 	check("The same battle always gives the same answers", _answer_twice())
+	await get_tree().process_frame # it tells them in the next one
 	check("The answers are what happens in those battles", _check_answers())
 	check("It knows how far off each value can be", _check_ranges())
 	check("The battle that is fought again doesn't change", _compare_setups())
 	check("It says something for each question, and it fits", _show_answers())
 	check("It can stop in the middle", _stop())
+	check("It starts with the battle, and goes on until another battle takes its place", await _keep_answers())
 	check("It shares no list with the battle, which can be saved meanwhile", _compare_lists())
 
 func _read_table() -> PackedStringArray:
@@ -69,8 +73,9 @@ func _answer_twice() -> PackedStringArray:
 	var problems := PackedStringArray()
 	var second: Dictionary[int, BattleRematch] = {}
 	for index in BATTLES: # all at the same time
-		_rematches[index] = _start(index)
-		second[index] = _start(index)
+		_reports[index] = _start(index)
+		_rematches[index] = _reports[index].rematch
+		second[index] = _start(index).rematch
 	for index in BATTLES:
 		_rematches[index].wait()
 		second[index].wait()
@@ -78,11 +83,12 @@ func _answer_twice() -> PackedStringArray:
 			problems.append("battle %d: %s\n               and then %s" % [index, _describe(_rematches[index]), _describe(second[index])])
 	return problems
 
-func _start(index: int) -> BattleRematch:
-	var setup := TestBattles.get_setup(index)
-	var rematch := BattleRematch.new(setup, _fight(setup))
-	rematch.start()
-	return rematch
+func _start(index: int) -> BattleReport:
+	var battle := Battle.new(TestBattles.get_setup(index))
+	battle.simulator.simulate(Defines.BATTLE_SAFETY_LIMIT)
+	var report := BattleReport.new(battle)
+	report.rematch.start()
+	return report
 
 func _describe(rematch: BattleRematch) -> String:
 	return "%s %s %s %s" % [rematch.decisive_skills, rematch.enemy_strength, rematch.get_push(),
@@ -166,18 +172,11 @@ func _compare_setups() -> PackedStringArray:
 func _show_answers() -> PackedStringArray:
 	var problems := PackedStringArray()
 	for index in BATTLES:
-		var battle := Battle.new(TestBattles.get_setup(index))
-		battle.simulator.simulate(Defines.BATTLE_SAFETY_LIMIT)
 		var summary: BattleSummary = load("res://Systems/Battle/UI/BattleSummary.tscn").instantiate()
 		var info: InfoBox = load("res://Systems/Battle/UI/InfoBox.tscn").instantiate()
 		add_child(summary)
 		add_child(info)
-		summary.start(BattleReport.new(battle), info)
-		var box: RematchBox = summary.get_node("%Rematch")
-		box._rematch.stop()
-		box._rematch = _rematches[index]
-		for question in BattleRematch.Question.values():
-			box._show_answer(question)
+		summary.start(_reports[index], info)
 		var labels := RematchBox.ANSWERS.map(func(path): return summary.get_node(path))
 		var skills := summary.get_node("%BestSkills").get_children() + summary.get_node("%WorstSkills").get_children()
 		if skills.size() != Defines.Visuals.REMATCH_SHOWN_SKILLS * 4: # two lists with a name and a number
@@ -196,11 +195,50 @@ func _show_answers() -> PackedStringArray:
 func _stop() -> PackedStringArray:
 	var problems := PackedStringArray()
 	for index in BATTLES:
-		var rematch := _start(index)
+		var rematch := _start(index).rematch
 		rematch.stop()
 		if rematch.get_number_of_battles() == _rematches[index].get_number_of_battles():
 			problems.append("battle %d: it went on until the end" % index)
 	return problems
+
+## the player can leave the battle, look at it later and watch it again, and it never starts from zero
+func _keep_answers() -> PackedStringArray:
+	var problems := PackedStringArray()
+	var kept := RunManager.last_battle
+	RunManager.last_battle = null
+	var first := _open(BATTLES[0])
+	var rematch := first.last_battle.get_report().rematch
+	if not rematch._thread.is_alive():
+		problems.append("it doesn't start with the battle")
+	RunManager.last_battle = first.last_battle # like when leaving
+	first.free()
+	for x in MAX_FRAMES:
+		if rematch.is_known(BattleRematch.Question.DECISIVE_SKILLS): break
+		await get_tree().process_frame
+	var screen: LastBattleScreen = load(Defines.LAST_BATTLE_SCENE).instantiate()
+	screen.visible = false
+	add_child(screen)
+	screen.toggle()
+	if screen.get_node("%Summary").get_node("%DecisiveSkills").text in ["", RematchBox.WAITING]:
+		problems.append("the last battle forgot its answers")
+	screen.free()
+	if rematch._stopped:
+		problems.append("it stops after leaving")
+
+	var second := _open(BATTLES[1])
+	if rematch._thread.is_started():
+		problems.append("it goes on when there is another battle")
+	rematch = second.last_battle.get_report().rematch
+	second.free() # without leaving, like when a run is loaded
+	if rematch._thread.is_started():
+		problems.append("it goes on after a battle that the run doesn't keep")
+	RunManager.last_battle = kept
+	return problems
+
+func _open(index: int) -> BattleInstance:
+	var instance := BattleInstance.create(TestBattles.get_setup(index))
+	add_child(instance)
+	return instance
 
 func _compare_lists() -> PackedStringArray:
 	var problems := PackedStringArray()

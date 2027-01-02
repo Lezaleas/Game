@@ -18,7 +18,11 @@ var round_number: int = 0 # the first one is 1
 var levels: Array[LevelData] = [] # the ones to choose from in this round
 var critters: Array[Critter] = []
 var arena_record: = 0
-var last_battle: LastBattle # null before the first one
+var last_battle: LastBattle: # null before the first one
+	set(value):
+		if last_battle and last_battle != value:
+			last_battle.forget()
+		last_battle = value
 var skill_pool: SkillPool
 
 @export var skill_pools: Dictionary = {
@@ -34,6 +38,9 @@ var skill_pool: SkillPool
 
 func _ready() -> void:
 	reset()
+
+func _exit_tree() -> void:
+	last_battle = null # or it could still be working when the game closes
 
 ## everything that a new run starts with
 func start_new_run(new_seed: int, skills: Array[Skill]) -> void:

@@ -1,8 +1,8 @@
 extends VBoxContainer
 class_name RematchBox
 
-## What would have changed the result of a battle, and what each skill is worth. BattleRematch works it out
-## in the background since the first time that this is on screen, and each part appears when it's known
+## What would have changed the result of a battle, and what each skill is worth. BattleRematch works it out in the
+## background since the battle starts, and each part appears when it's known
 
 ## the parts that are empty until their answer is known. The skills are added later
 const ANSWERS = ["%DecisiveSkills", "%EnemyStrength", "%Advantage", "%Progress", "%BestTitle", "%WorstTitle"]
@@ -15,57 +15,47 @@ const VALUES_DESCRIPTION = "How much harder your team pushes thanks to each skil
 var _report: BattleReport
 var _rematch: BattleRematch
 var _info: InfoBox
-var _started := false
-var _known: Array[bool] = [false, false, false] # by question
+var _skills: Dictionary[Label, int] = {} # the one that each label is about
 
 func _ready() -> void:
-	visibility_changed.connect(_start_when_visible)
+	visibility_changed.connect(_show_answers)
 
 func start(report: BattleReport, info: InfoBox) -> void:
 	_report = report
 	_info = info
-	_rematch = BattleRematch.new(report.setup, report.end.winner == BattleRematch.PLAYER)
-	_rematch.answered.connect(_show_answer)
+	_rematch = report.rematch
+	_rematch.answered.connect(_show_answers.unbind(1))
 	_describe(%DecisiveSkills, BattleRematch.Question.DECISIVE_SKILLS, _describe_decisive_skills)
 	_describe(%EnemyStrength, BattleRematch.Question.ENEMY_STRENGTH, _describe_strength)
 	for label in [%Advantage, %Progress]:
 		_describe(label, BattleRematch.Question.SKILL_VALUES, _describe_advantage)
 	for label in [%BestTitle, %WorstTitle]:
 		_describe(label, BattleRematch.Question.SKILL_VALUES, _describe_values)
-	_show_values(false)
-	_start_when_visible()
+	_show_answers()
 
 ## it says nothing until the answer is known
 func _describe(label: Label, question: BattleRematch.Question, describe: Callable) -> void:
-	_info.add(label, func(): return describe.call() if _known[question] else "")
+	_info.add(label, func(): return describe.call() if _rematch.is_known(question) else "")
 
-func _start_when_visible() -> void:
-	if _rematch and not _started and is_visible_in_tree():
-		_started = true
-		%DecisiveSkills.text = WAITING
-		_rematch.start()
+## everything that is known now. It does nothing until somebody can see it
+func _show_answers() -> void:
+	if not _rematch or not is_visible_in_tree(): return
+	_rematch.start() # it already did when the battle started, except for the last battle of a run that was loaded
+	%DecisiveSkills.text = _get_answer(BattleRematch.Question.DECISIVE_SKILLS, _get_decisive_skills)
+	%EnemyStrength.text = _get_answer(BattleRematch.Question.ENEMY_STRENGTH, _get_enemy_strength)
+	%Advantage.text = _get_answer(BattleRematch.Question.SKILL_VALUES, func(): return _get_advantage(_rematch.get_push()))
+	if _rematch.is_known(BattleRematch.Question.SKILL_VALUES):
+		%Progress.text = "%d of %d battles" % [_rematch.get_number_of_battles(), Defines.REMATCH_ROUNDS * Defines.REMATCH_ROUND_BATTLES]
+		_show_skills()
 
-func _exit_tree() -> void:
-	if _rematch:
-		_rematch.stop()
-
-func _show_answer(question: BattleRematch.Question) -> void:
-	_known[question] = true
-	match question:
-		BattleRematch.Question.DECISIVE_SKILLS:
-			%DecisiveSkills.text = _get_decisive_skills()
-			%EnemyStrength.text = WAITING
-		BattleRematch.Question.ENEMY_STRENGTH:
-			%EnemyStrength.text = _get_enemy_strength()
-			%Advantage.text = WAITING
-		BattleRematch.Question.SKILL_VALUES:
-			_show_values(true)
+## the first one that isn't known says that it's coming
+func _get_answer(question: BattleRematch.Question, answer: Callable) -> String:
+	if _rematch.is_known(question): return answer.call()
+	return WAITING if question == 0 or _rematch.is_known(question - 1) else ""
 
 ## the ones at the top and at the bottom. With few skills, none of them is in both lists
-func _show_values(are_known: bool) -> void:
-	var skills: Array[int] = []
-	if are_known:
-		skills = _rematch.get_best_skills()
+func _show_skills() -> void:
+	var skills := _rematch.get_best_skills()
 	var shown: int = Defines.Visuals.REMATCH_SHOWN_SKILLS
 	var best := skills.slice(0, mini(shown, ceili(skills.size() / 2.0)))
 	var worst := skills.slice(maxi(best.size(), skills.size() - shown))
@@ -73,27 +63,28 @@ func _show_values(are_known: bool) -> void:
 	_fill(%BestSkills, best)
 	_fill(%WorstSkills, worst)
 	%BestTitle.visible = not best.is_empty()
-	%WorstTitle.visible = skills.size() > best.size()
-	if are_known:
-		%Advantage.text = _get_advantage(_rematch.get_push())
-		%Progress.text = "%d of %d battles" % [_rematch.get_number_of_battles(), Defines.REMATCH_ROUNDS * Defines.REMATCH_ROUND_BATTLES]
+	%WorstTitle.visible = not worst.is_empty()
 
+## with a name and a value for each skill. There are always as many, so the labels are made only once
 func _fill(grid: GridContainer, skills: Array[int]) -> void:
-	for label in grid.get_children():
-		grid.remove_child(label)
-		label.queue_free()
-	for id in skills:
-		_add_label(grid, _get_name(id), id).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_add_label(grid, _get_value(id), id).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	for x in skills.size():
+		if grid.get_child_count() == x * 2:
+			_add_label(grid).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			_add_label(grid).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_set_skill(grid.get_child(x * 2), skills[x], _get_name(skills[x]))
+		_set_skill(grid.get_child(x * 2 + 1), skills[x], _get_value(skills[x]))
 
-func _add_label(grid: GridContainer, text: String, id: int) -> Label:
+func _add_label(grid: GridContainer) -> Label:
 	var label := Label.new()
-	label.text = text
 	label.mouse_filter = Control.MOUSE_FILTER_PASS
 	label.add_theme_font_size_override("font_size", Defines.Visuals.SUMMARY_FONT_SIZE)
 	grid.add_child(label)
-	_info.add(label, _describe_skill.bind(id))
+	_info.add(label, func(): return _describe_skill(_skills[label]))
 	return label
+
+func _set_skill(label: Label, id: int, text: String) -> void:
+	_skills[label] = id
+	label.text = text
 
 func _get_value(id: int) -> String:
 	return _get_percent(_rematch.get_skill_value(id))

@@ -8,7 +8,7 @@ class_name BattleRematch
 ## skills and without each of them. How long it takes to win says how big the advantage of the team is (see
 ## AdvantageTable), and a skill is worth the part of it that the team loses without that skill.
 ##
-## It takes some seconds, so it fights in the background. Read each answer after its signal
+## It takes some seconds, so it fights in the background. Ask is_known() before reading an answer
 
 signal answered(question: Question) # SKILL_VALUES has several, and each one is more exact
 
@@ -24,7 +24,9 @@ var enemy_strength: float = 1.0
 var _setup: BattleSetup
 var _won: bool
 var _thread := Thread.new() # it only waits for the battles, which use the threads of WorkerThreadPool
+var _started := false
 var _stopped := false
+var _known := 0 # how many questions have an answer
 # how fast the player won each battle, without each skill. The ones with all the skills are in NONE
 var _speeds: Dictionary[int, Array] = {}
 var _finished_battles := 0 # the background never changes the speeds of these ones
@@ -36,8 +38,10 @@ func _init(setup: BattleSetup, won: bool) -> void:
 		_speeds[skill_id] = []
 		_speeds[skill_id].resize(Defines.REMATCH_ROUNDS * Defines.REMATCH_ROUND_BATTLES)
 
+## does nothing if it already did
 func start() -> void:
-	if not _thread.is_started():
+	if not _started:
+		_started = true
 		_thread.start(_answer_all)
 
 ## waits until it has finished. If it's still fighting, it only finishes the battle it's in. Always call it
@@ -49,6 +53,9 @@ func stop() -> void:
 func wait() -> void:
 	if _thread.is_started():
 		_thread.wait_to_finish()
+
+func is_known(question: Question) -> bool:
+	return question < _known
 
 ## if the enemies can be as strong or as weak as we try, and it doesn't change who wins
 func is_out_of_reach() -> bool:
@@ -114,12 +121,19 @@ func _answer_all() -> void:
 
 func _answer(question: Question) -> void:
 	if not _stopped:
-		answered.emit.call_deferred(question) # in the main thread
+		_tell.call_deferred(question)
+
+## in the main thread, so what is known never changes in the middle of a frame
+func _tell(question: Question) -> void:
+	_known = question + 1
+	answered.emit(question)
 
 func _find_decisive_skills() -> void:
-	for skill_id in _get_player_skills():
-		if _wins(1.0, skill_id) != _won:
-			decisive_skills.append(skill_id)
+	var skills := _get_player_skills()
+	var wins := _fight_many(skills.size(), func(x: int): return _wins(1.0, skills[x]))
+	for x in skills.size():
+		if wins[x] != _won:
+			decisive_skills.append(skills[x])
 
 func _find_enemy_strength() -> void:
 	var limit: float = Defines.REMATCH_MAX_STRENGTH
@@ -131,16 +145,13 @@ func _find_enemy_strength() -> void:
 ## some more battles for each skill
 func _fight_round() -> void:
 	var skills := _speeds.keys()
-	var fight := func(index: int) -> void:
-		if _stopped: return
+	_fight_many(skills.size() * Defines.REMATCH_ROUND_BATTLES, func(index: int):
 		var skill_id: int = skills[index % skills.size()]
 		var battle := _finished_battles + index / skills.size()
 		var setup := _change_setup(1.0, skill_id)
 		setup.rng_seed = hash([_setup.rng_seed, battle]) # the same luck for all the skills, to compare them better
 		setup.push_luck = Defines.ADVANTAGE_LUCK
-		_speeds[skill_id][battle] = AdvantageTable.measure(setup)
-	var task := WorkerThreadPool.add_group_task(fight, skills.size() * Defines.REMATCH_ROUND_BATTLES, Defines.BATTLE_THREADS)
-	WorkerThreadPool.wait_for_group_task_completion(task)
+		_speeds[skill_id][battle] = AdvantageTable.measure(setup))
 	if not _stopped:
 		_finished_battles += Defines.REMATCH_ROUND_BATTLES
 
@@ -163,10 +174,19 @@ func _find_limit(weakest: float, strongest: float) -> float:
 ## against slightly stronger ones, so it counts how many battles the player wins around it
 func _measure_limit(limit: float) -> float:
 	var row := Defines.REMATCH_STRENGTH_ROW
-	var wins := 0
-	for x in row.battles:
-		wins += int(_wins(limit * pow(row.width, 2.0 * x / (row.battles - 1) - 1.0)))
+	var wins := _fight_many(row.battles, func(x: int):
+		return _wins(limit * pow(row.width, 2.0 * x / (row.battles - 1) - 1.0))).count(true)
 	return limit * pow(row.width, 2.0 * wins / row.battles - 1.0)
+
+## calls a function that fights a battle for each number until this one, some of them at the same time. Returns what each
+## one gives, or null for the ones that it didn't get to because of stop()
+func _fight_many(count: int, fight: Callable) -> Array:
+	var results := []
+	results.resize(count)
+	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(func(index: int):
+		if not _stopped:
+			results[index] = fight.call(index), count, Defines.BATTLE_THREADS))
+	return results
 
 ## fights the battle again. Returns true if the player wins
 func _wins(strength: float, without_skill: int = BattleEvent.NONE) -> bool:

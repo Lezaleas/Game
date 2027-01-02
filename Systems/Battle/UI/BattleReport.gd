@@ -22,6 +22,7 @@ const MAX_SHOWN_SKILLS = 4 # besides the generator and the ultimate
 var setup: BattleSetup
 var text: BattleText
 var end: BattleMoment
+var rematch: BattleRematch # what would have changed the result. It doesn't know it until somebody starts it
 var fronts: PackedVector2Array = [] # how far the first fighter of each team is in each turn. Blue is x, red is y
 var ultimates: Array[BattleEvent] = []
 var _start: BattleMoment
@@ -39,6 +40,7 @@ func _init(battle: Battle) -> void:
 		if event.type == BattleEvent.Type.ULTIMATE_CAST:
 			ultimates.append(event)
 	fronts.append(_get_fronts())
+	rematch = BattleRematch.new(setup, end.winner == BattleRematch.PLAYER)
 
 func _get_fronts() -> Vector2:
 	var positions := end.fighters.map(func(fighter): return fighter.position_x)

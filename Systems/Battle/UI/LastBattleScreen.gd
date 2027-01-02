@@ -20,12 +20,11 @@ func toggle() -> void:
 ## the battle doesn't change until the next one, which loads this screen again
 func _start() -> void:
 	_started = true
-	var battle := RunManager.last_battle.fight()
-	%Message.visible = battle == null
-	%Summary.visible = battle != null
-	%Panels.visible = battle != null
-	if battle:
-		var report := BattleReport.new(battle)
+	var report := RunManager.last_battle.get_report()
+	%Message.visible = report == null
+	%Summary.visible = report != null
+	%Panels.visible = report != null
+	if report:
 		%Summary.start(report, %InfoBox)
 		%Panels.start(report, %InfoBox)
 		%Panels.show_moment(report.end)

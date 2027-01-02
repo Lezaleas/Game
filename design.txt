@@ -361,11 +361,13 @@ SHOWING A BATTLE
   when going back. While it's open, every panel shows its numbers. It only needs a BattleReport,
   so it works without a BattlePlayer. FrontChart is its chart of how far each team got.
 - RematchBox is the part of the summary that says what each skill was worth and what would have
-  changed the result. Its answers come from BattleRematch (see WHAT A SKILL IS WORTH).
+  changed the result. Its answers come from BattleRematch (see WHAT A SKILL IS WORTH). It shows
+  the ones that are known when somebody can see it, and the next ones as they arrive.
 - LastBattleScreen shows that summary and the FighterPanels again between battles, over any other
   screen of the run, and the screen of each fighter (SkillSelection) shows its FighterNumbers.
-  LastBattle only keeps the BattleSetup, saved with the run, and fights it again. If it doesn't
-  end the same way, the game has changed since then and it isn't shown. So everything in
+  They all share the BattleReport of LastBattle, so what is already known is never worked out again.
+  Only the BattleSetup is saved with the run, and after loading it the battle is fought again. If it
+  doesn't end the same way, the game has changed since then and it isn't shown. So everything in
   BattleSetup and FighterSetup that the battle uses needs @export.
 - The battle is drawn for a window of SCREEN_SIZE. In others, BattleView makes the field as wide as
   the window and the scenery big enough to fill it. To turn a point of the screen into one of the
@@ -404,7 +406,10 @@ the harder one of them pushes the other, the sooner it wins:
 - Some luck is always left in the values. get_skill_range() says how far off a value can be, and RematchBox shows
   it when the mouse is over a skill.
 - BattleRematch also looks for skills that decided the result, and for how much stronger or weaker the
-  enemies could have been. It works on other threads, and RematchBox shows each answer when it's ready.
+  enemies could have been.
+- It works on other threads. BattleInstance starts it when the battle appears on screen, so most of it is
+  ready when the battle ends, and it goes on after leaving. It stops when another battle replaces that one
+  (LastBattle.forget()), because two at the same time would be slower.
 
 Make the table again after a big change in the balance. RematchTests fails when it's too old.
 

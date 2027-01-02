@@ -44,9 +44,7 @@ func display(hero: HeroState) -> void:
 func _show_last_battle(id: int) -> void:
 	if not _is_battle_ready and RunManager.last_battle:
 		_is_battle_ready = true
-		var battle := RunManager.last_battle.fight()
-		if battle:
-			_last_battle = BattleReport.new(battle)
+		_last_battle = RunManager.last_battle.get_report()
 		%InfoBox.add(%LastBattleTitle, func(): return "The numbers of this fighter in the last battle, which may have been with another creature and other skills")
 	%LastBattlePanel.visible = _last_battle != null
 	if not _last_battle: return

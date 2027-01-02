@@ -255,6 +255,7 @@ func _keep_last_battle() -> PackedStringArray:
 			problems.append("battle %d: its last battle doesn't close" % index)
 		screen.free()
 
+		RunManager.last_battle = ResourceLoader.load(TEMP_FILE, "", ResourceLoader.CACHE_MODE_IGNORE)
 		RunManager.last_battle.turns += 1 # as if the game had changed since then
 		screen = _open_last_battle()
 		if screen.get_node("%Summary").visible or not screen.get_node("%Message").visible:

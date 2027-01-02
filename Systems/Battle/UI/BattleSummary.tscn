@@ -167,6 +167,7 @@ theme_override_constants/separation = 0
 
 [node name="BestTitle" type="Label" parent="Content/Margin/VBox/Bottom/RematchPanel/Content/SkillValues/Columns/Best" index="0"]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 theme_type_variation = &"NumberNameLabel"
 mouse_filter = 1
@@ -187,6 +188,7 @@ theme_override_constants/separation = 0
 
 [node name="WorstTitle" type="Label" parent="Content/Margin/VBox/Bottom/RematchPanel/Content/SkillValues/Columns/Worst" index="0"]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 theme_type_variation = &"NumberNameLabel"
 mouse_filter = 1
