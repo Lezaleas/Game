@@ -7,5 +7,5 @@
 script = ExtResource("1_ranger")
 skill_name = "Ranger"
 description = "The lower your stamina is, the more damage you deal, up to {power%} more"
-power = 0.9
+power = 1.1
 metadata/_custom_type_script = "uid://dhe5pv482hkq5"

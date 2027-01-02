@@ -6,5 +6,5 @@
 script = ExtResource("1_focus")
 skill_name = "Focus"
 description = "Every second not damaged, gain {power%} spirit. Lose it all when getting damage"
-power = 0.13
+power = 0.15
 metadata/_custom_type_script = "uid://e24dnhe84hsl"

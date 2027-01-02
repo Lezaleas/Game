@@ -7,6 +7,6 @@
 script = ExtResource("1_frostshield")
 skill_name = "FrostShield"
 description = "Attacks against you can't deal more than {power} damage"
-power = 220.0
+power = 300.0
 order = 20
 metadata/_custom_type_script = "uid://d38fietx7acqa"

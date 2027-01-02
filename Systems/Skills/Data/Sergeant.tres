@@ -7,5 +7,5 @@
 script = ExtResource("1_sergeant")
 skill_name = "Sergeant"
 description = "When winning a clash, allies except you regain {power} stamina"
-power = 5.0
+power = 7.0
 metadata/_custom_type_script = "uid://wapc388nqpo3"

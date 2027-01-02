@@ -6,5 +6,5 @@
 script = ExtResource("1_counter")
 skill_name = "Counter"
 description = "When losing a clash, attack the winner with {power%} strength"
-power = 0.85
+power = 0.7
 metadata/_custom_type_script = "uid://btm3l64srn3x7"

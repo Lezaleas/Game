@@ -7,5 +7,5 @@
 script = ExtResource("1_berserk")
 skill_name = "Berserk"
 description = "When you win a clash, the lower your stamina is, the more link damage, up to {power%} more"
-power = 0.45
+power = 0.6
 metadata/_custom_type_script = "uid://c3jrkyno5tmk"
