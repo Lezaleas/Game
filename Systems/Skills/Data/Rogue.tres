@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Rogue" load_steps=2 format=3 uid="uid://c768y7m1m7m"]
+[gd_resource type="Resource" script_class="Rogue" format=3 uid="uid://c768y7m1m7m"]
 
 [ext_resource type="Script" uid="uid://d1eggpv1uxc45" path="res://Systems/Skills/Data/Rogue.gd" id="1_rogue"]
 
@@ -7,6 +7,4 @@ script = ExtResource("1_rogue")
 skill_name = "Rogue"
 description = "In every clash, the less stamina the enemy has, the more power you gain, up to {power%}. When you win, lose it and the links deal up to {power%} more damage in the same way"
 power = 0.65
-order = 0
-mana_cost = 0
 metadata/_custom_type_script = "uid://d1eggpv1uxc45"

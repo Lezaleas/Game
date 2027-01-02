@@ -1,6 +1,5 @@
-[gd_resource type="Resource" script_class="ShadowCast" load_steps=3 format=3 uid="uid://c788y7m1m7m"]
+[gd_resource type="Resource" script_class="ShadowCast" format=3 uid="uid://c788y7m1m7m"]
 
-[ext_resource type="Texture2D" uid="uid://cbvwak1x5tvsj" path="res://Assets/Sprites/Common/ElementalIcons/Blue.tres" id="1_8rsgk"]
 [ext_resource type="Script" uid="uid://x8vxdthkohvo" path="res://Systems/Skills/Data/ShadowCast.gd" id="1_shadowcast"]
 
 [resource]

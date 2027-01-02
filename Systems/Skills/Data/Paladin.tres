@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Paladin" load_steps=2 format=3 uid="uid://c728y7m1m7m"]
+[gd_resource type="Resource" script_class="Paladin" format=3 uid="uid://c728y7m1m7m"]
 
 [ext_resource type="Script" uid="uid://w4whaqeciepr" path="res://Systems/Skills/Data/Paladin.gd" id="1_paladin"]
 
@@ -7,6 +7,4 @@ script = ExtResource("1_paladin")
 skill_name = "Paladin"
 description = "Gain {power%} wisdom every time you win a clash. Lose it all when an ally clashes"
 power = 1.0
-order = 0
-mana_cost = 0
 metadata/_custom_type_script = "uid://w4whaqeciepr"

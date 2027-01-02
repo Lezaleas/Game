@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=8 format=3 uid="uid://b06x4mp0vcoea"]
+[gd_resource type="SpriteFrames" format=3 uid="uid://b06x4mp0vcoea"]
 
 [ext_resource type="Texture2D" uid="uid://en7egvas4rud" path="res://Assets/Sprites/Fighters/Stage 0/Gazimon.png" id="1_l1iyl"]
 

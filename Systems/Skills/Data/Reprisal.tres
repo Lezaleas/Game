@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Reprisal" load_steps=2 format=3 uid="uid://c758y7m1m7m"]
+[gd_resource type="Resource" script_class="Reprisal" format=3 uid="uid://c758y7m1m7m"]
 
 [ext_resource type="Script" uid="uid://bqojr5tnge58i" path="res://Systems/Skills/Data/Reprisal.gd" id="1_reprisal"]
 
@@ -7,6 +7,4 @@ script = ExtResource("1_reprisal")
 skill_name = "Reprisal"
 description = "When an ally loses a clash, attack the winner with {power%} strength"
 power = 0.22
-order = 0
-mana_cost = 0
 metadata/_custom_type_script = "uid://bqojr5tnge58i"

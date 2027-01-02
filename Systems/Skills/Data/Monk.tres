@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Monk" load_steps=2 format=3 uid="uid://c718y7m1m7m"]
+[gd_resource type="Resource" script_class="Monk" format=3 uid="uid://c718y7m1m7m"]
 
 [ext_resource type="Script" uid="uid://bsqw3nhjy22jf" path="res://Systems/Skills/Data/Monk.gd" id="1_monk"]
 
@@ -8,6 +8,4 @@ losses_needed = 3
 skill_name = "Monk"
 description = "Every {losses_needed} clashes lost, your allies attack the clash winner with {power%} strength"
 power = 0.8
-order = 0
-mana_cost = 0
 metadata/_custom_type_script = "uid://bsqw3nhjy22jf"
