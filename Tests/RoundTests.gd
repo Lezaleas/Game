@@ -9,13 +9,13 @@ const START_DATA = "res://Systems/Run/Logic/DebugData.tres"
 
 func run() -> void:
 	check("Every round offers different levels with good teams", _look_at_levels())
-	check("Every creature of the enemies has one to catch that is the same", _compare_creatures())
+	check("Every creature of the enemies has one to catch that is the same, with its stats", _compare_creatures())
 	check("The levels get harder, and mana never decays slower", _compare_rounds())
 	check("The same seed gives the same levels", _repeat_run())
 	check("Winning a level gives the creature and goes to the next round, until the last one", _win_run())
 	check("Losing a level leaves the same ones to choose from", _lose_level())
 	check("A new run keeps nothing from the last one", _start_again())
-	check("A run starts with the items on, and an old one gets them when it's loaded", _wear_items())
+	check("A fighter has the stats of its creature and no items, also in an old run", _look_at_stats())
 	check("A saved run has the same levels, and one from before the rounds gets new ones", _save_run())
 	check("The Battle tab shows the levels, and the end of the run", _show_tab())
 	check("Every button of the main menu works, and the small one closes when an option is picked", _use_menu())
@@ -41,6 +41,8 @@ func _compare_creatures() -> PackedStringArray:
 				problems.append("%s has another name, skills or picture" % id)
 			if critter.attributes != expected.attributes:
 				problems.append("%s has the attributes %s instead of %s" % [id, critter.attributes, expected.attributes])
+			if Defines.MAIN_ATTRIBUTES.any(func(x): return critter.attributes[x] != enemy.attributes_base[x]):
+				problems.append("%s isn't as strong as the enemy" % id)
 	return problems
 
 func _look_at_levels() -> PackedStringArray:
@@ -118,7 +120,7 @@ func _win_run() -> PackedStringArray:
 		RunManager.win_level(RunManager.levels[number % Defines.LEVELS_PER_ROUND], caught)
 		if RunManager.critters.size() != amount + 1 or RunManager.critters[-1].id != caught.id:
 			problems.append("round %d didn't give the creature" % number)
-		if RunManager.critters[-1].attributes[0] != caught.attributes_base[0] / Defines.CRITTER_WEAKENING:
+		if RunManager.critters[-1].attributes[0] != caught.attributes_base[0]:
 			problems.append("the creature of round %d depends on how strong the enemy was" % number)
 		if _describe_levels() == before:
 			problems.append("round %d didn't change the levels" % number)
@@ -145,34 +147,35 @@ func _start_again() -> PackedStringArray:
 	_start_run(4)
 	var amounts := [RunManager.critters.size(), RunManager.equipment.size()]
 	RunManager.win_level(RunManager.levels[0], RunManager.levels[0].enemy0)
-	RunManager.equipment.pop_back()
-	RunManager.heroes[0].unequip(Defines.EQUIP_TYPE.Sword)
+	RunManager.heroes[0].equip(RunManager.equipment.pop_back())
 	RunManager.arena_record = 9
 	_start_run(4)
 	if [RunManager.critters.size(), RunManager.equipment.size()] != amounts:
 		problems.append("the creatures or the items are from the last run")
-	if RunManager.heroes[0].weight != Defines.MAX_WEIGHT or RunManager.arena_record != 0 or RunManager.round_number != 1:
+	if RunManager.heroes[0].weight != 0 or RunManager.arena_record != 0 or RunManager.round_number != 1:
 		problems.append("the fighters, the arena or the round are from the last run")
 	return problems
 
-func _wear_items() -> PackedStringArray:
+func _look_at_stats() -> PackedStringArray:
 	var problems := PackedStringArray()
 	var look := func(when: String) -> void:
-		var worn := []
 		for hero in RunManager.heroes:
-			worn.append_array(hero.equipment_slots.filter(func(item): return item != null))
-			if hero.weight > Defines.MAX_WEIGHT:
-				problems.append("%s carries %d %s" % [hero, hero.weight, when])
-		var names := {}
-		for item in worn:
-			names["%d %d" % [item.type, item.weight]] = true
-		if worn.size() != Defines.STARTING_EQUIPMENT.size() or names.size() != worn.size():
-			problems.append("%d items are on, %d of them different, %s" % [worn.size(), names.size(), when])
+			var original: Critter = Defines.critters.load_entry(Defines.STARTING_COLLECTION[hero.id])
+			if hero.critter.attributes != original.attributes or hero.get_attributes() != original.attributes:
+				problems.append("%s has the stats %s instead of %s %s" % [hero, hero.get_attributes(), original.attributes, when])
+			if hero.weight != 0 or hero.equipment_slots.any(func(item): return item != null):
+				problems.append("%s wears items %s" % [hero, when])
+		for level in RunManager.levels:
+			if level.get_enemies().any(func(enemy): return enemy.strength != RunManager.get_round().strength):
+				problems.append("%s is from another round %s" % [level, when])
 	_start_run(8)
 	look.call("in a new run")
+	# the way it was when the fighters wore items
 	for hero in RunManager.heroes:
-		for type in Defines.EQUIP_TYPE.values():
-			hero.unequip(type)
+		hero.equip(RunManager.equipment[hero.id])
+		hero.critter.attributes = hero.critter.attributes.map(func(value): return value / 2)
+	for level in RunManager.levels:
+		level.enemy0.strength = 2.0
 	RunState.save_run(TEMP_FILE)
 	var run := _load_run(RunState.load_run(TEMP_FILE))
 	look.call("in an old run")

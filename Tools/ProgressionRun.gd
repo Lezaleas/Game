@@ -4,8 +4,8 @@ extends SharedRun
 ##   godot --headless --path . res://Tools/ProgressionRun.tscn
 ##
 ## The numbers of each round are in the Rounds registry. The player of these runs is an average one: it uses its
-## strongest creatures with the items that a run starts with, and picks its skills at random. It
-## tries every level some times, beats the one that it wins the most, and catches the strongest creature of it.
+## strongest creatures, and picks its skills at random. It tries every level some times, beats the one
+## that it wins the most, and catches the strongest creature of it.
 ##
 ## Options, after "--" and separated by spaces:
 ##   runs=40        whole runs
@@ -62,8 +62,7 @@ func _play_run(rng: RandomNumberGenerator, rounds: Dictionary) -> void:
 				easiest = level
 		total[0] += 1
 		total[3] += most_wins
-		total[5] += _sum_attributes(RunManager.heroes.map(func(hero): return hero.get_base_attributes())) \
-			+ _sum_attributes(RunManager.heroes.map(func(hero): return hero.get_equip_attributes()))
+		total[5] += _sum_attributes(RunManager.heroes.map(func(hero): return hero.get_attributes()))
 		if not easiest: return
 		var enemies := easiest.get_enemies()
 		enemies.sort_custom(func(a, b): return _sum_attributes([a.attributes_base]) > _sum_attributes([b.attributes_base]))

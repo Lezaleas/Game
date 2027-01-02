@@ -9,5 +9,5 @@
 script = ExtResource("1_critter")
 id = "ToyAgumon"
 skills = Array[ExtResource("2_skill")]([ExtResource("3_reprisal"), null, null, null])
-attributes = [5, 10, 3, 3, 1, 1, 1, 1, 1, 1, 1]
+attributes = [10, 20, 7, 7, 1, 1, 1, 1, 1, 1, 1]
 sprite = ExtResource("4_sprite")

@@ -36,11 +36,23 @@ func _load_save() -> void:
 	RunManager.arena_record = loaded_run.arena_record
 	RunManager.skill_pool = loaded_run.skill_pool
 	RunManager.last_battle = loaded_run.last_battle
-	if RunManager.heroes.all(func(hero): return hero.weight == 0): # it was saved before new runs did this
-		RunManager.wear_items()
+	_use_current_balance()
 	RunManager.loaded_run = null
 	RunManager.load_mode = RunManager.RunLoadMode.RESUME_RUN
 	EventBus.emit("run_loaded")
+
+## it could be saved when the fighters wore items, or before a change in the creatures or the rounds
+func _use_current_balance() -> void:
+	for hero in RunManager.heroes:
+		for type in Defines.EQUIP_TYPE.values():
+			hero.unequip(type)
+	for original: Critter in Utils.get_entries(Defines.critters):
+		for critter in RunManager.critters:
+			if critter.id == original.id:
+				critter.attributes = original.attributes.duplicate()
+	for level in RunManager.levels:
+		for enemy in level.get_enemies():
+			enemy.strength = RunManager.get_round().strength
 
 func _start_new_run() -> void:
 	randomize()

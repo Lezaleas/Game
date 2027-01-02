@@ -9,5 +9,5 @@
 script = ExtResource("1_critter")
 id = "Candlemon"
 skills = Array[ExtResource("2_skill")]([ExtResource("4_teleport"), null, null, null])
-attributes = [3, 10, 7, 2, 1, 1, 1, 1, 1, 1, 1]
+attributes = [7, 20, 14, 5, 1, 1, 1, 1, 1, 1, 1]
 sprite = ExtResource("9_sprite")

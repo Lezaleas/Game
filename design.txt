@@ -15,9 +15,9 @@ GAME OVERVIEW
 
 An RPG roguelike autobattler. The player manages a team of fighters across a
 series of auto-battles. Each fighter is a creature, and more creatures can be
-caught by winning battles. Between battles, the player chooses creatures,
-equipment and skills. A run is a list of rounds, each harder than the last. In each one
-the player beats one of three levels, and can only catch a creature from that one.
+caught by winning battles. Between battles, the player chooses creatures and
+skills. A run is a list of rounds, each harder than the last. In each one the
+player beats one of three levels, and can only catch a creature from that one.
 
 
 --------------------------------------------------------------------------------
@@ -31,7 +31,8 @@ FIGHTER
 CREATURE
   What a fighter is. It sets the fighter's stats, looks and mana pair, and has up
   to 4 skills, each in its own numbered slot. The player gets new ones by catching
-  an enemy after winning a battle. Called Critter in the code.
+  an enemy after winning a battle, with the same stats and skills that its data
+  has. Called Critter in the code.
 
 EVOLUTION LINE
   A creature of stage 0 and its stronger form of stage 1, which has the same skill, a second
@@ -93,7 +94,8 @@ SKILL GRID
   The skills of the team's creatures: a column per creature, a row per slot. Each
   fighter picks its skills from the whole grid: one per column, one per row, and
   never the same skill twice. If a fighter wears an item with a skill, that skill
-  replaces the ones of its own creature, but only for that fighter.
+  replaces the ones of its own creature, but only for that fighter (for now
+  nobody wears items).
 
 PERK TREE
   A progression tree obtained from a shrine and grafted onto a fighter. Perks
@@ -110,8 +112,8 @@ SHRINE
 RUN LOOP (HIGH LEVEL)
 --------------------------------------------------------------------------------
 
-1. INTERMISSION — Player prepares: selects creatures, equipment and skills, and chooses
-   one of the three levels of the round in the Battle tab.
+1. INTERMISSION — Player prepares: selects creatures and skills, and chooses one of the
+   three levels of the round in the Battle tab.
 
 2. BATTLE — An auto-battle plays out. Fighters move and clash automatically.
 
@@ -534,7 +536,9 @@ This applies to: fighter run data, creatures, PerkController, equipment loadouts
 and any other object that represents the player's persistent run progress.
 
 Raise Defines.SAVE_VERSION when a change makes older saves unusable. load_run() refuses
-saves from another version instead of loading them half broken.
+saves from another version instead of loading them half broken. A change in the stats of the
+creatures or in how strong a round is doesn't need it: InitializeRun gives the current ones to
+the run that it loads.
 
 Transient/computed data (e.g. PerkTree.build() results, battle simulation
 objects) does NOT need to be serializable and can live on Nodes or as
@@ -634,11 +638,11 @@ RUN (Systems/Run/)
   OptionList.
 
   The screens for equipment and events are out of the menu for now. Their files are still in
-  Systems/Equipment/Visuals/ and Systems/Choice/UI/, but nothing opens them. So
-  the player can't change what the fighters wear. RunManager.wear_items() puts the starting items on
-  them when a run starts, because without items nobody wins the first round. "Produce items" and
-  "Improve buildings" are hidden on the Battle tab (LevelSelection) for the same reason: show them
-  again when the player can put items on.
+  Systems/Equipment/Visuals/ and Systems/Choice/UI/, but nothing opens them. So no fighter wears
+  items: its stats are the ones of its creature. "Produce items" and "Improve buildings" are hidden
+  on the Battle tab (LevelSelection) for the same reason. To bring the items back, show those two
+  and the screen, don't take the items off in InitializeRun._use_current_balance(), and make the
+  rounds harder, because they are made for fighters without items.
 
 ROUNDS (Systems/Enemies/)
   Each entry of the Rounds registry is a round (RoundData), in the order of their names: how
@@ -646,8 +650,8 @@ ROUNDS (Systems/Enemies/)
   run is as long as the registry. RunManager.start_round() asks LevelGenerator for the levels
   of a round, which are random teams of the Enemies0 to Enemies3 registries, as different
   from each other as they can be. Stages without creatures use the ones of the stage before.
-  EnemyData.strength changes an enemy only in battle: the one that the player catches is
-  always a normal one. The levels of the Levels registry are made by hand, and only the tests
+  EnemyData.strength changes an enemy only in battle: the one that the player catches
+  always has the stats of its data. The levels of the Levels registry are made by hand, and only the tests
   and the balance runs use them.
   The Battle tab is LevelSelection (Visuals/), with a LevelCard for each level.
   HeroState is a fighter of the player between battles and Critter is a creature.

@@ -9,5 +9,5 @@
 script = ExtResource("1_critter")
 id = "Penguinmon"
 skills = Array[ExtResource("2_skill")]([ExtResource("3_focus"), null, null, null])
-attributes = [10, 10, 2, 2, 1, 1, 1, 1, 1, 1, 1]
+attributes = [20, 20, 5, 5, 1, 1, 1, 1, 1, 1, 1]
 sprite = ExtResource("4_sprite")

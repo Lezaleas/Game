@@ -10,5 +10,5 @@
 script = ExtResource("1_critter")
 id = "Bakemon"
 skills = Array[ExtResource("2_skill")]([ExtResource("4_teleport"), ExtResource("5_shadowcast"), null, null])
-attributes = [7, 20, 14, 5, 1, 1, 1, 1, 1, 1, 1]
+attributes = [14, 40, 28, 10, 1, 1, 1, 1, 1, 1, 1]
 sprite = ExtResource("9_sprite")

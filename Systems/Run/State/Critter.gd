@@ -9,7 +9,7 @@ class_name Critter
 @export var attributes: = Defines.CRITTER_ATTRIBUTES
 @export var sprite: SpriteFrames
 
-## returns the creature the player gets by catching an enemy
+## returns the creature the player gets by catching an enemy. It keeps the stats of the enemy
 static func from_enemy(enemy: EnemyData) -> Critter:
 	var critter := Critter.new()
 	critter.id = enemy.id
@@ -17,7 +17,7 @@ static func from_enemy(enemy: EnemyData) -> Critter:
 	critter.sprite = enemy.sprite
 	critter.attributes = Defines.CRITTER_ATTRIBUTES.duplicate()
 	for x in Defines.MAIN_ATTRIBUTES:
-		critter.attributes[x] = enemy.attributes_base[x] / Defines.CRITTER_WEAKENING
+		critter.attributes[x] = enemy.attributes_base[x]
 	return critter
 
 ## returns the skill on a slot, or null if the creature has none there

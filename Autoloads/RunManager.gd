@@ -57,7 +57,6 @@ func start_new_run(new_seed: int, skills: Array[Skill]) -> void:
 		hero.critter = _find_critter(Defines.STARTING_CRITTERS[x])
 		hero.picks[x] = 0 # start with the first skill of its own creature
 		heroes.append(hero)
-	wear_items()
 	start_round(1)
 
 func reset() -> void:
@@ -67,17 +66,6 @@ func reset() -> void:
 	reset_skill_pools()
 	reset_progression_data()
 	reset_critters()
-
-## puts on every fighter one item of each kind, because no screen can do it for now. A fighter never
-## gets the best of everything: together, the starting items of each one weigh the most it can carry
-func wear_items() -> void:
-	for type in Defines.EQUIP_TYPE.values():
-		var items := equipment.filter(func(item): return item.type == type)
-		items.sort_custom(func(a, b): return a.weight < b.weight)
-		for x in mini(items.size(), heroes.size()):
-			var hero := heroes[(x + type) % heroes.size()]
-			if hero.weight + items[x].weight <= Defines.MAX_WEIGHT:
-				hero.equip(items[x])
 
 ## the player gets other levels to choose from. There are none after the last round, because the run is over
 func start_round(number: int) -> void:

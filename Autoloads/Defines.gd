@@ -82,7 +82,6 @@ const SKILL_BASELINE = 0.25 # each skill should help as much as attacks that pus
 const SNIPER_DISTANCE = RIGHT_BOUNDARY # distance to the target that gives Sniper its whole bonus
 # creatures
 const CRITTER_ATTRIBUTES = [0,0,0,0, 1,1,1,1,1,1,1] # a creature before it gets the main ones from an enemy
-const CRITTER_WEAKENING = 2 # the main attributes of an enemy are divided by this when it's caught
 # rounds of a run. How hard each one is, and how many there are, is in the Rounds registry
 const LEVELS_PER_ROUND = 3 # the player has to beat one of them to go on
 # enemies

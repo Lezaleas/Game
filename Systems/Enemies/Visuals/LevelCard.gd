@@ -26,7 +26,7 @@ func display(_level: LevelData) -> void:
 		row.hovered.connect(hovered.emit)
 	_compare_teams()
 
-## the attributes that both teams would start the battle with, items included
+## the attributes that both teams would start the battle with
 func _compare_teams() -> void:
 	var fighters := BattleSetup.from_level(level, RunManager.heroes, RunManager.run_seed, 0).fighters
 	for x in Defines.MAIN_ATTRIBUTES.size():

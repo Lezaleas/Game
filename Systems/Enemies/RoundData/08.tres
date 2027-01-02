@@ -6,4 +6,4 @@
 script = ExtResource("1")
 stage = 2
 evolved = 3
-strength = 0.9
+strength = 0.99
