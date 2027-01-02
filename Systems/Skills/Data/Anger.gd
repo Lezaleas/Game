@@ -1,19 +1,19 @@
 extends Skill
 class_name Anger
 
-# when damaged, gain a stack. when clashing, convert all stacks into power
+# when damaged, gain a part of my power until the next clash
 
 func ClashLink(command: CmdClashLink) -> CmdClashLink:
 	if owner == command.winner or owner == command.loser:
-		owner.attributes[Defines.ATTRIBUTE.Pwr].increase_base(-power * stacks)
+		owner.attributes[Defines.ATTRIBUTE.Pwr].increase_mult(-power * stacks)
+		entry("clashed and lost %s stacks" % stacks)
 		stacks = 0
-		entry("clashed and has %s stacks" % stacks)
 	return command
 		
 func SelfReceiveDmg(command: CmdReceiveDmg) -> CmdReceiveDmg:
 	stacks += 1
-	entry("is gaining %s power" % stacks)
-	owner.attributes[Defines.ATTRIBUTE.Pwr].increase_base(power)
+	entry("is angry and has %s stacks of power" % stacks)
+	owner.attributes[Defines.ATTRIBUTE.Pwr].increase_mult(power)
 	return command
 	
 var stacks: int = 0

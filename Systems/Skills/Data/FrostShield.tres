@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_frostshield")
 skill_name = "FrostShield"
-description = "caps damage received at some value"
-power = 250.0
+description = "Attacks against you can't deal more than {power} damage"
+power = 270.0
+order = 20
 metadata/_custom_type_script = "uid://d38fietx7acqa"

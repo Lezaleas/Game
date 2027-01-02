@@ -85,6 +85,9 @@ func _apply_magic_damage(attacker: FighterState, defender: FighterState, element
 	if attack_event.is_cancelled: return
 	damage = attack_event.damage
 	changes.append_array(attack_event.changes)
+	if damage < Defines.MIN_PUSH:
+		changes.append(CmdEvent.Change.new(BattleEvent.NONE, Defines.MIN_PUSH - damage))
+		damage = Defines.MIN_PUSH
 	#endregion -----------------------------------------------
 	
 	_apply_push(attacker, defender, damage, potency, tags, crit_event.is_critical, changes)

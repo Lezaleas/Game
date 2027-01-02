@@ -5,4 +5,4 @@
 [resource]
 script = ExtResource("1")
 advantages = Array[float]([0.1, 0.2, 0.4, 0.8, 1.6, 3.2])
-seconds = Array[PackedFloat64Array]([PackedFloat64Array(76.63, 45.84, 27.05, 17.96, 13.59, 11.14), PackedFloat64Array(41.81, 25.1, 16.03, 9.81, 7.56, 6.06), PackedFloat64Array(42.9, 25.17, 16.21, 10.34, 7.32, 5.71), PackedFloat64Array(44.35, 23.96, 15.59, 10.48, 7.55, 5.73)])
+seconds = Array[PackedFloat64Array]([PackedFloat64Array(77.04, 43.33, 27.12, 18.16, 13.28, 10.73), PackedFloat64Array(40.82, 24.02, 14.79, 9.97, 7.18, 5.78), PackedFloat64Array(40.65, 23.93, 14.98, 10.01, 7.23, 5.8), PackedFloat64Array(41.23, 24.19, 15.11, 10.02, 7.29, 5.82)])

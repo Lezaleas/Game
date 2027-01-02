@@ -22,7 +22,7 @@ func setup(perk_tree: PerkTree, perk_tier: PerkTier, _hero_id) -> void:
 	if effects:
 		var main_effect: = effects[0]
 		if main_effect is SkillPerk:	# make description match the skill if applicable
-			description = main_effect.skill.description
+			description = main_effect.skill.get_description()
 			
 func unlock_or_remove(true_to_unlock:bool) -> void:
 	var hero = RunManager.heroes[hero_id]

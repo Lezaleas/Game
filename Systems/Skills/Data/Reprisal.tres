@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_reprisal")
 skill_name = "Reprisal"
-description = "when ally loses a clash, attack the winner"
-power = 1.0
+description = "When an ally loses a clash, attack the winner with {power%} strength"
+power = 0.25
 order = 0
 mana_cost = 0
 metadata/_custom_type_script = "uid://bqojr5tnge58i"

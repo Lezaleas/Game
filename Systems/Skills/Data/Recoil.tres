@@ -5,8 +5,8 @@
 
 [resource]
 script = ExtResource("1_recoil")
-distance = 100
+distance = 30
 skill_name = "Recoil"
-description = "Recoil: boost damage, but jump backwards on casting attacks"
-power = 0.25
+description = "Your attacks deal {power%} more damage, but each one pushes you back {distance}"
+power = 0.5
 metadata/_custom_type_script = "uid://bgpqrsujgldxy"

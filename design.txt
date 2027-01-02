@@ -137,6 +137,7 @@ BATTLE FLOW
   to modify or cancel them before resolution.
 - An attack to a single target asks the skills who gets it (CmdAim) before it's cast. Its damage
   starts from its potency (1 is a normal attack), then spirit, wisdom and the skills change it.
+  Every attack pushes a bit (MIN_PUSH), or a clash where nobody can push the other would never end.
 - OvertakeHandler compares the order of each team once per tick, after everyone has moved, and
   tells the skills who got ahead of whom (CmdOvertake).
 - ManaHandler runs once per tick, before fighters walk: it decays mana, casts
@@ -402,6 +403,11 @@ the harder one of them pushes the other, the sooner it wins:
 
 Make the table again after a big change in the balance. RematchTests fails when it's too old.
 
+Every skill should be worth as much as making its fighter 25% stronger at one thing. The one they are
+compared with is BaselineSkill: every attack of its fighter pushes SKILL_BASELINE more. On average, over all
+the creatures: a skill can be worth more on a creature that fits it, and less on another. To give numbers to
+a new skill, use BalanceRun (see BALANCE RUNS) until its worth is about 1.
+
 
 --------------------------------------------------------------------------------
 TESTS
@@ -417,8 +423,8 @@ code: if the change wasn't meant to affect the balance, every result has to stay
 After changing the balance on purpose, save the new results by adding "-- save" at the end.
 It also checks that the log of each battle is complete.
 
-SkillTests checks what each generator, ultimate and buff does, in small battles made for it. Add a
-check there for each new one.
+SkillTests checks what each skill, generator, ultimate and buff does, in small battles made for it.
+Add a check there for each new one.
 
 StatsTests checks that the numbers the player sees about a battle add up to what happened in it.
 SkillGridTests makes random changes to a team and checks that the rules for picking skills hold
@@ -455,8 +461,14 @@ can be from the real one (+-), so more battles give better results. A run is com
 one before if both had the same options: run it, change the balance, and run it again.
 All the options are at the start of BalanceRun.gd.
 
+The worth of a skill is how much it helps to win next to BaselineSkill, so it should be about 1. Some
+fighters have it, or a skill that does nothing, instead of one of theirs. It needs many more battles:
+
+  godot --headless --path . res://Tools/BalanceRun.tscn -- battles=25000 levels=0
+
 Tools/ProgressionRun.tscn plays whole runs with an average player, and says how many battles each
-round wins. Run it after changing the Rounds registry, the creatures or what a run starts with.
+round wins. Run it after changing the Rounds registry, the creatures, the skills or what a run starts
+with.
 
 Tools/AdvantageRun.tscn makes the AdvantageTable (see WHAT A SKILL IS WORTH) in some minutes.
 All of them extend SharedRun, which splits the work between several copies of the game to go faster.
@@ -515,6 +527,9 @@ SKILLS (Systems/Skills/)
   SkillsState holds the list of active skills. When a command event is raised
   (e.g. CmdClashStart), SkillsState.resolve(event) is called; each skill can
   read/modify the command before it executes. Data is in the Skills registry.
+  They go by their order, no matter whose they are: the ones that limit a hit (Block,
+  FrostShield) go after the ones that make it stronger. The description of a skill can have
+  its numbers, like {power} or {power%}, so they don't have to be written again in the text.
 
   Between battles, SkillGrid (Logic/) has all the rules for picking skills.
   HeroState only stores which slot the fighter picked on each column, and SkillGrid

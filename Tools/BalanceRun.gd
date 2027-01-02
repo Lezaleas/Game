@@ -6,6 +6,8 @@ extends SharedRun
 ## It fights two kinds of battles:
 ## - Random teams against each other: creatures of the same stage, with random skills, generators and
 ##   ultimates. Each thing should win about 50%. If a skill wins 60%, it's better than the others.
+##   The worth of a skill is how much it helps next to the BaselineSkill, so it should be about 1. It takes
+##   many battles to know it: with 25000 it can be off by 0.2, and they take about 8 minutes.
 ## - Every level, against random teams of its stage with their own skills.
 ##
 ## The results are also saved in RESULTS_TEXT. Each run says how much it changed since the last one, so
@@ -20,8 +22,11 @@ extends SharedRun
 
 const LAST_RESULTS = "user://balance.json"
 const RESULTS_TEXT = "user://balance.txt"
+const COMPARED = 0.4 # how many fighters have one of the skills that the others are compared with
 
 var _run: RunState # only with team=run
+var _compared_with := [BaselineSkill.create(BaselineSkill.NOTHING, 0.0),
+	BaselineSkill.create(BaselineSkill.BASELINE, Defines.SKILL_BASELINE)]
 
 func _get_default_options() -> Dictionary:
 	return {"battles": 5000, "levels": 200, "skills": 2, "team": "random"}
@@ -76,7 +81,10 @@ func _get_random_setup(rng: RandomNumberGenerator) -> BattleSetup:
 	setup.stage = stages[rng.randi_range(0, stages.size() - 1)]
 	setup.rng_seed = rng.randi()
 	for x in Defines.TEAM_SIZE * Defines.NUMBER_OF_TEAMS:
-		setup.fighters.append(get_random_fighter(setup.stage, options.skills, rng))
+		var fighter := get_random_fighter(setup.stage, options.skills, rng)
+		if fighter.skills and rng.randf() < COMPARED:
+			fighter.skills[0] = _compared_with[rng.randi_range(0, 1)]
+		setup.fighters.append(fighter)
 	return setup
 
 func _get_level_setup(level: LevelData, rng: RandomNumberGenerator) -> BattleSetup:

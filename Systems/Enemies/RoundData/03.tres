@@ -5,4 +5,4 @@
 [resource]
 script = ExtResource("1")
 evolved = 1
-strength = 0.75
+strength = 0.83

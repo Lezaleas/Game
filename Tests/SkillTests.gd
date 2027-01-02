@@ -1,6 +1,6 @@
 extends TestScene
 
-## Checks that the generators, the ultimates and the buffs do what they say, in small battles made for it:
+## Checks that the skills, the generators, the ultimates and the buffs do what they say, in small battles made for it:
 ##   godot --headless --path . res://Tests/SkillTests.tscn
 
 const ATTRIBUTE = 10 # of everyone, if nothing else is said
@@ -25,6 +25,12 @@ func run() -> void:
 	check("Tag Team moves the winner back and the wisest ally forward", _try_tag_team())
 	check("Miasma stops the enemies from recovering stamina, for a while", _try_miasma())
 	check("Hexstrike answers to debuffs, and only to them", _try_hexstrike())
+	check("The skills that attack do it when they have to, each one with its own strength", _try_attacks())
+	check("The skills that change a hit do it in order, and every hit pushes a bit", _try_hits())
+	check("The skills that change the attacks after a clash do it when they win", _try_links())
+	check("The skills that give attributes take them back later", _try_attributes())
+	check("The skills that give or take stamina do it", _try_stamina())
+	check("Jump and Teleport move as far as they have to", _try_moves())
 	check("Every skill, generator and ultimate can be cast and explained", _look_at_texts())
 
 ## a battle where the first fighter of the blue team has these skills. The rest have none that matter
@@ -56,6 +62,19 @@ func _earn(action: Callable) -> float:
 
 func _power() -> float:
 	return _blue[0].mana.generator.power
+
+## the first skill of the first fighter
+func _skill() -> Skill:
+	return _battle.state.skills.list[0]
+
+## what the skills do when someone wins a clash. Nobody else attacks
+func _clash(winner: FighterState, loser: FighterState) -> CmdClashLink:
+	var links: Array[FighterState] = []
+	return _battle.resolve(CmdClashLink.new(winner, links, loser, 1.0))
+
+func _start_turns(seconds: float) -> void:
+	for turn in Defines.seconds_to_turns(seconds):
+		_battle.resolve(CmdTurnStart.new())
 
 func _cast_ultimate(fighter: FighterState = _blue[0]) -> void:
 	fighter.mana.ultimate.cast()
@@ -272,9 +291,153 @@ func _try_miasma() -> PackedStringArray:
 func _try_hexstrike() -> PackedStringArray:
 	var problems := PackedStringArray()
 	_start("Conquest", "Miasma", ["Hexstrike"], "MirrorShield")
-	var hit: float = 100.0 * _blue[0].battle.state.skills.list[0].power
+	var hit := 100.0 * _skill().power
 	_compare(problems, "with poison", _damage_of(_red, _cast_ultimate), [hit, hit, hit, hit])
 	_compare(problems, "with something good", _damage_of(_red, _cast_ultimate.bind(_red[0])), [0, 0, 0, 0])
+	return problems
+
+func _try_attacks() -> PackedStringArray:
+	var problems := PackedStringArray()
+	var nothing := [0, 0, 0, 0]
+	_start("Conquest", "Nova", ["Manablade"])
+	_compare(problems, "Manablade", _damage_of(_red, _clash.bind(_blue[0], _red[1])), [0, 100 * _skill().power, 0, 0])
+	_compare(problems, "Manablade losing", _damage_of(_red, _clash.bind(_red[1], _blue[0])), nothing)
+	_start("Conquest", "Nova", ["Counter"])
+	_compare(problems, "Counter", _damage_of(_red, _clash.bind(_red[1], _blue[0])), [0, 100 * _skill().power, 0, 0])
+	_compare(problems, "Counter when an ally loses", _damage_of(_red, _clash.bind(_red[1], _blue[1])), nothing)
+	_start("Conquest", "Nova", ["Reprisal"])
+	_compare(problems, "Reprisal", _damage_of(_red, _clash.bind(_red[1], _blue[1])), [0, 100 * _skill().power, 0, 0])
+	_compare(problems, "Reprisal when it loses", _damage_of(_red, _clash.bind(_red[1], _blue[0])), nothing)
+	_start("Conquest", "Nova", ["Monk"])
+	for x in _skill().losses_needed - 1:
+		_compare(problems, "Monk too soon", _damage_of(_red, _clash.bind(_red[1], _blue[0])), nothing)
+	_compare(problems, "Monk", _damage_of(_red, _clash.bind(_red[1], _blue[0])), [0, 3 * 100 * _skill().power, 0, 0])
+	_start("Conquest", "Nova", ["BloodMage"])
+	for x in _skill().attacks_needed - 1:
+		_compare(problems, "Bloodmage too soon", _damage_of(_red, _attack.bind(_red[0], _blue[0])), nothing)
+	_compare(problems, "Bloodmage", _damage_of(_red, _attack.bind(_red[1], _blue[0])), [0, 100 * _skill().power, 0, 0])
+	_start("Conquest", "Nova", ["ShadowCast"])
+	_compare(problems, "ShadowCast too soon", _damage_of(_red, _start_turns.bind(_skill().cooldown / 2)), nothing)
+	_compare(problems, "ShadowCast", _damage_of(_red, _start_turns.bind(_skill().cooldown / 2)), [0, 0, 0, 100 * _skill().power])
+	return problems
+
+func _try_hits() -> PackedStringArray:
+	var problems := PackedStringArray()
+	var hit := func(attacker: FighterState, target: FighterState, potency := 1.0) -> float:
+		return _damage_of([target] as Array[FighterState], _attack.bind(attacker, target, potency))[0]
+	_start("Conquest", "Nova", ["Ranger"])
+	_compare(problems, "Ranger with full stamina", hit.call(_blue[0], _red[0]), 100)
+	_blue[0].gain_stamina(-50)
+	_compare(problems, "Ranger with half of it", hit.call(_blue[0], _red[0]), 100 * (1 + _skill().power / 2))
+	_start("Conquest", "Nova", ["Sniper"])
+	_blue[0].move_to(_red[0].position_x - Defines.SNIPER_DISTANCE / 2.0)
+	_compare(problems, "Sniper", hit.call(_blue[0], _red[0]), 100 * (1 + _skill().power / 2))
+	_blue[0].move_to(_red[0].position_x - Defines.SNIPER_DISTANCE * 2.0)
+	_compare(problems, "Sniper from too far", hit.call(_blue[0], _red[0]), 100 * (1 + _skill().power))
+	_start("Conquest", "Nova", ["Recoil"])
+	var before := _blue[0].position_x
+	_compare(problems, "Recoil", hit.call(_blue[0], _red[0]), 100 * (1 + _skill().power))
+	_compare(problems, "how far back Recoil goes", before - _blue[0].position_x, _skill().distance)
+	_start("Conquest", "Nova", ["Block"])
+	_compare(problems, "Block", hit.call(_red[0], _blue[0]), 100 - _skill().power)
+	_compare(problems, "Block with a weak attack", hit.call(_red[0], _blue[0], 0.1), Defines.MIN_PUSH)
+	_start("Conquest", "Nova", ["FrostShield"])
+	_compare(problems, "FrostShield with a normal attack", hit.call(_red[0], _blue[0]), 100)
+	_compare(problems, "FrostShield with a strong one", hit.call(_red[0], _blue[0], 10), _skill().power)
+	# hitting itself uses them all
+	_start("Conquest", "Nova", ["Block", "Ranger"])
+	_blue[0].gain_stamina(-50)
+	_compare(problems, "Block after Ranger", hit.call(_blue[0], _blue[0]),
+		100 * (1 + _battle.state.skills.list[1].power / 2) - _skill().power)
+	_start("Conquest", "Nova", ["FrostShield", "Block", "Recoil"])
+	_compare(problems, "FrostShield after the rest", hit.call(_blue[0], _blue[0], 10), _skill().power)
+	return problems
+
+func _try_links() -> PackedStringArray:
+	var problems := PackedStringArray()
+	for skill in ["Berserk", "Triumph", "Charm", "Rogue"]:
+		_start("Conquest", "Nova", [skill])
+		_blue[0].gain_stamina(-50)
+		_red[1].gain_stamina(-50)
+		var command := _clash(_blue[0], _red[1])
+		_compare(problems, skill, command.damage_mult, _skill().power if skill in ["Triumph", "Charm"] else 1 + _skill().power / 2)
+		if command.links != (([_red[0], _red[2], _red[3]] if skill == "Charm" else []) as Array[FighterState]):
+			problems.append("%s: these attack the loser: %s" % [skill, command.links])
+		_compare(problems, skill + " when an ally wins", _clash(_blue[1], _red[1]).damage_mult, 1)
+	return problems
+
+func _try_attributes() -> PackedStringArray:
+	var problems := PackedStringArray()
+	var get_next := func(attribute: Defines.ATTRIBUTE) -> float: return _blue[0].attributes[attribute].get_next()
+	_start("Conquest", "Nova", ["Anger"])
+	for x in 2:
+		_attack(_red[0], _blue[0])
+	_compare(problems, "Anger", get_next.call(Defines.ATTRIBUTE.Pwr), ATTRIBUTE * (1 + 2 * _skill().power))
+	_clash(_red[0], _blue[0])
+	_compare(problems, "Anger after a clash", get_next.call(Defines.ATTRIBUTE.Pwr), ATTRIBUTE)
+	_start("Conquest", "Nova", ["Rogue"])
+	_red[0].gain_stamina(-50)
+	for x in 2:
+		_battle.resolve(CmdClashStart.new(_blue[0], _red[0]))
+	_compare(problems, "Rogue", get_next.call(Defines.ATTRIBUTE.Pwr), ATTRIBUTE * (1 + 2 * _skill().power / 2))
+	_clash(_red[0], _blue[0])
+	_compare(problems, "Rogue after losing", get_next.call(Defines.ATTRIBUTE.Pwr), ATTRIBUTE * (1 + 2 * _skill().power / 2))
+	_clash(_blue[0], _red[0])
+	_compare(problems, "Rogue after winning", get_next.call(Defines.ATTRIBUTE.Pwr), ATTRIBUTE)
+	_start("Conquest", "Nova", ["Focus"])
+	_start_turns(3)
+	_compare(problems, "Focus", get_next.call(Defines.ATTRIBUTE.Spi), ATTRIBUTE * (1 + 3 * _skill().power))
+	_attack(_red[0], _blue[0])
+	_compare(problems, "Focus after a hit", get_next.call(Defines.ATTRIBUTE.Spi), ATTRIBUTE)
+	_start("Conquest", "Nova", ["Paladin"])
+	for x in 2:
+		_clash(_blue[0], _red[0])
+	_compare(problems, "Paladin", get_next.call(Defines.ATTRIBUTE.Wis), ATTRIBUTE * (1 + 2 * _skill().power))
+	_clash(_blue[1], _red[0])
+	_compare(problems, "Paladin when an ally clashes", get_next.call(Defines.ATTRIBUTE.Wis), ATTRIBUTE)
+	_start("Conquest", "Nova", ["Lancer"])
+	var get_bonus := func(ally: FighterState) -> float:
+		return _battle.resolve(CmdClashStart.new(ally, _red[0])).blue_strength_bonus
+	_compare(problems, "Lancer", [_blue[1], _blue[3], _blue[0]].map(get_bonus), [ATTRIBUTE * _skill().power, 0, 0]) # the second is too far
+	return problems
+
+func _try_stamina() -> PackedStringArray:
+	var problems := PackedStringArray()
+	# what each one of both teams gains after doing something with half of the stamina
+	var compare := func(title: String, action: Callable, expected: Array) -> void:
+		for fighter in _battle.state.fighters:
+			fighter.gain_stamina(50 - fighter.stamina)
+		action.call()
+		_compare(problems, title, _battle.state.fighters.map(func(fighter): return fighter.stamina - 50), expected)
+	_start("Conquest", "Nova", ["Adrenaline"])
+	compare.call("Adrenaline", _clash.bind(_red[0], _blue[0]), [_skill().power, 0, 0, 0, 0, 0, 0, 0])
+	compare.call("Adrenaline when it wins", _clash.bind(_blue[0], _red[0]), [0, 0, 0, 0, 0, 0, 0, 0])
+	_start("Conquest", "Nova", ["Guerrilla"])
+	compare.call("Guerrilla", _clash.bind(_red[0], _blue[0]), [0, 0, 0, 0, -_skill().power, 0, 0, 0])
+	_start("Conquest", "Nova", ["Sergeant"])
+	var gain := _skill().power
+	compare.call("Sergeant", _clash.bind(_blue[0], _red[0]), [0, gain, gain, gain, 0, 0, 0, 0])
+	_start("Conquest", "Nova", ["BloodRush"])
+	compare.call("BloodRush with a weak attack", _attack.bind(_blue[0], _red[0], _skill().power / 100 * 0.9), [0, 0, 0, 0, 0, 0, 0, 0])
+	compare.call("BloodRush", _attack.bind(_blue[0], _red[0], _skill().power / 100 * 1.1), [_skill().stamina_to_gain, 0, 0, 0, 0, 0, 0, 0])
+	return problems
+
+func _try_moves() -> PackedStringArray:
+	var problems := PackedStringArray()
+	_start("Conquest", "Nova", ["Jump"])
+	var jump := func() -> float:
+		var before := _blue[0].position_x
+		_start_turns(_skill().cooldown)
+		return _blue[0].position_x - before
+	_compare(problems, "Jump", jump.call(), ATTRIBUTE * Defines.MOVE_SPEED * _skill().power / Defines.TURN_DURATION)
+	_blue[0].move_to(_red[3].position_x - Defines.CLASH_ENGAGE_RANGE - 10)
+	_compare(problems, "Jump next to the enemies", jump.call(), 10)
+	_start("Conquest", "Nova", ["Teleport"])
+	var walk := func(spirit: float) -> float:
+		_blue[0].attributes[Defines.ATTRIBUTE.Spi].set_base(spirit).update()
+		return _battle.resolve(CmdWalk.new(_blue[0], 30)).distance
+	_compare(problems, "Teleport", walk.call(3 * ATTRIBUTE / _skill().power), 90)
+	_compare(problems, "Teleport with little spirit", walk.call(ATTRIBUTE / 2.0), 30)
 	return problems
 
 ## a creature with each one fights a whole battle, and the screens have something to say about it
@@ -283,8 +446,8 @@ func _look_at_texts() -> PackedStringArray:
 	for registry: Registry in [Defines.skills, Defines.generators, Defines.ultimates]:
 		var names := {}
 		for skill: Skill in Utils.get_entries(registry):
-			if not skill.skill_name or not skill.get_text() or skill.get_text().ends_with("."):
-				problems.append("%s has no name, or its text is wrong" % skill.resource_path)
+			if not skill.skill_name or not skill.get_text() or skill.get_text().ends_with(".") or "{" in skill.get_text():
+				problems.append("%s has no name, or its text is wrong: %s" % [skill.resource_path, skill.get_text()])
 			if skill.skill_name in names:
 				problems.append("%s is twice" % skill.skill_name)
 			names[skill.skill_name] = true

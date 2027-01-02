@@ -201,9 +201,7 @@ func describe_mana(id: int, moment: BattleMoment) -> String:
 
 func describe_skill(fighter: int, skill_id: int, moment: BattleMoment) -> String:
 	var skill := setup.get_skill(skill_id)
-	# some descriptions already start with the name
-	return "%s: %s\n%s" % [skill.skill_name, skill.description.trim_prefix(skill.skill_name + ": "),
-		"\n".join(_get_results(fighter, skill_id, moment))]
+	return "%s: %s\n%s" % [skill.skill_name, skill.get_description(), "\n".join(_get_results(fighter, skill_id, moment))]
 
 ## what a skill has done until a moment
 func _get_results(fighter: int, skill_id: int, moment: BattleMoment) -> PackedStringArray:

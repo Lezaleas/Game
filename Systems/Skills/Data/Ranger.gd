@@ -1,11 +1,10 @@
 extends Skill
 class_name Ranger
 
-# Ranger: the lower your stamina is, gain magic%
+# Ranger: the lower your stamina is, gain magic%. Power is the gain without any stamina
 
 func SelfAttack(command: CmdAttack) -> CmdAttack:
-	var missing_stamina = Defines.MAX_STAMINA - owner.stamina
-	var bonus_mult = missing_stamina * power
+	var bonus_mult = owner.get_missing_stamina() * power
 	
 	if bonus_mult > 0:
 		command.damage *= (1.0 + bonus_mult)

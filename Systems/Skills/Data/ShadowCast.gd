@@ -1,14 +1,16 @@
 extends Skill
 class_name ShadowCast
 
-var cooldown: int = Defines.SHADOW_CAST_COOLDOWN
+# cast an attack every x seconds
 
-# cast an attack every 10 seconds
+@export var cooldown: float # seconds
+
+var turns: int = 0 # since the last one
 
 func TurnStart(command: CmdTurnStart) -> CmdTurnStart:
-	cooldown -= 1
-	if cooldown == 0:
-		cooldown = Defines.SHADOW_CAST_COOLDOWN
+	turns += 1
+	if turns >= Defines.seconds_to_turns(cooldown):
+		turns = 0
 		owner.battle.attack_handler.cast(owner, element, power, Defines.TARGETING_TYPE.Leader)
 		entry("casts an attack")
 	return command

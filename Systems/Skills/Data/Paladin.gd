@@ -1,7 +1,7 @@
 extends Skill
 class_name Paladin
 
-# Paladin: gain 5% defense after clashing. lose all stacks of this skill on ally clashing
+# Paladin: gain wisdom after winning a clash. lose all stacks of this skill on ally clashing
 
 var stacks: int = 0
 

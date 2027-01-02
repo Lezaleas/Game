@@ -4,9 +4,10 @@
 
 [resource]
 script = ExtResource("1_monk")
+losses_needed = 3
 skill_name = "Monk"
-description = "Monk: every x clashes lost, trigger a link attack from allies on the clash winner"
-power = 3.0
+description = "Every {losses_needed} clashes lost, your allies attack the clash winner with {power%} strength"
+power = 0.8
 order = 0
 mana_cost = 0
 metadata/_custom_type_script = "uid://bsqw3nhjy22jf"

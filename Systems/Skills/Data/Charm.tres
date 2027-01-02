@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_charm")
 skill_name = "Charm"
-description = "When winning a clash, the loser gets attacked by his allies instead of yours"
+description = "When winning a clash, the loser gets attacked by his allies instead of yours, with {power%} strength"
+power = 1.15
 order = -5
 metadata/_custom_type_script = "uid://c6xb6lelea20o"

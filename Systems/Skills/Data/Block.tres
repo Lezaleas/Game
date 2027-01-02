@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_block")
 skill_name = "Block"
-description = "reduces damage"
-power = 15.0
+description = "Every attack against you deals {power} less damage"
+power = 22.0
+order = 10
 metadata/_custom_type_script = "uid://dqkimwh8vsmux"

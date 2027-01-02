@@ -5,8 +5,8 @@
 
 [resource]
 script = ExtResource("1_bloodrush")
-stamina_to_gain = 100.0
+stamina_to_gain = 30.0
 skill_name = "BloodRush"
-description = "if you deal more than x damage, regain x stamina"
-power = 500.0
+description = "When you deal more than {power} damage with an attack, regain {stamina_to_gain} stamina"
+power = 150.0
 metadata/_custom_type_script = "uid://drbv35g37hk55"

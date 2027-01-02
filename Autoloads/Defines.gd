@@ -21,6 +21,7 @@ const MOVE_SPEED = 3 # multiplier for movespeed when the turn starts
 const CLASH_ENGAGE_RANGE = 100 # if whithin this distance, fighters engage in a clash
 const CLASH_CRIT_MULT = 2.0 # damage multiplier of the links after a critical clash
 const ATTACK_MULT = 100 # multiplier for all attacks
+const MIN_PUSH = 10.0 # no attack pushes less than this, or a clash where nobody can push the other would never end
 const ATTACK_CRIT_MULT = 2.0 # damage multiplier of a critical attack
 # a battle on screen that lasts this many seconds is stopped, and the player loses it. It's only there so a
 # battle that never ends doesn't freeze the game
@@ -68,10 +69,8 @@ const VANGUARD_MAX_REDUCTION = 0.8 # Vanguard can't reduce damage by more than t
 # skills. The rest of their numbers are in the data of each skill
 const SKILL_SLOTS = 4 # skills a creature can have, one per row of the grid
 const SKILL_POOL_WEIGHT = 1.0 # how likely each skill is to be drawn for an item, compared to the others
-const COUNTER_POTENCY = 1.0 # strength of the attacks made by Bloodmage, Counter, Monk and Reprisal
-const JUMP_COOLDOWN = 25 # turns
-const SHADOW_CAST_COOLDOWN = 50 # turns
-const SNIPER_DISTANCE = 1000 # distance to the target that gives Sniper its whole bonus
+const SKILL_BASELINE = 0.25 # each skill should help as much as attacks that push this much more. See BaselineSkill
+const SNIPER_DISTANCE = RIGHT_BOUNDARY # distance to the target that gives Sniper its whole bonus
 # creatures
 const CRITTER_ATTRIBUTES = [0,0,0,0, 1,1,1,1,1,1,1] # a creature before it gets the main ones from an enemy
 const CRITTER_WEAKENING = 2 # the main attributes of an enemy are divided by this when it's caught

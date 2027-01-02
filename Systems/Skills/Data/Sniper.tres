@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("1_sniper")
 skill_name = "Sniper"
-description = "Sniper: gain damage boost on attacks based on distance to the target"
-power = 0.2
+description = "The farther the target is, the more damage you deal, up to {power%} more"
+power = 0.73
 metadata/_custom_type_script = "uid://ch413jhpxp46r"

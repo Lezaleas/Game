@@ -75,7 +75,7 @@ func describe(last: Dictionary) -> String:
 		else:
 			titles.sort_custom(func(a, b): return _get_wins(data[kind][a]) > _get_wins(data[kind][b]))
 		lines.append("\n%s %s %s  %s" % [kind.rpad(NAME_WIDTH), "player wins    " if is_levels else "wins           ",
-			"change" if can_compare else "      ", "turns" if is_levels else "damage  fighters"])
+			"change" if can_compare else "      ", "turns" if is_levels else "damage  fighters" + ("  worth" if kind == "Skills" else "")])
 		for title in titles:
 			var values: Array = data[kind][title]
 			var change := ""
@@ -83,13 +83,29 @@ func describe(last: Dictionary) -> String:
 				change = "%+.1f" % (100.0 * (_get_wins(values) - _get_wins(last[kind][title])))
 			var line := "  %s %s %s  %s" % [title.rpad(NAME_WIDTH - 2), _get_rate(values[1], values[0]).rpad(15),
 				change.lpad(6), str(roundi(values[2] / values[0])).lpad(5 if is_levels else 6)]
-			lines.append(line if is_levels else line + "  %8d" % values[0])
+			if not is_levels:
+				line += "  %8d" % values[0]
+			if kind == "Skills":
+				line += "  " + _get_worth(values)
+			lines.append(line)
 	if last and not can_compare:
 		lines.append("\nThe last run had other options, so they can't be compared")
 	return "\n".join(lines)
 
 func _get_wins(values: Array) -> float:
 	return float(values[1]) / values[0]
+
+## how much a skill helps to win. 1 is as much as the baseline, and 0 is like having no skill
+func _get_worth(values: Array) -> String:
+	var nothing: Array = data.Skills.get(BaselineSkill.NOTHING, [0, 0])
+	var baseline: Array = data.Skills.get(BaselineSkill.BASELINE, [0, 0])
+	if not nothing[0] or not baseline[0]: return "-"
+	var target := _get_wins(baseline) - _get_wins(nothing)
+	if target <= 0.0: return "not enough battles"
+	var worth := (_get_wins(values) - _get_wins(nothing)) / target
+	# the three rates can be off, and the closer it is to the baseline, the less the one of nothing matters
+	var error := 1.96 * sqrt(0.25 / values[0] + 0.25 * worth ** 2 / baseline[0] + 0.25 * (1.0 - worth) ** 2 / nothing[0]) / target
+	return "%5.2f +-%.2f" % [worth, error]
 
 ## with how far it can be from the real one, 95% of the times
 func _get_rate(wins: float, count: float) -> String:

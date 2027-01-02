@@ -5,7 +5,7 @@ class_name Sniper
 
 func SelfAttack(command: CmdAttack) -> CmdAttack:
 	var dist = abs(owner.position_x - command.defender.position_x)
-	var bonus_mult = dist * power / Defines.SNIPER_DISTANCE
+	var bonus_mult = minf(dist / Defines.SNIPER_DISTANCE, 1.0) * power
 	
 	if bonus_mult > 0:
 		command.damage *= (1.0 + bonus_mult)

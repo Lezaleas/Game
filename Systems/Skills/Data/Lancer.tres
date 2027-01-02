@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("1_lancer")
 skill_name = "Lancer"
-description = "Lancer: add my power to allies clashing in engage range of mine"
-power = 1.0
+description = "Add {power%} of your power to allies clashing close to you"
+power = 0.33
 metadata/_custom_type_script = "uid://b51w40v4cb53"

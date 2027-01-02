@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("1_guerrilla")
 skill_name = "Guerrilla"
-description = "when losing a clash, the winner loses stamina"
-power = 20.0
+description = "When losing a clash, the winner loses {power} stamina"
+power = 9.0
 metadata/_custom_type_script = "uid://ctct8no6uy73u"

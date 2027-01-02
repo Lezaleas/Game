@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("2_0tkdd")
 skill_name = "Teleport"
-description = "Uses magic instead of agility to move"
-power = 1.0
+description = "Walk with {power%} of your spirit instead of your agility, if it's faster"
+power = 0.5
 metadata/_custom_type_script = "uid://dxxt77xcdxyyv"

@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_paladin")
 skill_name = "Paladin"
-description = "Paladin: gain 5% defense after clashing. lose all stacks of this skill on ally clashing"
-power = 0.05
+description = "Gain {power%} wisdom every time you win a clash. Lose it all when an ally clashes"
+power = 1.0
 order = 0
 mana_cost = 0
 metadata/_custom_type_script = "uid://w4whaqeciepr"

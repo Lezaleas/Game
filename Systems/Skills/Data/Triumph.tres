@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("1_triumph")
 skill_name = "Triumph"
-description = "Triumph: multiplies link damage when winning a clash"
-power = 1.2
+description = "When winning a clash, multiply link damage by {power}"
+power = 1.25
 metadata/_custom_type_script = "uid://dekfa58b38ie"

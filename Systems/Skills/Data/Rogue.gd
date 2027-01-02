@@ -1,27 +1,27 @@
 extends Skill
 class_name Rogue
 
-# Rogue: gain power stacks the less stamina your clashing opponent has. 
-# after winning a clash, boost links the less stamina the loser has and lose all stacks
+# Rogue: gain a part of my power the less stamina my clashing opponent has.
+# after winning a clash, boost links the less stamina the loser has and lose all that power
 
 var stacks: float = 0.0
 
 func ClashStart(command: CmdClashStart) -> CmdClashStart:
 	if command.blue_clasher == owner or command.red_clasher == owner:
 		var opponent = command.red_clasher if command.blue_clasher == owner else command.blue_clasher
-		var gain = (Defines.MAX_STAMINA - opponent.stamina) * power
+		var gain = opponent.get_missing_stamina() * power
 		stacks += gain
-		owner.attributes[Defines.ATTRIBUTE.Pwr].increase_base(gain)
-		entry("observed opponent's weakness and gained %s power stacks. Total: %s" % [int(gain), int(stacks)])
+		owner.attributes[Defines.ATTRIBUTE.Pwr].increase_mult(gain)
+		entry("observed opponent's weakness and gained %s%% power. Total: %s%%" % [int(gain * 100), int(stacks * 100)])
 	return command
 
 func SelfClashLink(command: CmdClashLink) -> CmdClashLink:
 	# Only triggers if owner is winner
-	var bonus = (Defines.MAX_STAMINA - command.loser.stamina) * power
+	var bonus = command.loser.get_missing_stamina() * power
 	command.damage_mult *= (1.0 + bonus)
-	entry("exploited opening with %s%% damage boost and resetting %s power stacks" % [int(bonus * 100), int(stacks)])
+	entry("exploited opening with %s%% damage boost and lost %s%% power" % [int(bonus * 100), int(stacks * 100)])
 	
 	# Reset stacks
-	owner.attributes[Defines.ATTRIBUTE.Pwr].increase_base(-stacks)
+	owner.attributes[Defines.ATTRIBUTE.Pwr].increase_mult(-stacks)
 	stacks = 0
 	return command

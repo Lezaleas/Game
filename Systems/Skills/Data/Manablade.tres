@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_manablade")
 skill_name = "Manablade"
-description = "Manablade: when winning a clash, attack the loser"
+description = "When winning a clash, attack the loser with {power%} strength"
 power = 1.0
 order = 0
 mana_cost = 0

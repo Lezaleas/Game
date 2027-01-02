@@ -40,6 +40,6 @@ func refresh() -> void:
 				if skill == null: continue
 				var s_lbl = Label.new()
 				s_lbl.text = "[" + skill.skill_name + "]"
-				s_lbl.tooltip_text = skill.description
+				s_lbl.tooltip_text = skill.get_description()
 				s_lbl.mouse_filter = Control.MOUSE_FILTER_PASS
 				skills_box.add_child(s_lbl)

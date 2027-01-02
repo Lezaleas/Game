@@ -5,7 +5,8 @@
 
 [resource]
 script = ExtResource("2_v2t21")
+attacks_needed = 4
 skill_name = "Bloodmage"
-description = "Every 3rd attack received, counter attack"
-power = 3.0
+description = "Every {attacks_needed} attacks received, counterattack with {power%} strength"
+power = 1.0
 metadata/_custom_type_script = "uid://cmtajq8hqrlr4"

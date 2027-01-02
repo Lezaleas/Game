@@ -1,11 +1,10 @@
 extends Skill
 class_name Berserk
 
-# Berserk: the lower your stamina is, boost link damage% on clash win
+# Berserk: the lower your stamina is, boost link damage% on clash win. Power is the boost without any stamina
 
 func SelfClashLink(command: CmdClashLink) -> CmdClashLink:
-	var missing_stamina = Defines.MAX_STAMINA - owner.stamina
-	var bonus_mult = missing_stamina * power
+	var bonus_mult = owner.get_missing_stamina() * power
 	
 	if bonus_mult > 0:
 		command.damage_mult *= (1.0 + bonus_mult)

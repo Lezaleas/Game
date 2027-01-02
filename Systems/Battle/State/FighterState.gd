@@ -39,6 +39,10 @@ func gain_stamina(amount: float) -> void:
 	if stamina != before:
 		battle.events.add(BattleEvent.Type.STAMINA_CHANGED, null, self, stamina - before, stamina)
 
+## from 0 with all its stamina to 1 without any
+func get_missing_stamina() -> float:
+	return 1.0 - float(stamina) / Defines.MAX_STAMINA
+
 ## returns the id of its event
 func walk(distance: float) -> int:
 	position_x += distance

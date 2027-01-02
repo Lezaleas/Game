@@ -4,7 +4,8 @@
 
 [resource]
 script = ExtResource("1_jump")
+cooldown = 5.0
 skill_name = "Jump"
-description = "jump every 5 seconds"
-power = 15.0
+description = "Every {cooldown} seconds, jump as far as you walk in {power} seconds"
+power = 1.5
 metadata/_custom_type_script = "uid://dqoodkaws0ckq"

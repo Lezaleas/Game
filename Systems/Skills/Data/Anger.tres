@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_anger")
 skill_name = "Anger"
-description = "when damaged, gain a stack. when clashing, convert all stacks into power"
-power = 1.0
+description = "Every time you are damaged, gain {power%} power until your next clash"
+power = 0.25
 order = 0
 mana_cost = 0
 metadata/_custom_type_script = "uid://is23djry48un"

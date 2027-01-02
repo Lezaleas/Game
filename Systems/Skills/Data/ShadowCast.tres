@@ -5,7 +5,8 @@
 
 [resource]
 script = ExtResource("1_shadowcast")
+cooldown = 5.0
 skill_name = "ShadowCast"
-description = "cast an attack every 10 seconds"
-power = 1.0
+description = "Attack the closest enemy every {cooldown} seconds with {power%} strength"
+power = 1.1
 metadata/_custom_type_script = "uid://x8vxdthkohvo"
