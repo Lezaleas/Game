@@ -7,7 +7,7 @@ extends SharedRun
 ## - Random teams against each other: creatures of the same stage, with random skills, generators and
 ##   ultimates. Each thing should win about 50%. If a skill wins 60%, it's better than the others.
 ##   The worth of a skill is how much it helps next to the BaselineSkill, so it should be about 1. It takes
-##   many battles to know it: with 25000 it can be off by 0.2, and they take about 8 minutes.
+##   many battles to know it: with 25000 it can be off by 0.2, and they take about 5 minutes.
 ## - Every level, against random teams of its stage with their own skills.
 ##
 ## The results are also saved in RESULTS_TEXT. Each run says how much it changed since the last one, so
