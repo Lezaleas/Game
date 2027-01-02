@@ -9,6 +9,6 @@ func SelfAttack(command: CmdAttack) -> CmdAttack:
 	
 	if bonus_mult > 0:
 		command.damage *= (1.0 + bonus_mult)
-		entry("calculated trajectory for distance %s, gaining %s%% damage boost" % [int(dist), int(bonus_mult * 100)])
+		entry("calculated trajectory for distance %s, gaining %s%% damage boost", int(dist), int(bonus_mult * 100))
 		
 	return command

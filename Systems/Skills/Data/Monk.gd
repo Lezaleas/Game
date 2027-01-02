@@ -19,7 +19,7 @@ func ClashLink(command: CmdClashLink) -> CmdClashLink:
 					attackers_count += 1
 			
 			if attackers_count > 0:
-				entry("lost another clash (%s total) and allies retaliated against %s" % [losses, command.winner])
+				entry("lost another clash (%s total) and allies retaliated against %s", losses, command.winner)
 			
 			losses = 0
 	return command

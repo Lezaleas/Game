@@ -101,8 +101,7 @@ func _find_wrong_causes(index: int, battle: Battle, problems: PackedStringArray)
 func _compare_without_log() -> PackedStringArray:
 	var problems := PackedStringArray()
 	for index in range(0, TestBattles.COUNT, 5):
-		var battle := Battle.new(TestBattles.get_setup(index))
-		battle.events.recording = false
+		var battle := Battle.new(TestBattles.get_setup(index), false)
 		battle.simulator.simulate()
 		if battle.events.events or _describe(index, battle) != _describe(index, _fight(index)):
 			problems.append("battle %d" % index)

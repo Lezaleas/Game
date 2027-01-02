@@ -139,8 +139,7 @@ func _fight_round() -> void:
 		setup.rng_seed = hash([_setup.rng_seed, battle]) # the same luck for all the skills, to compare them better
 		setup.push_luck = Defines.ADVANTAGE_LUCK
 		_speeds[skill_id][battle] = AdvantageTable.measure(setup)
-	# only with half of the processor, because the game goes on
-	var task := WorkerThreadPool.add_group_task(fight, skills.size() * Defines.REMATCH_ROUND_BATTLES, maxi(1, OS.get_processor_count() / 2))
+	var task := WorkerThreadPool.add_group_task(fight, skills.size() * Defines.REMATCH_ROUND_BATTLES, Defines.BATTLE_THREADS)
 	WorkerThreadPool.wait_for_group_task_completion(task)
 	if not _stopped:
 		_finished_battles += Defines.REMATCH_ROUND_BATTLES
@@ -172,8 +171,7 @@ func _measure_limit(limit: float) -> float:
 ## fights the battle again. Returns true if the player wins
 func _wins(strength: float, without_skill: int = BattleEvent.NONE) -> bool:
 	if _stopped: return false
-	var battle := Battle.new(_change_setup(strength, without_skill))
-	battle.events.recording = false
+	var battle := Battle.new(_change_setup(strength, without_skill), false)
 	return battle.simulator.simulate(Defines.BATTLE_SAFETY_LIMIT)
 
 func _change_setup(strength: float, without_skill: int) -> BattleSetup:

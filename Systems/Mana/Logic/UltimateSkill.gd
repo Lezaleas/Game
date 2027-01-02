@@ -21,10 +21,10 @@ func _on_cast() -> void:
 	pass
 
 func TurnStart(command: CmdTurnStart) -> CmdTurnStart:
-	if is_active():
+	if turns_left > 0:
 		turns_left -= 1
-		if not is_active():
-			owner.battle.events.add(BattleEvent.Type.ULTIMATE_ENDED, owner)
+		if turns_left == 0:
+			owner.events.add(BattleEvent.Type.ULTIMATE_ENDED, owner)
 	return command
 
 func is_active() -> bool:
@@ -32,7 +32,7 @@ func is_active() -> bool:
 
 ## true if the effect is running and the fighter is in the caster's team
 func is_helping(fighter: FighterState) -> bool:
-	return is_active() and fighter.parent == owner.parent
+	return turns_left > 0 and fighter.parent == owner.parent
 
 ## how strong the effect is, from the caster's attribute
 func strength() -> float:

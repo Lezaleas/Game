@@ -19,7 +19,12 @@ func total() -> float:
 	return regular + undecayable
 
 func is_full() -> bool:
-	return total() >= Defines.MANA_ULTIMATE_COST
+	return regular + undecayable >= Defines.MANA_ULTIMATE_COST
+
+## called by generators. Does nothing unless it's the fighter's turn in the relay
+func generate(amount: float) -> void:
+	if amount > 0.0 and parent.parent.relay.get_active() == parent:
+		gain(amount)
 
 func gain(amount: float) -> void:
 	_set_regular(regular + amount)
@@ -40,14 +45,14 @@ func spend() -> float:
 func _set_regular(amount: float) -> void:
 	var change := amount - regular
 	regular = amount
-	if change != 0.0:
-		parent.battle.events.add(BattleEvent.Type.MANA_CHANGED, null, parent, change, regular)
+	if change != 0.0 and parent.events.recording:
+		parent.events.add(BattleEvent.Type.MANA_CHANGED, null, parent, change, regular)
 
 func _set_undecayable(amount: float) -> void:
 	var change := amount - undecayable
 	undecayable = amount
 	if change != 0.0:
-		parent.battle.events.add(BattleEvent.Type.UNDECAYABLE_MANA_CHANGED, null, parent, change, undecayable)
+		parent.events.add(BattleEvent.Type.UNDECAYABLE_MANA_CHANGED, null, parent, change, undecayable)
 
 func _to_string() -> String:
 	return "Mana: %d + %d" % [regular, undecayable]

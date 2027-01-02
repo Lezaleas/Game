@@ -13,8 +13,7 @@ class_name AdvantageTable
 ## how fast the blue team wins, as battles per second. If it loses it's negative, so the average of many
 ## battles is 0 when both teams are equal. A battle that takes too long is a tie
 static func measure(setup: BattleSetup) -> float:
-	var battle := Battle.new(setup)
-	battle.events.recording = false
+	var battle := Battle.new(setup, false)
 	var won := battle.simulator.simulate(Defines.ADVANTAGE_TIME_LIMIT)
 	if battle.state.turn >= Defines.seconds_to_turns(Defines.ADVANTAGE_TIME_LIMIT):
 		return 0.0

@@ -11,5 +11,5 @@ func SelfAttack(command: CmdAttack) -> CmdAttack:
 	# Jump backwards (negative distance relative to facing direction)
 	owner.jump(-distance)
 	
-	entry("recoiled from the blast, gaining %s%% damage but losing ground!" % int(power * 100))
+	entry("recoiled from the blast, gaining %s%% damage but losing ground!", int(power * 100))
 	return command

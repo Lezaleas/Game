@@ -1,39 +1,40 @@
 extends BattleHandler
 class_name BattleSimulator
 
-## fights many battles to the end at the same time, on several threads. In the editor it's only a bit
-## faster than one by one, since its version of Godot makes the threads wait for each other
+## fights many battles to the end, some of them at the same time
 static func simulate_many(battles: Array[Battle], time_limit: float = Defines.ARENA_TIME_LIMIT) -> void:
 	var task := WorkerThreadPool.add_group_task(
-		func(index: int): battles[index].simulator.simulate(time_limit), battles.size())
+		func(index: int): battles[index].simulator.simulate(time_limit), battles.size(), Defines.BATTLE_THREADS)
 	WorkerThreadPool.wait_for_group_task_completion(task)
 
 ## fights the battle to the end. The player loses if it takes longer than the limit, in seconds of battle
 ## time. Returns true if the player won
 func simulate(time_limit: float = Defines.ARENA_TIME_LIMIT) -> bool:
 	var turn_limit: int = Defines.seconds_to_turns(time_limit)
-	while not battle.state.finished:
+	while not state.finished:
 		process_turn()
-		if battle.state.turn >= turn_limit and not battle.state.finished:
+		if state.turn >= turn_limit and not state.finished:
 			battle.win_handler.lose_by_time()
-	return battle.state.won
+	return state.won
 
 # Processes a single turn of the battle
 func process_turn() -> void:
-	var state := battle.state
 	if state.finished: return
+	var parts := battle
+	var fighter_handler := parts.fighter_handler
 	state.turn += 1
-	battle.events.start_turn(state.turn)
+	events.start_turn(state.turn)
 
 	# update entities
-	for attribute in state.attributes:
+	for attribute in state.changed_attributes:
 		attribute.update()
+	state.changed_attributes.clear()
 
 	# apply skills timed by turns
-	battle.resolve(CmdTurnStart.new())
+	skills.resolve(CmdTurnStart.new())
 
 	# decay mana, cast ultimates and move the relay on
-	battle.mana_handler.process_turn()
+	parts.mana_handler.process_turn()
 
 	# tick buffs
 	for fighter in state.fighters:
@@ -41,14 +42,14 @@ func process_turn() -> void:
 
 	# walk all fighters forward and process their turn
 	for fighter in state.fighters:
-		battle.fighter_handler.walk_forward(fighter)
-		battle.fighter_handler.process_turn(fighter)
+		fighter_handler.walk_forward(fighter)
+		fighter_handler.process_turn(fighter)
 
 	# check for clashes and resolve them
-	battle.clash_handler.process_clash()
+	parts.clash_handler.process_clash()
 
 	# see who got ahead of an ally
-	battle.overtake_handler.process_turn()
+	parts.overtake_handler.process_turn()
 
 	# check if the battle has ended
-	battle.win_handler.check_win_condition()
+	parts.win_handler.check_win_condition()

@@ -8,5 +8,5 @@ class_name BloodRush
 func SelfDealDmg(command: CmdDealDmg) -> CmdDealDmg:
 	if command.damage > power:
 		owner.gain_stamina(stamina_to_gain)
-		entry("felt the rush! Gained %s stamina after dealing %s damage" % [int(stamina_to_gain), int(command.damage)])
+		entry("felt the rush! Gained %s stamina after dealing %s damage", int(stamina_to_gain), int(command.damage))
 	return command

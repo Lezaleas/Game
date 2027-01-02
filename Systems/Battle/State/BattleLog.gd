@@ -37,10 +37,10 @@ func add(type: BattleEvent.Type, source: FighterState = null, target: FighterSta
 	return event.id
 
 ## writes what each skill changed of something, as done by that skill
-func add_changes(type: BattleEvent.Type, changes: Array[CmdEvent.Change], target: FighterState,
+func add_changes(type: BattleEvent.Type, changes: Array, target: FighterState,
 		scale: float = 1.0, extra: int = 0) -> void:
 	var acting := skill
-	for change in changes:
+	for change: CmdEvent.Change in changes:
 		skill = change.skill
 		add(type, null, target, change.amount * scale, 0.0, extra)
 	skill = acting

@@ -1,11 +1,11 @@
-extends Resource
+extends RefCounted
 class_name CmdEvent
 
 var type: Defines.CMD_EVENT_TYPE
 var is_cancelled: bool = false
 var fighter_trigger: FighterState	# fighter that triggered the skill
 var tags: Array = []
-var changes: Array[Change] = [] # what the skills did to its numbers. Only when the log is recording
+var changes := [] # of Change: what the skills did to its numbers. Only when the log is recording
 
 ## what a skill did to one of the numbers of an event
 class Change:

@@ -13,6 +13,6 @@ func SelfClashLink(command: CmdClashLink) -> CmdClashLink:
 				recovered_count += 1
 		
 		if recovered_count > 0:
-			entry("won a clash and inspired %s allies to regain %s stamina" % [recovered_count, power])
+			entry("won a clash and inspired %s allies to regain %s stamina", recovered_count, power)
 			
 	return command

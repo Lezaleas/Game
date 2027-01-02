@@ -10,7 +10,7 @@ func SelfClashLink(command: CmdClashLink) -> CmdClashLink:
 		var wisest := _get_wisest_ally()
 		owner.jump(-push_back)
 		wisest.advance_to(wisest.position_x + power * wisest.direction)
-		entry("makes room for %s" % wisest)
+		entry("makes room for %s", wisest)
 	return command
 
 func _get_wisest_ally() -> FighterState:

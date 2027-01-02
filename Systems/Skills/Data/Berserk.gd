@@ -8,6 +8,6 @@ func SelfClashLink(command: CmdClashLink) -> CmdClashLink:
 	
 	if bonus_mult > 0:
 		command.damage_mult *= (1.0 + bonus_mult)
-		entry("boosted link damage by %s%% due to low stamina" % [int(bonus_mult * 100)])
+		entry("boosted link damage by %s%% due to low stamina", int(bonus_mult * 100))
 			
 	return command

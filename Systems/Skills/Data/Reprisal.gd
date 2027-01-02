@@ -6,5 +6,5 @@ class_name Reprisal
 func ClashLink(command: CmdClashLink) -> CmdClashLink:
 	if owner.are_allied(command.loser):
 		owner.battle.attack_handler.cast(owner, element, power, Defines.TARGETING_TYPE.Choose, command.winner, [AttackHandler.Tag.COUNTER])
-		entry("counter attacks after %s lost a clash" % command.loser)
+		entry("counter attacks after %s lost a clash", command.loser)
 	return command

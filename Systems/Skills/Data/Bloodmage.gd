@@ -14,7 +14,7 @@ func Attack(command: CmdAttack) -> CmdAttack:
 		
 		received_attacks += 1
 		if received_attacks >= attacks_needed:
-			entry("blood boiled after receiving %s attacks, counterattacking %s!" % [received_attacks, command.attacker])
+			entry("blood boiled after receiving %s attacks, counterattacking %s!", received_attacks, command.attacker)
 			
 			# Trigger counterattack
 			owner.battle.attack_handler.cast(owner, element, power, Defines.TARGETING_TYPE.Choose, command.attacker, [AttackHandler.Tag.COUNTER])

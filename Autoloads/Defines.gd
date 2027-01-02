@@ -26,6 +26,9 @@ const ATTACK_CRIT_MULT = 2.0 # damage multiplier of a critical attack
 # a battle on screen that lasts this many seconds is stopped, and the player loses it. It's only there so a
 # battle that never ends doesn't freeze the game
 const BATTLE_SAFETY_LIMIT = 600.0
+# how many battles are fought at the same time when there are a lot of them. More than two are slower, because Godot
+# makes the threads wait for each other
+const BATTLE_THREADS = 2
 # the advantage of a team is how much harder than an identical team it seems to push. It comes from how long it
 # takes to win: see AdvantageTable. After changing these, run Tools/AdvantageRun.tscn to measure them again
 # the ones that are measured, where 0.1 is 10%. Smaller ones take too many battles to tell them from a tie, and with

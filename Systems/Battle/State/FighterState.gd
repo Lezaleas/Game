@@ -6,6 +6,7 @@ var parent: TeamState
 ## the battle the fighter is in
 var battle: Battle:
 	get: return parent.parent.battle
+var events: BattleLog # of the battle
 var attributes: Array[AttributeState]
 var skills = [] as Array[Skill]
 var stamina: int = Defines.MAX_STAMINA
@@ -21,6 +22,7 @@ var element: int = 0
 var clashed := false
 
 func setup():
+	events = battle.events
 	buffs = BuffsState.new(self)
 	mana = ManaState.new(self)
 	var slot: = id - parent.id * Defines.TEAM_SIZE
@@ -36,8 +38,8 @@ func load_setup(data: FighterSetup) -> void:
 func gain_stamina(amount: float) -> void:
 	var before := stamina
 	stamina = clamp(stamina + amount, 0, Defines.MAX_STAMINA)
-	if stamina != before:
-		battle.events.add(BattleEvent.Type.STAMINA_CHANGED, null, self, stamina - before, stamina)
+	if stamina != before and events.recording:
+		events.add(BattleEvent.Type.STAMINA_CHANGED, null, self, stamina - before, stamina)
 
 ## from 0 with all its stamina to 1 without any
 func get_missing_stamina() -> float:
@@ -46,17 +48,17 @@ func get_missing_stamina() -> float:
 ## returns the id of its event
 func walk(distance: float) -> int:
 	position_x += distance
-	return battle.events.add(BattleEvent.Type.WALKED, null, self, distance, position_x)
+	return events.add(BattleEvent.Type.WALKED, null, self, distance, position_x)
 
 ## moves forward, or backward if it's negative
 func jump(amount: float) -> void:
 	position_x += amount * direction
-	battle.events.add(BattleEvent.Type.MOVED, null, self, amount * direction, position_x)
+	events.add(BattleEvent.Type.MOVED, null, self, amount * direction, position_x)
 
 func move_to(destination: float) -> void:
 	var distance := destination - position_x
 	position_x = destination
-	battle.events.add(BattleEvent.Type.MOVED, null, self, distance, position_x)
+	events.add(BattleEvent.Type.MOVED, null, self, distance, position_x)
 
 ## moves forward to a place, but not past the enemies: it stops where it can clash with the first one
 func advance_to(destination: float) -> void:

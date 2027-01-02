@@ -69,8 +69,7 @@ func _finish(parts: Array[Dictionary]) -> void:
 	save_data(LAST_RESULTS, results.data)
 
 func _fight(setup: BattleSetup) -> Battle:
-	var battle := Battle.new(setup)
-	battle.events.recording = false
+	var battle := Battle.new(setup, false)
 	battle.simulator.simulate()
 	return battle
 

@@ -13,19 +13,28 @@ var state: BattleState
 var events := BattleLog.new() # what happens in it
 var rng := RandomNumberGenerator.new()
 
-var simulator := BattleSimulator.new(self)
-var fighter_handler := FighterLogic.new(self)
-var clash_handler := ClashHandler.new(self)
-var attack_handler := AttackHandler.new(self)
-var mana_handler := ManaHandler.new(self)
-var overtake_handler := OvertakeHandler.new(self)
-var win_handler := WinHandler.new(self)
+var simulator: BattleSimulator
+var fighter_handler: FighterLogic
+var clash_handler: ClashHandler
+var attack_handler: AttackHandler
+var mana_handler: ManaHandler
+var overtake_handler: OvertakeHandler
+var win_handler: WinHandler
 
-## the same setup always gives the same battle
-func _init(_setup: BattleSetup) -> void:
+## the same setup always gives the same battle. Without recording the log stays empty, which is faster for the
+## battles where only the result matters
+func _init(_setup: BattleSetup, recording := true) -> void:
 	setup = _setup
+	events.recording = recording
 	rng.seed = setup.rng_seed
 	state = BattleState.new(self)
+	simulator = BattleSimulator.new(self)
+	fighter_handler = FighterLogic.new(self)
+	clash_handler = ClashHandler.new(self)
+	attack_handler = AttackHandler.new(self)
+	mana_handler = ManaHandler.new(self)
+	overtake_handler = OvertakeHandler.new(self)
+	win_handler = WinHandler.new(self)
 	assert(setup.fighters.size() == state.fighters.size(), "A battle needs two full teams")
 
 	for x in range(state.fighters.size()):
@@ -33,15 +42,16 @@ func _init(_setup: BattleSetup) -> void:
 	for fighter in state.fighters:
 		for skill in fighter.skills:
 			state.skills.add_skill(fighter, skill)
-	mana_handler.setup()
-	overtake_handler.setup()
+	mana_handler.prepare()
+	overtake_handler.prepare()
 	for attribute in state.attributes:
 		attribute.update()
-	events.start = BattleMoment.from_state(state)
+	if recording:
+		events.start = BattleMoment.from_state(state)
 
 ## passes an event through the skills that listen to it
 func resolve(command: CmdEvent) -> CmdEvent:
-	return state.skills.resolve(command, events)
+	return state.skills.resolve(command)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and state:

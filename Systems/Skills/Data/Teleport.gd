@@ -9,5 +9,5 @@ func SelfWalk(command: CmdWalk) -> CmdWalk:
 	if times_faster <= 1.0: return command
 
 	command.distance *= times_faster # so it keeps what anything else did to the walk
-	entry("warped time to walk %s distance using magic" % int(abs(command.distance)))
+	entry("warped time to walk %s distance using magic", int(abs(command.distance)))
 	return command

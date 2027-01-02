@@ -11,5 +11,5 @@ func ReceiveDmg(command: CmdReceiveDmg) -> CmdReceiveDmg:
 	if command.fighter.buffs.has(Defines.BUFF.Mirror, owner) and not AttackHandler.Tag.COUNTER in command.tags:
 		owner.battle.attack_handler.cast(command.fighter, element, command.potency, Defines.TARGETING_TYPE.Choose,
 			command.attacker, [AttackHandler.Tag.COUNTER])
-		entry("makes %s reflect an attack" % command.fighter)
+		entry("makes %s reflect an attack", command.fighter)
 	return command

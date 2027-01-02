@@ -8,7 +8,7 @@ var stacks: int = 0
 func SelfClashLink(command: CmdClashLink) -> CmdClashLink:
 	stacks += 1
 	owner.attributes[Defines.ATTRIBUTE.Wis].increase_mult(power)
-	entry("gained defense after clashing. Current stacks: %s" % stacks)
+	entry("gained defense after clashing. Current stacks: %s", stacks)
 	return command
 
 func ClashLink(command: CmdClashLink) -> CmdClashLink:
@@ -19,6 +19,6 @@ func ClashLink(command: CmdClashLink) -> CmdClashLink:
 	if (is_ally_winner or is_ally_loser) and command.winner != owner and command.loser != owner:
 		if stacks > 0:
 			owner.attributes[Defines.ATTRIBUTE.Wis].increase_mult(-power * stacks)
-			entry("lost %s stacks of defense because an ally clashed" % stacks)
+			entry("lost %s stacks of defense because an ally clashed", stacks)
 			stacks = 0
 	return command

@@ -3,7 +3,7 @@ class_name TeamState
 
 var id: int
 var parent: BattleState
-var fighters = [] as Array[FighterState]
+var fighters: Array[FighterState] = []
 var relay: RelayState
 ## blue side is 1, red side is -1
 var direction: int
@@ -15,27 +15,23 @@ func setup() -> void:
 	elif id == 1:
 		direction = -1
 
-func get_rightmost_fighter() -> FighterState:
-	var rightmost_fighter: FighterState = null
-	for f in fighters:
-		if not rightmost_fighter or f.position_x > rightmost_fighter.position_x:
-			rightmost_fighter = f
-	return rightmost_fighter
-
-func get_leftmost_fighter() -> FighterState:
-	var leftmost_fighter: FighterState = null
-	for f in fighters:
-		if not leftmost_fighter or f.position_x < leftmost_fighter.position_x:
-			leftmost_fighter = f
-	return leftmost_fighter
-
 ## returns the fighter closest to the enemy side
 func get_front_fighter() -> FighterState:
-	return get_rightmost_fighter() if direction == 1 else get_leftmost_fighter()
+	return _get_farthest_fighter(direction)
 
 ## returns the fighter farthest from the enemy side
 func get_back_fighter() -> FighterState:
-	return get_leftmost_fighter() if direction == 1 else get_rightmost_fighter()
+	return _get_farthest_fighter(-direction)
+
+## the one that is farthest to the right, or to the left with -1
+func _get_farthest_fighter(side: int) -> FighterState:
+	var farthest := fighters[0]
+	var place := farthest.position_x
+	for fighter in fighters:
+		if (fighter.position_x - place) * side > 0.0:
+			farthest = fighter
+			place = fighter.position_x
+	return farthest
 
 func _to_string() -> String:
 	return("Team: " + str(id))

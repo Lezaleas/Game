@@ -51,8 +51,7 @@ func _play_run(rng: RandomNumberGenerator, rounds: Dictionary) -> void:
 			for x in options.tries:
 				_pick_skills(rng)
 				var setup := BattleSetup.from_level(level, RunManager.heroes, RunManager.run_seed, rng.randi())
-				var battle := Battle.new(setup)
-				battle.events.recording = false
+				var battle := Battle.new(setup, false)
 				wins += int(battle.simulator.simulate())
 				total[1] += 1
 				total[4] += battle.state.turn

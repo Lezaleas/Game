@@ -19,6 +19,6 @@ func SelfClashLink(command: CmdClashLink) -> CmdClashLink:
 	# change fighters only with their own functions, such as owner.gain_stamina(10) or owner.jump(50),
 	# so the change is written in the log of the battle
 	# make sure to properly log each skill activation using the entry method
-	# the method will append skill name and owner fighter
-	entry("won a clash and allies deal more damage")
+	# the method will append skill name and owner fighter. Values go after the text, in the place of each %s
+	entry("won a clash and allies deal %s times more damage", power)
 	return command

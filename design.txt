@@ -279,12 +279,15 @@ To fight one without showing it, and read the result:
 The same setup always gives the same battle, so a battle never looks at the run: anything it
 needs from it has to be in the setup.
 
-BattleSimulator.simulate_many(battles) fights a list of them on several threads.
+BattleSimulator.simulate_many(battles) fights a list of them on BATTLE_THREADS threads. More of them
+are slower, because Godot makes the threads wait for each other all the time.
 BattleInstance.open(level) fights one, shows it on screen, and gives its result to the run.
 BattleInstance.watch(last_battle) shows one that is over, and changes nothing in the run.
 
 - Skills reach their battle with owner.battle. Handlers and state objects have it too, or
-  reach it through their fighter.
+  reach it through their fighter. It's a weak reference, and following it is slow, so what is
+  used all the time has a straight way: handlers have setup, state, skills, events and rng, and
+  fighters have events.
 - What happens in a battle is written in its log, never announced with signals or with
   EventBus. Battle code doesn't know if someone is watching, and never waits.
 - Battle code can't change the run or the scene. BattleInstance and Arena do that when
@@ -299,7 +302,8 @@ happened ("fighter 5 was hit and is now at 1110"), never how it looks.
 - Everything that changes in a battle needs an event. Skills get them for free by using the
   functions of FighterState, AttributeState and ManaState (gain_stamina, jump, move_to,
   increase_base...) instead of changing the values directly, and by calling entry() each
-  time they do something.
+  time they do something. Give entry() the values apart, like entry("gained %s speed", amount),
+  so the text is only put together when somebody is going to read it.
 - cause is the event that made another one happen: a hit is caused by a cast, which is caused
   by winning a clash. Rules mark it with events.open() and events.close().
 - skill is the skill behind the event. It's written automatically.
@@ -312,7 +316,8 @@ happened ("fighter 5 was hit and is now at 1110"), never how it looks.
 - BattleStats is what each fighter and each skill has done until a moment: damage, distance, clashes,
   how long it takes to cast... It's in BattleMoment.stats, so it goes forward and back with it. It
   doesn't know any skill: it adds up whatever the log says that each one did, by SkillStats.Kind.
-- Set events.recording to false when only the result matters. The battle goes the same way.
+- Make the battle with Battle.new(setup, false) when only the result matters. It goes the same
+  way but writes nothing, so it's a lot faster.
 
 The battle screen only reads the log. By the time it shows the first turn, the state of the
 battle is already the one at the end, so anything that draws has to use the BattleMoment that
@@ -527,6 +532,8 @@ SKILLS (Systems/Skills/)
   SkillsState holds the list of active skills. When a command event is raised
   (e.g. CmdClashStart), SkillsState.resolve(event) is called; each skill can
   read/modify the command before it executes. Data is in the Skills registry.
+  Making an event is slow, so the rules ask SkillsState.is_heard() first, and they only make
+  the ones that some skill listens to.
   They go by their order, no matter whose they are: the ones that limit a hit (Block,
   FrostShield) go after the ones that make it stronger. The description of a skill can have
   its numbers, like {power} or {power%}, so they don't have to be written again in the text.

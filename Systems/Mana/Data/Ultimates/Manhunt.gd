@@ -21,7 +21,7 @@ func ReceiveDmg(command: CmdReceiveDmg) -> CmdReceiveDmg:
 		marked.buffs.remove(Defines.BUFF.Mark)
 		var others := marked.parent.fighters.filter(func(enemy): return enemy != marked)
 		owner.battle.attack_handler.cast(owner, element, power, Defines.TARGETING_TYPE.Choose, others)
-		entry("attacks the others because %s is out of the screen" % marked)
+		entry("attacks the others because %s is out of the screen", marked)
 	return command
 
 func _is_marking() -> bool:

@@ -40,7 +40,7 @@ func tick() -> void:
 
 func end() -> void:
 	clear()
-	parent.battle.events.add(BattleEvent.Type.BUFF_ENDED, null, parent, 0.0, 0.0, data.id)
+	parent.events.add(BattleEvent.Type.BUFF_ENDED, null, parent, 0.0, 0.0, data.id)
 
 func clear() -> void:
 	progress = 0.0

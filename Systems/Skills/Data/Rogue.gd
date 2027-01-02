@@ -12,14 +12,14 @@ func ClashStart(command: CmdClashStart) -> CmdClashStart:
 		var gain = opponent.get_missing_stamina() * power
 		stacks += gain
 		owner.attributes[Defines.ATTRIBUTE.Pwr].increase_mult(gain)
-		entry("observed opponent's weakness and gained %s%% power. Total: %s%%" % [int(gain * 100), int(stacks * 100)])
+		entry("observed opponent's weakness and gained %s%% power. Total: %s%%", int(gain * 100), int(stacks * 100))
 	return command
 
 func SelfClashLink(command: CmdClashLink) -> CmdClashLink:
 	# Only triggers if owner is winner
 	var bonus = command.loser.get_missing_stamina() * power
 	command.damage_mult *= (1.0 + bonus)
-	entry("exploited opening with %s%% damage boost and lost %s%% power" % [int(bonus * 100), int(stacks * 100)])
+	entry("exploited opening with %s%% damage boost and lost %s%% power", int(bonus * 100), int(stacks * 100))
 	
 	# Reset stacks
 	owner.attributes[Defines.ATTRIBUTE.Pwr].increase_mult(-stacks)

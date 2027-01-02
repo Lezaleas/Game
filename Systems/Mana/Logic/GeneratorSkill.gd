@@ -10,7 +10,7 @@ class_name GeneratorSkill
 @export var exclusive_skills: Array[Skill] = []
 
 func generate(amount: float) -> void:
-	owner.battle.mana_handler.gain_mana(owner, amount)
+	owner.mana.generate(amount)
 
 ## for the ones that earn mana all the time. Call it every turn, with the mana of a second
 func generate_over_time(amount_per_second: float) -> void:

@@ -13,13 +13,15 @@ var _battle: WeakRef
 var teams: Array[TeamState]
 var fighters: Array[FighterState] # of both teams
 var attributes: Array[AttributeState] # of all the fighters
-var skills := SkillsState.new()
+var changed_attributes: Array[AttributeState] # the ones that have to be updated in the next turn
+var skills: SkillsState
 var turn: int = 0
 var finished: = false
 var won: = false
 
 func _init(_owner: Battle) -> void:
 	_battle = weakref(_owner)
+	skills = SkillsState.new(_owner.events)
 	for _a in range(Defines.NUMBER_OF_TEAMS):
 		var team: TeamState = _new_state_unit(TeamState, self, teams)
 		for _b in range(Defines.TEAM_SIZE):

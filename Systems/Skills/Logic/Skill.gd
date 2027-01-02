@@ -35,6 +35,8 @@ func get_description() -> String:
 func get_text() -> String:
 	return get_description()
 
-## writes down what the skill did. Call it every time it does something
-func entry(log_entry: String) -> void:
-	owner.battle.events.add(BattleEvent.Type.SKILL_TRIGGERED, owner, null, 0.0, 0.0, 0, log_entry)
+## writes down what the skill did. Call it every time it does something. The values go where the text has a %s, and they
+## are only put in it if somebody is going to read it, because that's slow
+func entry(text: String, ...values: Array) -> void:
+	if owner.events.recording:
+		owner.events.add(BattleEvent.Type.SKILL_TRIGGERED, owner, null, 0.0, 0.0, 0, text % values if values else text)

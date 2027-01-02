@@ -19,7 +19,7 @@ func apply_buff(buff_data: Buff, amount: float, applier: FighterState = null) ->
 		buffs[id] = BuffState.new(buff_data, owner)
 	
 	if buffs[id].add_amount(amount, applier):
-		owner.battle.events.add(BattleEvent.Type.BUFF_STARTED, applier, owner,
+		owner.events.add(BattleEvent.Type.BUFF_STARTED, applier, owner,
 			buffs[id].remaining_turns, buffs[id].stacks, id)
 
 func tick_all() -> void:

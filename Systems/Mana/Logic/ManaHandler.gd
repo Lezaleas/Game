@@ -7,30 +7,28 @@ var _decay_per_turn: float
 var _turn_limit: int
 
 ## gives every fighter their generator and ultimate
-func setup() -> void:
-	_decay_per_turn = Defines.MANA_DECAY[battle.setup.stage] * Defines.TURN_DURATION
+func prepare() -> void:
+	_decay_per_turn = Defines.MANA_DECAY[setup.stage] * Defines.TURN_DURATION
 	_turn_limit = Defines.seconds_to_turns(Defines.MANA_TIME_LIMIT)
-	for fighter in battle.state.fighters:
-		var data := battle.setup.fighters[fighter.id]
-		fighter.mana.generator = battle.state.skills.add_skill(fighter, data.generator)
-		fighter.mana.ultimate = battle.state.skills.add_skill(fighter, data.ultimate)
-
-## called by generators. Does nothing unless it's the fighter's turn in the relay
-func gain_mana(fighter: FighterState, amount: float) -> void:
-	if fighter == fighter.parent.relay.get_active():
-		fighter.mana.gain(maxf(0.0, amount))
+	for fighter in state.fighters:
+		var data := setup.fighters[fighter.id]
+		fighter.mana.generator = skills.add_skill(fighter, data.generator)
+		fighter.mana.ultimate = skills.add_skill(fighter, data.ultimate)
 
 func process_turn() -> void:
-	var casters: Array[FighterState] = []
-	for team in battle.state.teams:
+	var casters := []
+	for team in state.teams:
 		var caster := _process_team(team)
 		if caster:
 			casters.append(caster)
+	if casters:
+		_cast_ultimates(casters)
+
+func _cast_ultimates(casters: Array) -> void:
 	# when both teams cast on the same turn, both relays move on before any mana is given or
 	# any effect happens, so neither side gets an advantage
-	var events := battle.events
 	var cast_events: Array[int] = []
-	for caster in casters:
+	for caster: FighterState in casters:
 		var ultimate := caster.mana.ultimate
 		events.skill = ultimate.id
 		cast_events.append(events.add(BattleEvent.Type.ULTIMATE_CAST, caster, null,
@@ -39,7 +37,7 @@ func process_turn() -> void:
 		_spend_mana(caster)
 		events.close()
 	for x in casters.size():
-		var receiver := casters[x].get_enemy_team().relay.get_receiver()
+		var receiver: FighterState = casters[x].get_enemy_team().relay.get_receiver()
 		events.skill = casters[x].mana.ultimate.id
 		events.open(cast_events[x])
 		receiver.mana.gain_undecayable(Defines.MANA_GIVEN_TO_ENEMY)

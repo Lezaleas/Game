@@ -8,6 +8,6 @@ func SelfAttack(command: CmdAttack) -> CmdAttack:
 	
 	if bonus_mult > 0:
 		command.damage *= (1.0 + bonus_mult)
-		entry("gained %s%% magic damage due to low stamina" % [int(bonus_mult * 100)])
+		entry("gained %s%% magic damage due to low stamina", int(bonus_mult * 100))
 		
 	return command

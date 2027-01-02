@@ -18,7 +18,7 @@ func is_casting() -> bool:
 
 ## the fighter who can earn mana, or null during a cast time
 func get_active() -> FighterState:
-	return null if is_casting() else parent.fighters[active_index]
+	return null if cast_turns_left > 0 else parent.fighters[active_index]
 
 func get_next() -> FighterState:
 	return parent.fighters[(active_index + 1) % parent.fighters.size()]
